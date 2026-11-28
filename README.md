@@ -6,12 +6,19 @@ Ackermann-steering Autonomous Mobile Robot built with an NVIDIA Jetson Nano 2GB,
 
 | Subsystem | Component | Key Specs |
 | :--- | :--- | :--- |
-| **Compute** | NVIDIA Jetson Nano 2GB Developer Kit | `5V⎓3A` USB-C, 40-pin `3.3V` GPIO/I2C/UART |
+| **Compute** | NVIDIA Jetson Nano 2GB Developer Kit | `5V⎓3A` USB-C, 40-pin `3.3V` GPIO/I2C/UART, MIPI-CSI2 (`J5`) |
+| **Low-Level MCU** | Raspberry Pi Pico (`RP2040`) | `20 kHz` motor PWM, `50 Hz` servo PWM, `2×` encoder ISRs, USB-CDC to Jetson |
+| **IMU** | MPU6050 (`I2C0`) | 6-axis accel/gyro on Pico `GP16`/`GP17` (`100–200 Hz`) |
+| **Camera** | Raspberry Pi Camera V2 (`IMX219`) | Connected directly to Jetson Nano 2GB `J5` (MIPI-CSI2) |
 | **LiDAR** | SLAMTEC RPLIDAR A1 (A1M8) | 360° 2D laser scanner, `5V` power, `3.3V` TTL UART / USB |
 | **Motor Drivers (×2)** | GYJ-0101 (`TI LMD18200`) | `12–55V` supply, `3A` continuous (`6A` peak), Sign/Magnitude PWM |
-| **Drive Motors (×2)** | Rear DC Geared Motors + Hall Encoders | `6–14.4V`, `1:4.5` gearbox, `24 CPR` single-channel Hall (needs pull-up) |
+| **Drive Motors (×2)** | Rear DC Geared Motors + Hall Encoders | `6–14.4V`, `1:4.5` gearbox, `24 CPR` single-channel Hall (`108/wheel rev`, needs pull-up) |
 | **Steering** | Front Ackermann Servo | `4.5–6V`, `500–800mA`, `10 kg/cm` |
 | **Battery** | 3S 18650 Li-ion Pack + 40A BMS | `10.2–12.6V` (`11.1V` nominal), `2.6Ah` |
+
+## System Design & Wiring
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md) — 3-deck mechanical redesign, compute/MCU split, ROS strategy, and hardware gotchas
+- [WIRING.md](docs/WIRING.md) — Power distribution, Raspberry Pi Pico + MPU6050 pinout, and MIPI-CSI2 camera notes
 
 ## Official Documentation (`docs/`)
 

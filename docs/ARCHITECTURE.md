@@ -1,0 +1,49 @@
+# AMR System Architecture & Redesign Plan
+
+## 1. Mechanical Redesign (3-Deck Stack)
+Designed for the Taobao Ackermann base (`251 × 182 × 65 mm`, `300 g` rated payload) using M3 standoffs and 3D-printed plates (`~2.5–3 mm` PETG/PLA+ with weight-saving cutouts, printable in single pieces on a **Bambu Lab A1 mini `180 × 180 × 180 mm`** bed):
+
+- **Deck 0 (Taobao Base Chassis):**
+  - Dual rear DC geared motors (`6–14.4 V`, `1:4.5` gearbox, `0.5 A` rated, `3000 RPM @ 12 V`, `1.6 m/s` ref)
+  - Dual single-channel Hall encoders (`3.3–5 V`, `24 CPR` motor shaft = `108 counts/wheel rev`, `~1.89 mm/tick` on `65 mm` wheels)
+  - Front Ackermann steering servo (`4.5–6 V`, `500–800 mA`, `10 kg·cm`) + foam bumper
+- **Deck 1 (Power & Real-Time Control — `~35–40 mm` standoffs):**
+  - 3S 18650 Li-ion pack (`10.2–12.6 V`, `2.6 Ah`, `40 A` BMS) kept low and centered
+  - Main power switch + `10 A` fuse
+  - `5V / 3–5A` Buck Converter #1 (Jetson Nano 2GB + RPLIDAR A1 + Pico)
+  - `5V / 2–3A` Buck Converter #2 (dedicated to front steering servo)
+  - `2×` GYJ-0101 (`TI LMD18200`) H-bridge motor drivers
+  - `Raspberry Pi Pico` (`RP2040`) + `MPU6050` (`I2C0`)
+- **Deck 2 (Compute, Vision & 360° LiDAR — `~40–45 mm` standoffs):**
+  - `NVIDIA Jetson Nano 2GB` Developer Kit
+  - `Raspberry Pi Camera V2` (`IMX219`) mounted at the front edge below the LiDAR scan plane
+  - `SLAMTEC RPLIDAR A1` mounted on top with an unobstructed 360° field of view
+
+---
+
+## 2. Compute & Control Split
+
+| Layer | Hardware | Responsibilities |
+| :--- | :--- | :--- |
+| **High-Level Brain** | **Jetson Nano 2GB** | `RPLIDAR A1` (`rplidar_ros`), MIPI-CSI2 Camera (`nvarguscamerasrc`), SLAM (`slam_toolbox` / `gmapping`), Navigation (`nav2` / `move_base`), `/cmd_vel` & `/odom` fusion |
+| **Real-Time MCU** | **Raspberry Pi Pico** | `2×` hardware PWM (`20 kHz`) for `LMD18200`, `1×` `50 Hz` PWM for steering servo, `2×` ISR encoder counters, `MPU6050` I2C polling (`100–200 Hz`), PID speed loop, `500 ms` serial safety watchdog |
+
+### Why a Dedicated MCU (`Raspberry Pi Pico`)?
+1. **PWM Channels:** The robot needs 3 hardware PWM channels (`2×` motors + `1×` servo); Jetson `J6` only exposes 2 hardware PWM pins.
+2. **Real-Time Encoder Counting:** At `3000 RPM`, `24 CPR` encoders produce `1,200 pulses/s` per wheel (`2,400/s` total)—Linux GPIO interrupts drop ticks under SLAM CPU load.
+3. **Level-Shifter Constraints:** Jetson `J6` GPIOs pass through `TI TXB0108RGYR` level shifters, which are sensitive to external pull-ups and motor noise.
+4. **Safety Watchdog:** If the Jetson freezes or reboots, the Pico stops both motors (`PWM = 0`) after `500 ms` without serial commands.
+
+---
+
+## 3. Software Strategy (Hybrid Approach)
+- **Use Standard ROS Packages:** `rplidar_ros` (LiDAR), `slam_toolbox` / `gmapping` (SLAM), `nav2` / `move_base` + `teb_local_planner` (Ackermann navigation), `robot_localization` (EKF fusing wheel `/odom` + `MPU6050` `/imu/data`).
+- **Custom Low-Level Glue:** Minimal Pico firmware + Jetson USB-serial bridge node tailored to the `LMD18200` Sign/Magnitude control and single-channel `24 CPR` Hall encoders.
+
+---
+
+## 4. Critical Hardware Notes & Gotchas
+- **3S Battery vs. LMD18200:** The `LMD18200` is rated for `12–55 V` ($V_S$). A 3S pack runs `12.6 V` full down to `10.2 V` BMS cutoff, so the driver's undervoltage protection may cut out below `~10.5–11 V`.
+- **Single-Channel Hall Encoders:** Have **no internal pull-up** (add `4.7kΩ–10kΩ` pull-ups to `3.3V` + `INPUT_PULLUP`) and **no quadrature direction** (direction must be inferred from motor `DIR` command).
+- **Jetson Power:** Power via USB-C (`J2`, `5V⎓3A`) **or** `J6` 5V pins—**never both simultaneously**.
+- **Separate Servo Power:** Always power the `10 kg·cm` steering servo from its own `5V` buck/BEC to prevent brownouts on the Jetson.
