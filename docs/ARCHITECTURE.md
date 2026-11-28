@@ -17,11 +17,11 @@ Designed around the Taobao Ackermann hardware (`251 × 182 × 65 mm`, `300 g` st
   - `2×` GYJ-0101 (`TI LMD18200`) H-bridge motor drivers
   - `Raspberry Pi Pico` (`RP2040`) + `MPU6050` (`I2C0`)
 - **Deck 2 (Compute & Forward Vision — `4× M3 × 40 mm` standoffs, `Z = 109–112 mm`):**
-  - `140 × 104 × 3 mm` PETG plate with `4×` outer M3 standoff holes (`X ∈ {-17, +103}`, `Y = ±46 mm`) for Deck 3
+  - `140 × 104 × 3 mm` PETG plate with coaxial `4×` outer M3 standoff holes (`Deck 1 -> Deck 2` and `Deck 2 -> Deck 3` both at `X ∈ {-17, +103}`, `Y = ±46 mm`)
   - `NVIDIA Jetson Nano 2GB` Developer Kit (`100 × 80 × 29 mm`, `Z = 112–141 mm`)
   - `Raspberry Pi Camera V2` (`IMX219`) mounted at the front edge (`X = +125 mm`, `Z = 124 mm`) below the LiDAR scan plane
 - **Deck 3 (360° LiDAR Bridge — `4× M3 × 40 mm` standoffs, `Z = 152–155 mm`):**
-  - `120 × 96 × 3 mm` PETG bridge plate (`+11 mm` airflow gap above Jetson heatsink)
+  - `140 × 104 × 3 mm` PETG bridge plate (`8.40 mm` X-wall and `4.40 mm` Y-wall at standoffs; `6.90 mm` solid margin around motor cutout; `+11 mm` airflow gap above Jetson heatsink)
   - `SLAMTEC RPLIDAR A1` (`96.74 × 70.28 mm`, `21.0 mm` underside motor protrusion) mounted on **`10 mm` M2.5 risers** over a **`≥ Ø35 mm` Deck 3 motor cutout** (`Z_motor_bot = 144 mm > 141 mm` Jetson top, `Z_scan = 189 mm`; cutout centered at `X = -2.6 mm` for `lidar_yaw = 0`, or flip Deck 3 `180°` / `X = +88.6 mm` for `lidar_yaw = π`) for an unobstructed 360° field of view
 
 ---

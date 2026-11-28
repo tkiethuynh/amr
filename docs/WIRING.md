@@ -18,6 +18,7 @@
 > - **RPLIDAR Supply Margin (`≥ 4.90 V`):** Set Buck #1 to **`5.10–5.15 V / 5 A` continuous (`< 30 mVpp` ripple)**—within Jetson `J2` (`4.75–5.25 V`) while guaranteeing `≥ 4.90 V` and `≤ 50 mVpp` at RPLIDAR `VCC_5` under `600–700 mA` spin-up across USB cable voltage drop.
 > - **Jetson Power:** Power the Jetson Nano 2GB via **USB-C (`J2`)** OR **40-pin header (`J6`)**, **never both at the same time**.
 > - **Servo Power:** Never power the steering servo (`500–800 mA`, `10 kg·cm`) from the Pico `3V3` or Jetson pins.
+> - **Low-Profile Rear Cables (Deck 2):** Use **90° right-angle USB-C (`J2`) and USB Type-A (`J9`/`J10`) cables** so rear Jetson plugs stay within `X ≥ -32.5 mm`.
 
 ---
 
