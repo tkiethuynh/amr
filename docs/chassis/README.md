@@ -26,6 +26,6 @@
 - **Torque**: `10 kg/cm`
 
 ## Diagrams
-- [chassis_overview.png](chassis_overview.png)
-- [chassis_dimensions_and_specs.png](chassis_dimensions_and_specs.png)
-- [motor_and_servo_dimensions.png](motor_and_servo_dimensions.png)
+- [chassis_dimensions_and_specs.jpg](chassis_dimensions_and_specs.jpg)
+- [motor_dimensions.png](motor_dimensions.png)
+- [servo_dimensions.png](servo_dimensions.png)

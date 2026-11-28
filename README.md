@@ -37,6 +37,6 @@ Ackermann-steering Autonomous Mobile Robot built with an NVIDIA Jetson Nano 2GB,
 
 ### Chassis (`docs/chassis/`)
 - [README.md](docs/chassis/README.md) — Chassis, motor, encoder, and servo specifications
-- [chassis_overview.png](docs/chassis/chassis_overview.png)
-- [chassis_dimensions_and_specs.png](docs/chassis/chassis_dimensions_and_specs.png)
-- [motor_and_servo_dimensions.png](docs/chassis/motor_and_servo_dimensions.png)
+- [chassis_dimensions_and_specs.jpg](docs/chassis/chassis_dimensions_and_specs.jpg)
+- [motor_dimensions.png](docs/chassis/motor_dimensions.png)
+- [servo_dimensions.png](docs/chassis/servo_dimensions.png)
