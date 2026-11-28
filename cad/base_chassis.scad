@@ -1,20 +1,20 @@
 // ============================================================================
-// AMR (Autonomous Mobile Robot) — Parametric Deck 0 Base Chassis (Rev 2)
+// AMR (Autonomous Mobile Robot) — Parametric Deck 0 Base Chassis (Rev 3)
 // ============================================================================
 // Coordinate convention (matches ROS REP-103 / URDF base_link XY):
 //   +X : Forward (rear axle = 0, front Ackermann axle = +137 mm)
 //   +Y : Left
-//   +Z : Up (in print modes Z=0 is plate bottom; in assembly Z=0 is ground)
+//   +Z : Up (in plate_single Z=0 is plate bottom; in assembly Z=0 is ground)
 //
 // Calibrated from docs/chassis/chassis_dimensions_and_specs.jpg,
 // motor_dimensions.png, and servo_dimensions.png.
-// Designed for single-piece printing on Bambu Lab A1 mini (180 x 180 mm)
-// in PETG, with an optional support-free vertical dovetail 2-piece split.
+// Monolithic design fitting flat in one piece on a Bambu Lab A1 mini
+// (180 x 180 mm) print bed in PETG.
 // ============================================================================
 
 /* [Build Selection] */
-// Which model to generate ("assembly", "plate_single", "plate_front", "plate_rear")
-part_mode = "assembly"; // ["assembly", "plate_single", "plate_front", "plate_rear"]
+// Which model to generate ("assembly" or "plate_single")
+part_mode = "assembly"; // ["assembly", "plate_single"]
 // Steering preview angle in assembly mode (degrees, +left / -right)
 steer_deg = 0; // [-25:1:25]
 // Resolution for curved geometry
@@ -42,13 +42,10 @@ plate_thickness     = 4.0;    // Upgraded stiffness (vs stock ~2.0 mm)
 rib_height          = 3.0;    // Stiffening rib on top -> rim height 7.0 mm
 rib_width           = 3.2;
 
-/* [Fasteners & Print Tolerances (mm)] */
+/* [Fasteners & Underside Traps (mm)] */
 m3_hole_d           = 3.2;    // M3 clearance hole
 m3_nut_af           = 5.6;    // M3 hex nut across-flats (+0.1 mm clearance)
 m3_nut_depth        = 2.4;    // Underside hex nut trap depth
-split_x             = 52.5;   // Vertical dovetail split plane (between strap slots)
-split_tenon_len     = 4.0;    // Dovetail protrusion X = 52.5..56.5 mm
-split_fit_tol       = 0.20;   // FDM XY radial clearance in vertical dovetail
 
 /* [Hardware Bays & Horizontal Servo Cradle (mm)] */
 // 3S 18650 + 40A BMS pack bay (60 x 72 mm pocket centered at X=58)
@@ -58,16 +55,16 @@ bat_len_y           = 72.0;   // Y in [-36, +36]
 bat_recess_depth    = 0.8;    // 3.2 mm floor (2.0 mm above 1.2 mm strap channels)
 strap_xs            = [41.0, 64.0]; // Exterior strap slots at Y = +/-38.5 mm
 
-// Horizontal lay-down steering servo (40 x 20 x 41 mm, spline pointing +X)
-// Body X in [+96, +137], Y in [-20, +20], Z_local in [4, 24] (Z_ground 23..43 mm)
-servo_x_rear        = 96.0;
-servo_len_x         = 41.0;   // Body height along +X -> ends at +137 mm
+// Horizontal lay-down steering servo (40 x 20 x 41 mm, spline pointing +X at Y=+10.25)
+// Body X in [+99.5, +140.5], Y in [-20, +20], Z_local in [4, 24] (Z_ground 23..43 mm)
+servo_x_rear        = 99.5;
+servo_len_x         = 41.0;   // Body height along +X -> nose at +140.5 mm (in front notch)
 servo_width_y       = 40.0;   // Body width along Y -> +/-20 mm
 servo_thick_z       = 20.0;   // Body thickness along Z -> Z_local 4..24 mm
-servo_flange_x      = 123.0;  // Flange back face (27 mm from servo bottom at X=96)
-servo_bracket_thick = 6.0;    // Vertical bracket X in [117.0, 123.0]
+servo_flange_x      = 126.5;  // Flange back face (27 mm from servo bottom at X=99.5)
+servo_bracket_thick = 6.0;    // Vertical bracket X in [120.5, 126.5]
 servo_bracket_y_in  = 20.2;   // 0.2 mm side clearance around 40 mm servo body
-servo_bracket_y_out = 28.5;   // 2.45 mm inner wall, 2.65 mm outer wall around M3 holes
+servo_bracket_y_out = 29.5;   // 2.45 mm inner wall, 3.65 mm outer wall around M3 holes
 servo_hole_y        = 24.25;  // 48.5 mm spacing (servo_dimensions.png)
 servo_hole_zs       = [9.0, 19.0]; // 10.0 mm spacing centered at Z_local = 14.0 mm
 
@@ -132,28 +129,29 @@ module rounded_rect_2d(w, h, r) {
 // Plate Construction (Single-Piece Base)
 // ----------------------------------------------------------------------------
 module servo_bracket_assembly() {
-    bx_start = servo_flange_x - servo_bracket_thick; // 117.0 mm
-    bw_y     = servo_bracket_y_out - servo_bracket_y_in; // 8.3 mm
-    by_mid   = (servo_bracket_y_out + servo_bracket_y_in) / 2.0; // 24.35 mm
+    bx_start = servo_flange_x - servo_bracket_thick;     // 120.5 mm
+    bw_y     = servo_bracket_y_out - servo_bracket_y_in; // 9.3 mm
+    by_mid   = (servo_bracket_y_out + servo_bracket_y_in) / 2.0; // 24.85 mm
 
     for (sy = [-1, 1]) {
-        // Vertical flange bracket: extruded from Z=0 to Z=24.0 mm
+        // Vertical flange bracket: X in [120.5, 126.5], Y in [+/-20.2, +/-29.5], Z in [0, 24.0]
         translate([bx_start, sy * by_mid - bw_y/2, 0])
             cube([servo_bracket_thick, bw_y, total_h]);
 
-        // Rear triangular gusset: X in [113.0, 117.0], Y in [20.5, 26.0], Z in [0, 14.0]
-        // Clears (110.0, +/-29.0) front bulkhead M3 socket heads by > 4 mm
-        gy_in  = 20.5;
-        gy_out = 26.0;
+        // Outboard rear gusset: X in [115.5, 120.5], Y in [+/-27.6, +/-29.5], Z in [0, 18.0]
+        // Stays strictly outboard of Y=+/-27.6 so rear face X=120.5 is 100% flat for M3 nuts
+        // and stays 5.5 mm ahead of (110.0, +/-29.0) bulkhead socket heads
+        gy_in  = 27.6;
+        gy_out = servo_bracket_y_out; // 29.5 mm
         translate([0, sy > 0 ? gy_in : -gy_out, 0])
             rotate([90, 0, 0])
                 translate([0, 0, -(gy_out - gy_in)])
                     linear_extrude(height = gy_out - gy_in)
                         polygon(points = [
-                            [113.0, 0.0],
+                            [115.5, 0.0],
                             [bx_start + 0.01, 0.0],
-                            [bx_start + 0.01, 14.0],
-                            [113.0, plate_thickness]
+                            [bx_start + 0.01, 18.0],
+                            [115.5, plate_thickness]
                         ]);
     }
 }
@@ -164,8 +162,8 @@ module plate_solid_body() {
         linear_extrude(height = plate_thickness)
             chassis_outline_2d();
 
-        // Perimeter stiffening rib extruded cleanly from Z=0..7.0 mm (avoids Z=3.99 stitches)
-        // Notched at X in [-13.5, +36.0] (strictly ahead of R=4 corner fillet) for rear gearbox
+        // Perimeter stiffening rib extruded cleanly from Z=0..7.0 mm
+        // Notched at X in [-13.5, +36.0] (rear gearbox) and front servo nose notch
         linear_extrude(height = total_rim_h)
             difference() {
                 chassis_outline_2d();
@@ -183,7 +181,7 @@ module plate_solid_body() {
                 cylinder(d = 7.6, h = total_rim_h);
         }
 
-        // Horizontal lay-down servo mounting brackets & gussets (Z=0..24.0 mm)
+        // Horizontal lay-down servo mounting brackets & outboard gussets (Z=0..24.0 mm)
         servo_bracket_assembly();
     }
 }
@@ -201,87 +199,59 @@ module base_chassis_plate_single() {
     difference() {
         plate_solid_body();
 
-        // 1. Recessed 3S 18650 + BMS battery bay (60 x 72 mm, 0.8 mm pocket)
+        // 1. Front-edge servo nose & spline-horn clearance notch (X in [136.0, 141.0], Y in [-21, +21])
+        // Clears (135.0, +/-29.0) front bulkhead holes by 6.4 mm while keeping horn free
+        translate([136.0, -21.0, -0.5])
+            cube([5.0, 42.0, total_rim_h + 2.0]);
+
+        // 2. Recessed 3S 18650 + BMS battery bay (60 x 72 mm, 0.8 mm pocket)
         translate([bat_cx, 0, plate_thickness - bat_recess_depth])
             linear_extrude(height = bat_recess_depth + 1.0)
                 rounded_rect_2d(bat_len_x, bat_len_y, 3.0);
 
-        // 4x Velcro strap slots OUTSIDE battery flanks (Y = +/-38.5 mm) + underside channels
+        // 3. 4x Velcro strap slots OUTSIDE battery flanks (Y = +/-38.5 mm) + 45-deg chamfered underside tunnels
         for (sx = strap_xs) {
             for (sy = [-1, 1]) {
                 translate([sx, sy * (bat_len_y/2 + 2.5), -0.5])
                     linear_extrude(height = total_rim_h + 1.5)
                         rounded_rect_2d(9.0, 3.4, 1.0);
             }
-            // Underside flush strap channel (Z = -0.1..1.2 mm -> 2.0 mm floor remaining)
-            translate([sx, 0, -0.1])
-                linear_extrude(height = 1.3)
-                    square([9.6, bat_len_y + 6.0], center = true);
+            // 45-deg chamfered trapezoidal tunnel (8.5 mm bottom -> 6.1 mm roof at Z=1.20 mm)
+            translate([sx, 0, 0])
+                rotate([90, 0, 0])
+                    linear_extrude(height = bat_len_y + 6.0, center = true)
+                        polygon(points = [
+                            [-4.35, -0.10],
+                            [ 4.35, -0.10],
+                            [ 3.05,  1.20],
+                            [-3.05,  1.20]
+                        ]);
         }
 
-        // 2. Horizontal servo flange M3 bolt holes (along X through vertical brackets)
+        // 4. Open horizontal servo flange M3 through-holes (X in [114.0, 130.0])
         for (sy = [-1, 1], hz = servo_hole_zs) {
-            translate([servo_flange_x - servo_bracket_thick - 1.0, sy * servo_hole_y, hz])
+            translate([servo_flange_x - servo_bracket_thick - 6.5, sy * servo_hole_y, hz])
                 rotate([0, 90, 0])
-                    cylinder(d = m3_hole_d, h = servo_bracket_thick + 2.0);
+                    cylinder(d = m3_hole_d, h = servo_bracket_thick + 10.0);
         }
 
-        // 3. Wire-routing slots (full-height extrusion; clear of rib notch and brackets)
+        // 5. Wire-routing slots (rear motors + symmetric +/-Y servo JR plug slots)
         for (sy = [-1, 1]) {
             translate([20.0, sy * 37.0, -0.5])
                 linear_extrude(height = total_rim_h + 1.5)
                     rounded_rect_2d(6.0, 10.0, 2.0);
+            translate([94.5, sy * 23.5, -0.5])
+                linear_extrude(height = total_rim_h + 1.5)
+                    rounded_rect_2d(9.0, 4.5, 1.5);
         }
-        // Servo 3-pin JR plug pass-through slot (9.0 x 4.5 mm, 2.0 mm clear of battery bay)
-        translate([94.5, 23.5, -0.5])
-            linear_extrude(height = total_rim_h + 1.5)
-                rounded_rect_2d(9.0, 4.5, 1.5);
 
-        // 4. Stock bulkhead mounting holes
+        // 6. Stock bulkhead mounting holes
         for (p = rear_bulkhead_holes)  m3_through_hole(p[0], p[1], false);
         for (p = mid_accessory_holes)  m3_through_hole(p[0], p[1], false);
         for (p = front_bulkhead_holes) m3_through_hole(p[0], p[1], false);
 
-        // 5. Deck 1 M3 standoff holes (underside nut traps)
+        // 7. Deck 1 M3 standoff holes (underside nut traps)
         for (p = deck1_standoff_holes) m3_through_hole(p[0], p[1], true);
-    }
-}
-
-// ----------------------------------------------------------------------------
-// Optional 2-Piece Support-Free Split (Full-Height Vertical Dovetail at split_x)
-// ----------------------------------------------------------------------------
-module split_rear_mask_2d() {
-    union() {
-        translate([-200, -200])
-            square([200 + split_x, 400]);
-        for (sy = [-1, 1]) {
-            ym = sy * 18.0;
-            polygon(points = [
-                [split_x - 0.1,             ym - 5.0],
-                [split_x + split_tenon_len, ym - 7.0],
-                [split_x + split_tenon_len, ym + 7.0],
-                [split_x - 0.1,             ym + 5.0]
-            ]);
-        }
-    }
-}
-
-module base_chassis_plate_rear() {
-    intersection() {
-        base_chassis_plate_single();
-        translate([0, 0, -1.0])
-            linear_extrude(height = total_h + 4.0)
-                split_rear_mask_2d();
-    }
-}
-
-module base_chassis_plate_front() {
-    difference() {
-        base_chassis_plate_single();
-        translate([0, 0, -1.0])
-            linear_extrude(height = total_h + 4.0)
-                offset(delta = split_fit_tol)
-                    split_rear_mask_2d();
     }
 }
 
@@ -303,23 +273,17 @@ module ref_wheel() {
 }
 
 module ref_rear_motor(side_sign = 1) {
-    // motor_dimensions.png: Ø27.5 x 42.4 mm motor + Ø20.2 Hall encoder disk + 37.8 mm JST connector
-    // Center at Z = wheel_radius + 4.5 = 37.0 mm (bottom at 23.25 mm > 23.0 mm plate top)
-    // Encoder connector (10.30 mm radial protrusion beyond motor can) clocked +Z (Z_top = 61.05 mm < 63 mm Deck 1)
+    // motor_dimensions.png: Ø27.5 x 42.4 mm motor + Ø20.2 Hall encoder + 37.8 mm JST connector
     translate([11.0, side_sign * 49.0, wheel_radius + 4.5])
         rotate([side_sign * 90, 0, 0]) {
-            // Motor can
             color([0.72, 0.74, 0.78])
                 cylinder(d = 27.5, h = 42.4);
-            // Front boss & shaft toward outer gearbox
             color([0.60, 0.62, 0.66])
                 translate([0, 0, -10.0])
                     cylinder(d = 10.0, h = 10.0);
-            // Rear Hall encoder PCB (Ø20.2 mm)
             color([0.10, 0.45, 0.25])
                 translate([0, 0, 42.4])
                     cylinder(d = 20.2, h = 2.0);
-            // Encoder JST connector header (37.8 mm total height from opposite motor rim -> 24.05 mm from axis)
             color([0.90, 0.90, 0.92])
                 translate([-4.0, side_sign > 0 ? 13.75 : -24.05, 42.4])
                     cube([8.0, 10.3, 4.5]);
@@ -328,49 +292,61 @@ module ref_rear_motor(side_sign = 1) {
 
 module ref_steering_servo() {
     // servo_dimensions.png: 40 x 20 x 41 mm mounted horizontally atop Deck 0 (Z_ground = 23..43 mm)
-    // Output spline points +X at (137..141.5, -10.25, 33.0), swinging vertical horn in Y-Z plane
+    // Stock orientation: output spline (+X) at Y = +10.25 mm, cable exit at Y = -20.0 mm
     z_bot = ground_clearance + plate_thickness; // 23.0 mm
     translate([servo_x_rear, 0, z_bot]) {
-        // Servo body (41 x 40 x 20 mm)
         color([0.12, 0.12, 0.14])
             translate([0, -servo_width_y/2, 0])
                 cube([servo_len_x, servo_width_y, servo_thick_z]);
-        // Mounting flange at X = 123..125.5 mm
+        // Mounting flange at X = 126.5..129.0 mm
         color([0.18, 0.18, 0.20])
             translate([servo_flange_x - servo_x_rear, -27.5, 0])
                 cube([2.5, 55.0, servo_thick_z]);
-        // Forward spline shaft (+X at Y = -10.25 mm, Z_ground = 33.0 mm)
+        // Forward spline shaft (+X at Y = +10.25 mm, Z_ground = 33.0 mm)
         color([0.85, 0.85, 0.88])
-            translate([servo_len_x, -10.25, servo_thick_z/2])
+            translate([servo_len_x, 10.25, servo_thick_z/2])
                 rotate([0, 90, 0])
                     cylinder(d = 6.0, h = 4.5);
-        // Vertical steering horn swinging in Y-Z plane (12 mm arm radius)
+        // Spline-seated vertical horn (X = 141.5..144.0, 10 mm arm radius -> Z_ground = 23.0..36.0)
         color([0.85, 0.85, 0.88])
-            translate([servo_len_x + 4.5, -10.25, servo_thick_z/2])
+            translate([servo_len_x + 1.0, 10.25, servo_thick_z/2])
                 rotate([steer_deg, 0, 0])
-                    translate([0, -3.0, -12.0])
-                        cube([2.5, 6.0, 15.0]);
+                    translate([0, -3.0, -10.0])
+                        cube([2.5, 6.0, 13.0]);
     }
+    // Reference cross-centerline drag link from horn tip (143.0, +10.25, 23.5) to right knuckle arm
+    color([0.75, 0.77, 0.80])
+        hull() {
+            translate([143.0,  10.25, 23.5]) sphere(d = 3.5);
+            translate([152.0, -45.00, 26.5]) sphere(d = 3.5);
+        }
 }
 
 module ref_front_bumper() {
-    // Foam bumper starting cleanly at X = 140.0 mm (no overlap with Deck 0 front edge)
+    // Thin 3 mm carrier plate (Z_ground 19..22 mm) under linkage + 14 mm foam blade ahead (X=178..218.5)
+    translate([0, 0, ground_clearance])
+        color([0.22, 0.24, 0.26, 0.90])
+            linear_extrude(height = 3.0)
+                polygon(points = [
+                    [140.0, -26.0],
+                    [184.0, -26.0],
+                    [184.0,  26.0],
+                    [140.0,  26.0]
+                ]);
     translate([0, 0, ground_clearance + 2.0])
         color([0.18, 0.19, 0.21, 0.90])
             linear_extrude(height = 14.0)
                 offset(r = 5.0)
                     offset(r = -5.0)
                         polygon(points = [
-                            [140.0, -26.0],
-                            [176.0, -26.0],
+                            [178.0, -26.0],
                             [184.0, -75.0],
                             [208.0, -68.0],
                             [bumper_tip_x, -28.0],
                             [bumper_tip_x,  28.0],
                             [208.0,  68.0],
                             [184.0,  75.0],
-                            [176.0,  26.0],
-                            [140.0,  26.0]
+                            [178.0,  26.0]
                         ]);
 }
 
@@ -382,12 +358,10 @@ module ref_battery_pack() {
 }
 
 module assembly_view() {
-    // Printed Deck 0 base plate elevated to ground_clearance (19 mm)
     color([0.92, 0.42, 0.12])
         translate([0, 0, ground_clearance])
             base_chassis_plate_single();
 
-    // Rear axle & 127.7 mm spur gear span + dual rear wheels
     color([0.55, 0.57, 0.60])
         translate([0, 0, wheel_radius])
             rotate([90, 0, 0])
@@ -402,7 +376,6 @@ module assembly_view() {
         ref_rear_motor(sy);
     }
 
-    // Front Ackermann steering knuckles + tie rod + steered wheels
     for (sy = [-1, 1]) {
         color([0.25, 0.27, 0.30])
             translate([wheelbase, sy * (front_kingpin_track / 2.0), wheel_radius])
@@ -412,10 +385,11 @@ module assembly_view() {
                 translate([0, sy * ((front_track - front_kingpin_track) / 2.0), 0])
                     ref_wheel();
     }
+    // Front Ackermann tie-rod ahead of front axle (X = wheelbase + 18 = 155 mm)
     color([0.75, 0.77, 0.80])
-        translate([wheelbase - 14.0, 0, wheel_radius - 6.0])
+        translate([wheelbase + 18.0, 0, wheel_radius - 5.5])
             rotate([90, 0, 0])
-                cylinder(d = 4.0, h = front_kingpin_track - 10.0, center = true);
+                cylinder(d = 4.0, h = front_kingpin_track - 16.0, center = true);
 
     ref_steering_servo();
     ref_front_bumper();
@@ -429,8 +403,4 @@ if (part_mode == "assembly") {
     assembly_view();
 } else if (part_mode == "plate_single") {
     base_chassis_plate_single();
-} else if (part_mode == "plate_front") {
-    base_chassis_plate_front();
-} else if (part_mode == "plate_rear") {
-    base_chassis_plate_rear();
 }

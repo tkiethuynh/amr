@@ -6,13 +6,15 @@
   <!-- ======================================================================= -->
   <xacro:arg name="use_mesh" default="true"/>
   <xacro:arg name="mesh_prefix" default="package://amr_description/meshes"/>
-  <xacro:arg name="loaded_stack" default="false"/>
+  <xacro:arg name="loaded_stack" default="true"/>
   <xacro:arg name="include_gazebo" default="true"/>
+  <xacro:arg name="controllers_file" default="config/amr_controllers.yaml"/>
+  <xacro:arg name="lidar_yaw" default="0.0"/>
 
   <!-- ======================================================================= -->
   <!-- Physical & Kinematic Properties (SI units: meters, kilograms, radians)  -->
   <!-- Calibrated from docs/chassis/chassis_dimensions_and_specs.jpg           -->
-  <!-- Unloaded base = 0.605 kg; full 3-deck loaded_stack = 1.400 kg           -->
+  <!-- Loaded 3-deck stack = 1.400 kg; unloaded Deck 0 base = 0.605 kg         -->
   <!-- ======================================================================= -->
   <xacro:property name="wheel_radius"        value="0.0325"/>
   <xacro:property name="wheel_width"         value="0.0360"/>
@@ -188,13 +190,13 @@
   </joint>
 
   <link name="base_link">
-    <!-- Unloaded Deck 0 (0.605 kg total) vs Loaded 3-Deck Stack (1.400 kg total) -->
+    <!-- Loaded 3-Deck Stack (1.400 kg total, parallel-axis matched inertia) vs Unloaded Deck 0 (0.605 kg) -->
+    <xacro:if value="$(arg loaded_stack)">
+      <xacro:box_inertia m="1.180" x="0.140" y="0.100" z="0.130" xyz="0.055 0.0 0.036"/>
+    </xacro:if>
     <xacro:unless value="$(arg loaded_stack)">
       <xacro:box_inertia m="0.385" x="0.210" y="0.104" z="0.030" xyz="0.065 0.0 0.002"/>
     </xacro:unless>
-    <xacro:if value="$(arg loaded_stack)">
-      <xacro:box_inertia m="1.180" x="0.210" y="0.140" z="0.110" xyz="0.060 0.0 0.036"/>
-    </xacro:if>
 
     <!-- Custom Deck 0 base plate (STL mesh or tapered box fallback) -->
     <xacro:if value="$(arg use_mesh)">
@@ -223,11 +225,11 @@
       </visual>
     </xacro:unless>
 
-    <!-- Front foam bumper (narrow center tongue + forward blade ahead of steered wheels) -->
+    <!-- Front foam bumper (3 mm carrier tongue under linkage + 14 mm forward blade) -->
     <visual>
-      <origin xyz="0.162 0.0 -0.0045" rpy="0 0 0"/>
+      <origin xyz="0.162 0.0 -0.012" rpy="0 0 0"/>
       <geometry>
-        <box size="0.044 0.052 0.014"/>
+        <box size="0.044 0.052 0.003"/>
       </geometry>
       <material name="foam_dark"/>
     </visual>
@@ -255,9 +257,9 @@
       <material name="metal_grey"/>
     </visual>
 
-    <!-- Horizontal lay-down steering servo (41 x 40 x 20 mm, X in [96, 137], Z_ground 23..43 mm) -->
+    <!-- Horizontal lay-down steering servo (41 x 40 x 20 mm, X in [99.5, 140.5], Z_ground 23..43 mm) -->
     <visual>
-      <origin xyz="0.1165 0.0 0.0005" rpy="0 0 0"/>
+      <origin xyz="0.120 0.0 0.0005" rpy="0 0 0"/>
       <geometry>
         <box size="0.041 0.040 0.020"/>
       </geometry>
@@ -278,11 +280,11 @@
       </geometry>
     </collision>
 
-    <!-- Collision: two-box front bumper (clears steered front wheels at +/-0.44 rad) -->
+    <!-- Collision: two-box front bumper (3 mm carrier tongue + forward blade) -->
     <collision>
-      <origin xyz="0.162 0.0 -0.0045" rpy="0 0 0"/>
+      <origin xyz="0.162 0.0 -0.012" rpy="0 0 0"/>
       <geometry>
-        <box size="0.044 0.052 0.014"/>
+        <box size="0.044 0.052 0.003"/>
       </geometry>
     </collision>
     <collision>
@@ -291,6 +293,28 @@
         <box size="0.0345 0.150 0.014"/>
       </geometry>
     </collision>
+
+    <!-- Collision: upper electronics/battery core + Deck 1/2 + RPLIDAR turret when loaded_stack=true -->
+    <xacro:if value="$(arg loaded_stack)">
+      <collision>
+        <origin xyz="0.043 0.0 0.0135" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.110 0.072 0.040"/>
+        </geometry>
+      </collision>
+      <collision>
+        <origin xyz="0.043 0.0 0.0650" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.140 0.104 0.056"/>
+        </geometry>
+      </collision>
+      <collision>
+        <origin xyz="0.043 0.0 0.1050" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="0.040" length="0.042"/>
+        </geometry>
+      </collision>
+    </xacro:if>
   </link>
 
   <!-- Rear Driven Wheels & Front Ackermann Steered Wheels -->
@@ -303,12 +327,12 @@
   <!-- ======================================================================= -->
   <!-- Upper Deck & Sensor Frames (REP-103 / REP-105)                          -->
   <!-- ======================================================================= -->
-  <!-- Deck 1 Mounting Reference Frame (7 mm CAD boss + 37 mm standoffs = 63 mm above ground) -->
+  <!-- Deck 1 Mounting Reference Frame (midpoint X=0.043 of [-12,+98] standoffs, Z_ground = 63 mm) -->
   <link name="deck1_mount_link"/>
   <joint name="deck1_mount_joint" type="fixed">
     <parent link="base_link"/>
     <child link="deck1_mount_link"/>
-    <origin xyz="0.062 0.0 ${plate_z_offset + 0.044}" rpy="0 0 0"/>
+    <origin xyz="0.043 0.0 ${plate_z_offset + 0.044}" rpy="0 0 0"/>
   </joint>
 
   <!-- MPU6050 IMU Frame on Deck 1 (Z_ground = 71 mm) -->
@@ -327,20 +351,20 @@
     <origin xyz="0.0 0.0 0.042" rpy="0 0 0"/>
   </joint>
 
-  <!-- SLAMTEC RPLIDAR A1 Scan Frame (Z_ground = 140 mm, 360 deg unobstructed FOV) -->
+  <!-- SLAMTEC RPLIDAR A1 Scan Frame (Z_ground = 140 mm, configurable yaw for cable orientation) -->
   <link name="laser_frame"/>
   <joint name="laser_joint" type="fixed">
     <parent link="deck2_mount_link"/>
     <child link="laser_frame"/>
-    <origin xyz="0.0 0.0 0.035" rpy="0 0 0"/>
+    <origin xyz="0.0 0.0 0.035" rpy="0 0 $(arg lidar_yaw)"/>
   </joint>
 
-  <!-- Raspberry Pi Camera V2 (IMX219) on Deck 2 Front Edge (Z_ground = 117 mm) -->
+  <!-- Raspberry Pi Camera V2 (IMX219) on Deck 2 Front Edge (X_base = 0.125 m, Z_ground = 117 mm) -->
   <link name="camera_link"/>
   <joint name="camera_joint" type="fixed">
     <parent link="deck2_mount_link"/>
     <child link="camera_link"/>
-    <origin xyz="0.075 0.0 0.012" rpy="0 0 0"/>
+    <origin xyz="0.082 0.0 0.012" rpy="0 0 0"/>
   </joint>
 
   <link name="camera_optical_frame"/>
@@ -351,7 +375,7 @@
   </joint>
 
   <!-- ======================================================================= -->
-  <!-- ros2_control & Gazebo Tire Contact Tags                                 -->
+  <!-- ros2_control & Gazebo System / Sensor / Tire Contact Plugins            -->
   <!-- ======================================================================= -->
   <ros2_control name="amr_hardware" type="system">
     <hardware>
@@ -383,29 +407,90 @@
   </ros2_control>
 
   <xacro:if value="$(arg include_gazebo)">
+    <gazebo>
+      <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+        <parameters>$(arg controllers_file)</parameters>
+      </plugin>
+    </gazebo>
+
     <gazebo reference="rear_left_wheel_link">
-      <mu1>1.0</mu1>
-      <mu2>0.8</mu2>
+      <mu1>0.9</mu1>
+      <mu2>0.9</mu2>
       <kp>100000.0</kp>
       <kd>10.0</kd>
     </gazebo>
     <gazebo reference="rear_right_wheel_link">
-      <mu1>1.0</mu1>
-      <mu2>0.8</mu2>
+      <mu1>0.9</mu1>
+      <mu2>0.9</mu2>
       <kp>100000.0</kp>
       <kd>10.0</kd>
     </gazebo>
     <gazebo reference="front_left_wheel_link">
-      <mu1>1.0</mu1>
-      <mu2>0.8</mu2>
+      <mu1>0.9</mu1>
+      <mu2>0.9</mu2>
       <kp>100000.0</kp>
       <kd>10.0</kd>
     </gazebo>
     <gazebo reference="front_right_wheel_link">
-      <mu1>1.0</mu1>
-      <mu2>0.8</mu2>
+      <mu1>0.9</mu1>
+      <mu2>0.9</mu2>
       <kp>100000.0</kp>
       <kd>10.0</kd>
+    </gazebo>
+
+    <gazebo reference="laser_frame">
+      <sensor name="rplidar_a1" type="gpu_lidar">
+        <always_on>true</always_on>
+        <visualize>false</visualize>
+        <update_rate>8</update_rate>
+        <topic>/scan</topic>
+        <gz_frame_id>laser_frame</gz_frame_id>
+        <ray>
+          <scan>
+            <horizontal>
+              <samples>360</samples>
+              <resolution>1</resolution>
+              <min_angle>-3.14159265</min_angle>
+              <max_angle>3.14159265</max_angle>
+            </horizontal>
+          </scan>
+          <range>
+            <min>0.15</min>
+            <max>12.0</max>
+            <resolution>0.01</resolution>
+          </range>
+        </ray>
+      </sensor>
+    </gazebo>
+
+    <gazebo reference="imu_link">
+      <sensor name="mpu6050" type="imu">
+        <always_on>true</always_on>
+        <update_rate>100</update_rate>
+        <topic>/imu/data</topic>
+        <gz_frame_id>imu_link</gz_frame_id>
+      </sensor>
+    </gazebo>
+
+    <gazebo reference="camera_link">
+      <sensor name="rpi_camera_v2" type="camera">
+        <always_on>true</always_on>
+        <update_rate>30</update_rate>
+        <topic>/camera/image_raw</topic>
+        <gz_frame_id>camera_optical_frame</gz_frame_id>
+        <camera>
+          <horizontal_fov>1.085</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.05</near>
+            <far>20.0</far>
+          </clip>
+        </camera>
+      </sensor>
     </gazebo>
   </xacro:if>
 

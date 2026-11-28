@@ -48,3 +48,9 @@
 - **Ribbon Orientation:** Insert the CSI flex cable with the **metal contacts facing toward the center of the Jetson board**.
 - **Placement:** Mount the camera at the front edge of Deck 2 **below** the RPLIDAR A1 scan plane so it does not block the 360° laser scan, and route the ribbon cable away from Deck 1 motor wires.
 
+---
+
+## 4. Sensor & Servo Orientation Notes (`URDF` Alignment)
+- **RPLIDAR A1M8 (`laser_frame`):** Per `SLAMTEC_RPLIDAR_A1M8_Datasheet_v2.4.pdf`, `0°` points along the belted motor housing side; mount with the `0°` mark facing `+X` forward, or pass `lidar_yaw:=3.14159265` to `urdf/amr_base.urdf.xacro` if rotated `180°` for USB cable clearance.
+- **Steering Servo (`GP14`):** Mount horizontally in the Deck 0 cradle with output spline pointing `+X` (`Y = +10.25 mm`) and cable exiting toward `-Y` (`94.5, -23.5` wire slot). `PicoBridgeSystem` maps `ackermann_steering_controller` $(\delta_L, \delta_R)$ commands to centerline $\delta_c$ on `GP14` (`±0.373 rad` centerline for `0.35 m` turning radius).
+

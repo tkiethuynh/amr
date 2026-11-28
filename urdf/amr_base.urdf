@@ -38,9 +38,9 @@
   </joint>
   <link name="base_link">
     <inertial>
-      <origin rpy="0 0 0" xyz="0.065 0.0 0.002"/>
-      <mass value="0.385"/>
-      <inertia ixx="0.0003758883333333333" ixy="0.0" ixz="0.0" iyy="0.0014437499999999997" iyz="0.0" izz="0.001761888333333333"/>
+      <origin rpy="0 0 0" xyz="0.055 0.0 0.036"/>
+      <mass value="1.18"/>
+      <inertia ixx="0.0026451666666666668" ixy="0.0" ixz="0.0" iyy="0.003589166666666667" iyz="0.0" izz="0.002910666666666667"/>
     </inertial>
     <visual>
       <origin rpy="0 0 0" xyz="0.0 0.0 -0.013500000000000002"/>
@@ -49,11 +49,11 @@
       </geometry>
       <material name="petg_orange"/>
     </visual>
-    <!-- Front foam bumper (narrow center tongue + forward blade ahead of steered wheels) -->
+    <!-- Front foam bumper (3 mm carrier tongue under linkage + 14 mm forward blade) -->
     <visual>
-      <origin rpy="0 0 0" xyz="0.162 0.0 -0.0045"/>
+      <origin rpy="0 0 0" xyz="0.162 0.0 -0.012"/>
       <geometry>
-        <box size="0.044 0.052 0.014"/>
+        <box size="0.044 0.052 0.003"/>
       </geometry>
       <material name="foam_dark"/>
     </visual>
@@ -79,9 +79,9 @@
       </geometry>
       <material name="metal_grey"/>
     </visual>
-    <!-- Horizontal lay-down steering servo (41 x 40 x 20 mm, X in [96, 137], Z_ground 23..43 mm) -->
+    <!-- Horizontal lay-down steering servo (41 x 40 x 20 mm, X in [99.5, 140.5], Z_ground 23..43 mm) -->
     <visual>
-      <origin rpy="0 0 0" xyz="0.1165 0.0 0.0005"/>
+      <origin rpy="0 0 0" xyz="0.120 0.0 0.0005"/>
       <geometry>
         <box size="0.041 0.040 0.020"/>
       </geometry>
@@ -100,17 +100,35 @@
         <box size="0.049 0.070 0.007"/>
       </geometry>
     </collision>
-    <!-- Collision: two-box front bumper (clears steered front wheels at +/-0.44 rad) -->
+    <!-- Collision: two-box front bumper (3 mm carrier tongue + forward blade) -->
     <collision>
-      <origin rpy="0 0 0" xyz="0.162 0.0 -0.0045"/>
+      <origin rpy="0 0 0" xyz="0.162 0.0 -0.012"/>
       <geometry>
-        <box size="0.044 0.052 0.014"/>
+        <box size="0.044 0.052 0.003"/>
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0.20125 0.0 -0.0045"/>
       <geometry>
         <box size="0.0345 0.150 0.014"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin rpy="0 0 0" xyz="0.043 0.0 0.0135"/>
+      <geometry>
+        <box size="0.110 0.072 0.040"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin rpy="0 0 0" xyz="0.043 0.0 0.0650"/>
+      <geometry>
+        <box size="0.140 0.104 0.056"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin rpy="0 0 0" xyz="0.043 0.0 0.1050"/>
+      <geometry>
+        <cylinder length="0.042" radius="0.040"/>
       </geometry>
     </collision>
   </link>
@@ -315,12 +333,12 @@
   <!-- ======================================================================= -->
   <!-- Upper Deck & Sensor Frames (REP-103 / REP-105)                          -->
   <!-- ======================================================================= -->
-  <!-- Deck 1 Mounting Reference Frame (7 mm CAD boss + 37 mm standoffs = 63 mm above ground) -->
+  <!-- Deck 1 Mounting Reference Frame (midpoint X=0.043 of [-12,+98] standoffs, Z_ground = 63 mm) -->
   <link name="deck1_mount_link"/>
   <joint name="deck1_mount_joint" type="fixed">
     <parent link="base_link"/>
     <child link="deck1_mount_link"/>
-    <origin rpy="0 0 0" xyz="0.062 0.0 0.030499999999999996"/>
+    <origin rpy="0 0 0" xyz="0.043 0.0 0.030499999999999996"/>
   </joint>
   <!-- MPU6050 IMU Frame on Deck 1 (Z_ground = 71 mm) -->
   <link name="imu_link"/>
@@ -336,19 +354,19 @@
     <child link="deck2_mount_link"/>
     <origin rpy="0 0 0" xyz="0.0 0.0 0.042"/>
   </joint>
-  <!-- SLAMTEC RPLIDAR A1 Scan Frame (Z_ground = 140 mm, 360 deg unobstructed FOV) -->
+  <!-- SLAMTEC RPLIDAR A1 Scan Frame (Z_ground = 140 mm, configurable yaw for cable orientation) -->
   <link name="laser_frame"/>
   <joint name="laser_joint" type="fixed">
     <parent link="deck2_mount_link"/>
     <child link="laser_frame"/>
-    <origin rpy="0 0 0" xyz="0.0 0.0 0.035"/>
+    <origin rpy="0 0 0.0" xyz="0.0 0.0 0.035"/>
   </joint>
-  <!-- Raspberry Pi Camera V2 (IMX219) on Deck 2 Front Edge (Z_ground = 117 mm) -->
+  <!-- Raspberry Pi Camera V2 (IMX219) on Deck 2 Front Edge (X_base = 0.125 m, Z_ground = 117 mm) -->
   <link name="camera_link"/>
   <joint name="camera_joint" type="fixed">
     <parent link="deck2_mount_link"/>
     <child link="camera_link"/>
-    <origin rpy="0 0 0" xyz="0.075 0.0 0.012"/>
+    <origin rpy="0 0 0" xyz="0.082 0.0 0.012"/>
   </joint>
   <link name="camera_optical_frame"/>
   <joint name="camera_optical_joint" type="fixed">
@@ -357,7 +375,7 @@
     <origin rpy="-1.5707963267948966 0 -1.5707963267948966" xyz="0.0 0.0 0.0"/>
   </joint>
   <!-- ======================================================================= -->
-  <!-- ros2_control & Gazebo Tire Contact Tags                                 -->
+  <!-- ros2_control & Gazebo System / Sensor / Tire Contact Plugins            -->
   <!-- ======================================================================= -->
   <ros2_control name="amr_hardware" type="system">
     <hardware>
@@ -382,28 +400,85 @@
       <state_interface name="position"/>
     </joint>
   </ros2_control>
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>config/amr_controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
   <gazebo reference="rear_left_wheel_link">
-    <mu1>1.0</mu1>
-    <mu2>0.8</mu2>
+    <mu1>0.9</mu1>
+    <mu2>0.9</mu2>
     <kp>100000.0</kp>
     <kd>10.0</kd>
   </gazebo>
   <gazebo reference="rear_right_wheel_link">
-    <mu1>1.0</mu1>
-    <mu2>0.8</mu2>
+    <mu1>0.9</mu1>
+    <mu2>0.9</mu2>
     <kp>100000.0</kp>
     <kd>10.0</kd>
   </gazebo>
   <gazebo reference="front_left_wheel_link">
-    <mu1>1.0</mu1>
-    <mu2>0.8</mu2>
+    <mu1>0.9</mu1>
+    <mu2>0.9</mu2>
     <kp>100000.0</kp>
     <kd>10.0</kd>
   </gazebo>
   <gazebo reference="front_right_wheel_link">
-    <mu1>1.0</mu1>
-    <mu2>0.8</mu2>
+    <mu1>0.9</mu1>
+    <mu2>0.9</mu2>
     <kp>100000.0</kp>
     <kd>10.0</kd>
+  </gazebo>
+  <gazebo reference="laser_frame">
+    <sensor name="rplidar_a1" type="gpu_lidar">
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <update_rate>8</update_rate>
+      <topic>/scan</topic>
+      <gz_frame_id>laser_frame</gz_frame_id>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159265</min_angle>
+            <max_angle>3.14159265</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.15</min>
+          <max>12.0</max>
+          <resolution>0.01</resolution>
+        </range>
+      </ray>
+    </sensor>
+  </gazebo>
+  <gazebo reference="imu_link">
+    <sensor name="mpu6050" type="imu">
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <topic>/imu/data</topic>
+      <gz_frame_id>imu_link</gz_frame_id>
+    </sensor>
+  </gazebo>
+  <gazebo reference="camera_link">
+    <sensor name="rpi_camera_v2" type="camera">
+      <always_on>true</always_on>
+      <update_rate>30</update_rate>
+      <topic>/camera/image_raw</topic>
+      <gz_frame_id>camera_optical_frame</gz_frame_id>
+      <camera>
+        <horizontal_fov>1.085</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.05</near>
+          <far>20.0</far>
+        </clip>
+      </camera>
+    </sensor>
   </gazebo>
 </robot>
