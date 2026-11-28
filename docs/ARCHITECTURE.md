@@ -1,24 +1,28 @@
 # AMR System Architecture & Redesign Plan
 
-## 1. Mechanical Redesign (3-Deck Stack)
-Designed around the Taobao Ackermann hardware (`251 × 182 × 65 mm`, `300 g` stock rated payload) using M3 standoffs and 3D-printed PETG plates sized for a **Bambu Lab A1 mini (`180 × 180 × 180 mm`)** bed:
+## 1. Mechanical Redesign (4-Tier Stack)
+Designed around the Taobao Ackermann hardware (`251 × 182 × 65 mm`, `300 g` stock rated payload) using standard **`40 mm` M3 standoffs** and 3D-printed PETG plates sized for a **Bambu Lab A1 mini (`180 × 180 × 180 mm`)** bed:
 
 - **Deck 0 (Custom PETG Base Chassis — [`cad/base_chassis.scad`](../cad/base_chassis.scad), [`urdf/amr_base.urdf.xacro`](../urdf/amr_base.urdf.xacro)):**
-  - Stiffened `158 × 104 × 25 mm` replacement PETG base plate (`4 mm` deck + `3 mm` perimeter ribs + integrated horizontal lay-down servo brackets with captive M3 hex nut traps, printable in one piece on A1 mini) preserving stock front/rear bulkhead bolt patterns (`48×88`, `78.7`, `25×58 mm`) and adding a recessed `60 × 72 mm` 3S 18650 battery bay + `6×` Deck 1 M3 standoff bosses
+  - Stiffened `158 × 104 × 25 mm` replacement PETG base plate (`4 mm` deck + `3 mm` perimeter ribs + integrated horizontal lay-down servo brackets with captive M3 hex nut traps, printable in one piece on A1 mini) preserving stock front/rear bulkhead bolt patterns (`48×88`, `78.7`, `25×58 mm`) and adding a recessed `60 × 72 mm` 3S 18650 battery bay + `6×` Deck 1 M3 standoff bosses (`Z_top = 26 mm`)
   - Dual rear DC geared motors (`6–14.4 V`, `1:4.5` gearbox, `0.5 A` rated, `3000 RPM @ 12 V`, `1.6 m/s` ref)
   - Dual single-channel Hall encoders (`3.3–5 V`, `24 CPR` motor shaft = `108 counts/wheel rev`, `~1.89 mm/tick` on `65 mm` wheels)
   - Front Ackermann steering servo (`4.5–6 V`, `500–800 mA`, `10 kg·cm`) + foam bumper
-- **Deck 1 (Power & Real-Time Control — `~37 mm` standoffs):**
-  - 3S 18650 Li-ion pack (`10.2–12.6 V`, `2.6 Ah`, `40 A` BMS) seated low in the Deck 0 battery bay (or strapped between Deck 0/Deck 1)
+- **Deck 1 (Power & Real-Time Control — `6× M3 × 40 mm` standoffs, `Z = 66–69 mm`):**
+  - `140 × 104 × 3 mm` PETG plate clearing `65 mm` tires and `61.05 mm` rear motor JST headers
+  - 3S 18650 Li-ion pack (`10.2–12.6 V`, `2.6 Ah`, `40 A` BMS) seated low in the Deck 0 battery bay (`Z = 22.2–41.2 mm`)
   - Main power switch + `10 A` fuse
   - `5.10–5.15V / 5A` low-ripple (`< 30 mVpp`) Buck Converter #1 (Jetson Nano 2GB + RPLIDAR A1 `≥ 4.90V` margin + Pico)
   - `5V / 2–3A` Buck Converter #2 (dedicated to front steering servo)
   - `2×` GYJ-0101 (`TI LMD18200`) H-bridge motor drivers
   - `Raspberry Pi Pico` (`RP2040`) + `MPU6050` (`I2C0`)
-- **Deck 2 (Compute, Vision & 360° LiDAR — `~42 mm` standoffs):**
-  - `NVIDIA Jetson Nano 2GB` Developer Kit
-  - `Raspberry Pi Camera V2` (`IMX219`) mounted at the front edge (`Z ≈ 117 mm`) below the LiDAR scan plane
-  - `SLAMTEC RPLIDAR A1` (`96.74 × 70.28 mm`, `21.0 mm` underside motor protrusion) mounted on **`8 mm` M2.5 risers** over a **`≥ Ø35 mm` Deck 2 motor cutout** (`Z_scan = 140 mm`) for an unobstructed 360° field of view
+- **Deck 2 (Compute & Forward Vision — `4× M3 × 40 mm` standoffs, `Z = 109–112 mm`):**
+  - `140 × 104 × 3 mm` PETG plate with `4×` outer M3 standoff holes (`X ∈ {-17, +103}`, `Y = ±46 mm`) for Deck 3
+  - `NVIDIA Jetson Nano 2GB` Developer Kit (`100 × 80 × 29 mm`, `Z = 112–141 mm`)
+  - `Raspberry Pi Camera V2` (`IMX219`) mounted at the front edge (`X = +125 mm`, `Z = 124 mm`) below the LiDAR scan plane
+- **Deck 3 (360° LiDAR Bridge — `4× M3 × 40 mm` standoffs, `Z = 152–155 mm`):**
+  - `120 × 96 × 3 mm` PETG bridge plate (`+11 mm` airflow gap above Jetson heatsink)
+  - `SLAMTEC RPLIDAR A1` (`96.74 × 70.28 mm`, `21.0 mm` underside motor protrusion) mounted on **`10 mm` M2.5 risers** over a **`≥ Ø35 mm` Deck 3 motor cutout** (`Z_motor_bot = 144 mm > 141 mm` Jetson top, `Z_scan = 189 mm`; cutout centered at `X = -2.6 mm` for `lidar_yaw = 0`, or flip Deck 3 `180°` / `X = +88.6 mm` for `lidar_yaw = π`) for an unobstructed 360° field of view
 
 ---
 
@@ -44,8 +48,8 @@ Designed around the Taobao Ackermann hardware (`251 × 182 × 65 mm`, `300 g` st
 ---
 
 ## 4. Critical Hardware Notes & Gotchas
-- **Payload & Rollover Margin (`~1.4 kg` Loaded vs. `300 g` Stock Rating):** While the `4 mm` ribbed PETG Deck 0 plate handles the upper decks (`~795 g` payload, `~1.40 kg` total robot mass), the stock plastic steering knuckles, axles, and tires are rated for `300 g` payload, and the stacked CoM (`Z ≈ 68 mm`) caps static lateral rollover stability at `~1.04 g`. **Cap turning speeds to `≤ 1.0 m/s`** in `nav2` / `teb_local_planner` (`1.0² / 0.35 = 0.29 g`) to prevent traction sag and lateral tip-over.
+- **Payload & Rollover Margin (`1.52 kg` Loaded vs. `300 g` Stock Rating):** While the `4 mm` ribbed PETG Deck 0 plate handles the 4-tier upper stack (`~915 g` payload, `1.52 kg` total robot mass), the stock plastic steering knuckles, axles, and tires are rated for `300 g` payload, and the whole-system CoM (`(54.8, 0, 75.4) mm` above ground, `72.2 mm` effective half-track) caps static lateral rollover stability at **`0.96 g`** (`v_max = 1.81 m/s` at `R = 0.35 m`). **Cap turning speeds to `≤ 0.8–1.0 m/s`** in `nav2` / `teb_local_planner` (`0.19–0.29 g`) to prevent traction sag and lateral tip-over.
 - **3S Battery vs. LMD18200 UVLO:** The `LMD18200` is rated for `12–55 V` ($V_S$). A 3S pack runs `12.6 V` full down to `10.2 V` BMS cutoff, so start transients below `~50%` SoC can trip undervoltage cutout (`~9.5–11 V`). Solder a **`1000 µF / 25 V` low-ESR electrolytic capacitor across `VS–GND`** directly at each `LMD18200` (or upgrade drivers to `4S` LiFePO4 / low-voltage MOSFET H-bridges).
-- **Single-Channel Hall Encoders:** Have **no internal pull-up** (add `4.7kΩ–10kΩ` pull-ups to `3.3V` + `INPUT_PULLUP`) and **no quadrature direction** (direction is inferred from motor `DIR`). The Pico bridge must gate/zero velocity only once pulse-period (`Δt`) confirms near-standstill (`|v| < 0.03 m/s`)—not purely while `BRAKE=HIGH`—and inflate `/odom` twist covariance at `|v| < 0.05 m/s` so rockback pulses do not corrupt EKF fusion.
+- **Single-Channel Hall Encoders:** Have **no internal pull-up** (add `4.7kΩ–10kΩ` pull-ups to `3.3V` + `INPUT_PULLUP`) and **no quadrature direction**. Because protected dynamic braking forces `DIR = HIGH` in both travel directions, infer encoder sign from a **latched travel-direction state** (`last_travel_dir`, updated only while actively driving `BRAKE == LOW && PWM > 0`) rather than the live `DIR` pin, releasing the latch and zeroing velocity only once pulse-period (`Δt`) confirms near-standstill (`|v| < 0.03 m/s`), and inflate `/odom` twist covariance at `|v| < 0.05 m/s` so rockback pulses do not corrupt EKF fusion.
 - **Jetson Power:** Power via USB-C (`J2`, `5V⎓3A`) **or** `J6` 5V pins—**never both simultaneously**.
 - **Separate Servo Power:** Always power the `10 kg·cm` steering servo from its own `5V` buck/BEC to prevent brownouts on the Jetson.

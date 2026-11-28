@@ -1,5 +1,5 @@
 // ============================================================================
-// AMR (Autonomous Mobile Robot) — Parametric Deck 0 Base Chassis (Rev 5)
+// AMR (Autonomous Mobile Robot) — Parametric Deck 0 Base Chassis (Deck 0 CAD v1.4)
 // ============================================================================
 // Coordinate convention (matches ROS REP-103 / URDF base_link XY):
 //   +X : Forward (rear axle = 0, front Ackermann axle = +137 mm)

@@ -44,7 +44,7 @@
 > - **Watchdog / Emergency Brake**: Assert **`BRAKE = HIGH, PWM = HIGH (100%), DIR = HIGH`** (high-side `A1/B1` short with active current limiting; *never* brake with `DIR = LOW`, which shorts un-protected lower switches `A2/B2`).
 > - **Freewheel Coast (High-Z)**: **`BRAKE = HIGH, PWM = LOW (0%)`** turns all four DMOS drivers OFF.
 >
-> **Encoder Pull-Up & Odometry Note:** The chassis Hall encoders are single-channel **without internal pull-ups** and without quadrature direction. Enable `INPUT_PULLUP` in firmware **and** add a `4.7kΩ–10kΩ` resistor from `GP10` → `3V3(OUT)` and `GP11` → `3V3(OUT)` for clean edges near motor noise. Do **not** blindly gate encoder ticks while `BRAKE` is asserted—zero velocity only once pulse-period (`Δt`) confirms near-standstill (`|v| < 0.03 m/s`), and inflate `/odom` twist covariance at `|v| < 0.05 m/s` to reject rockback pulses.
+> **Encoder Pull-Up & Odometry Note:** The chassis Hall encoders are single-channel **without internal pull-ups** and without quadrature direction. Enable `INPUT_PULLUP` in firmware **and** add a `4.7kΩ–10kΩ` resistor from `GP10` → `3V3(OUT)` and `GP11` → `3V3(OUT)` for clean edges near motor noise. Because protected dynamic braking forces `DIR = HIGH` in both travel directions, infer tick sign from a **latched travel-direction state** (updated only while `BRAKE == LOW && PWM > 0`, never from the live `DIR` pin during braking), release the latch and zero velocity only once pulse-period (`Δt`) confirms near-standstill (`|v| < 0.03 m/s`), and inflate `/odom` twist covariance at `|v| < 0.05 m/s` to reject rockback pulses.
 
 ---
 

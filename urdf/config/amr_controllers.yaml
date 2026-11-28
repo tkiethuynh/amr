@@ -35,7 +35,6 @@ ackermann_steering_controller:
     # rear_wheels_names: [rear_right_wheel_joint, rear_left_wheel_joint]
 
     reference_timeout: 0.5        # Matches Pico 500 ms serial safety watchdog
-    use_stamped_vel: false
     open_loop: false
     position_feedback: false
     velocity_rolling_window_size: 10

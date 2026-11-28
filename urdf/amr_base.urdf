@@ -44,9 +44,9 @@
   </joint>
   <link name="base_link">
     <inertial>
-      <origin rpy="0 0 0" xyz="0.055 0.0 0.036"/>
-      <mass value="1.18"/>
-      <inertia ixx="0.0026451666666666668" ixy="0.0" ixz="0.0" iyy="0.003589166666666667" iyz="0.0" izz="0.002910666666666667"/>
+      <origin rpy="0 0 0" xyz="0.0535 0.0 0.0371"/>
+      <mass value="1.13"/>
+      <inertia ixx="0.0025998823416666663" ixy="0.0" ixz="0.0" iyy="0.0034867666083333334" iyz="0.0" izz="0.0024948290666666666"/>
     </inertial>
     <visual>
       <origin rpy="0 0 0" xyz="0.0 0.0 -0.013500000000000002"/>
@@ -93,6 +93,7 @@
       </geometry>
       <material name="servo_charcoal"/>
     </visual>
+    <!-- 3S 18650 battery pack (Z_ground = 22.2..41.2 mm) -->
     <visual>
       <origin rpy="0 0 0" xyz="0.058 0.0 -0.0008"/>
       <geometry>
@@ -100,47 +101,51 @@
       </geometry>
       <material name="battery_blue"/>
     </visual>
+    <!-- Deck 1 plate (Z_ground = 66..69 mm) + electronics core (Z_ground = 69..97 mm) -->
     <visual>
-      <origin rpy="0 0 0" xyz="0.043 0.0 0.0320"/>
+      <origin rpy="0 0 0" xyz="0.043 0.0 0.0350"/>
       <geometry>
         <box size="0.140 0.104 0.003"/>
       </geometry>
       <material name="petg_orange"/>
     </visual>
     <visual>
-      <origin rpy="0 0 0" xyz="0.043 0.0 0.0435"/>
+      <origin rpy="0 0 0" xyz="0.043 0.0 0.0505"/>
       <geometry>
-        <box size="0.110 0.080 0.020"/>
+        <box size="0.110 0.085 0.028"/>
       </geometry>
       <material name="foam_dark"/>
     </visual>
+    <!-- Deck 2 plate (Z_ground = 109..112 mm) + Jetson Nano 2GB (100 x 80 x 29 mm, Z = 112..141 mm) -->
     <visual>
-      <origin rpy="0 0 0" xyz="0.043 0.0 0.0740"/>
+      <origin rpy="0 0 0" xyz="0.043 0.0 0.0780"/>
       <geometry>
         <box size="0.140 0.104 0.003"/>
       </geometry>
       <material name="petg_orange"/>
     </visual>
     <visual>
-      <origin rpy="0 0 0" xyz="0.043 0.0 0.0975"/>
+      <origin rpy="0 0 0" xyz="0.043 0.0 0.0940"/>
       <geometry>
-        <cylinder length="0.041" radius="0.038"/>
+        <box size="0.100 0.080 0.029"/>
       </geometry>
-      <material name="lidar_dark"/>
+      <material name="servo_charcoal"/>
     </visual>
+    <!-- RPi Camera V2 on Deck 2 front edge (Z_ground = 112..136 mm) -->
     <visual>
-      <origin rpy="0 0 0" xyz="0.008 0.0 0.092"/>
-      <geometry>
-        <box size="0.046 0.042 0.026"/>
-      </geometry>
-      <material name="lidar_dark"/>
-    </visual>
-    <visual>
-      <origin rpy="0 0 0" xyz="0.118 0.0 0.0845"/>
+      <origin rpy="0 0 0" xyz="0.118 0.0 0.0915"/>
       <geometry>
         <box size="0.016 0.025 0.024"/>
       </geometry>
       <material name="lidar_dark"/>
+    </visual>
+    <!-- Deck 3 LiDAR bridge plate (120 x 96 x 3 mm, Z_ground = 152..155 mm) -->
+    <visual>
+      <origin rpy="0 0 0" xyz="0.043 0.0 0.1210"/>
+      <geometry>
+        <box size="0.120 0.096 0.003"/>
+      </geometry>
+      <material name="petg_orange"/>
     </visual>
     <!-- Collision: tapered two-box chassis plate (clears steered front wheels at +/-0.44 rad) -->
     <collision>
@@ -169,21 +174,21 @@
       </geometry>
     </collision>
     <collision>
-      <origin rpy="0 0 0" xyz="0.043 0.0 0.0135"/>
+      <origin rpy="0 0 0" xyz="0.043 0.0 0.0140"/>
       <geometry>
-        <box size="0.110 0.072 0.040"/>
+        <box size="0.110 0.072 0.042"/>
       </geometry>
     </collision>
     <collision>
-      <origin rpy="0 0 0" xyz="0.043 0.0 0.0650"/>
+      <origin rpy="0 0 0" xyz="0.043 0.0 0.0745"/>
       <geometry>
-        <box size="0.140 0.104 0.056"/>
+        <box size="0.140 0.104 0.076"/>
       </geometry>
     </collision>
     <collision>
-      <origin rpy="0 0 0" xyz="0.030 0.0 0.1045"/>
+      <origin rpy="0 0 0" xyz="0.043 0.0 0.1210"/>
       <geometry>
-        <box size="0.100 0.072 0.042"/>
+        <box size="0.120 0.096 0.006"/>
       </geometry>
     </collision>
   </link>
@@ -386,48 +391,87 @@
     <dynamics damping="0.005" friction="0.02"/>
   </joint>
   <!-- ======================================================================= -->
-  <!-- Upper Deck & Sensor Frames (REP-103 / REP-105)                          -->
+  <!-- Upper Deck & Sensor Frames (REP-103 / REP-105, uniform 40 mm standoffs) -->
   <!-- ======================================================================= -->
-  <!-- Deck 1 Mounting Reference Frame (midpoint X=0.043 of [-12,+98] standoffs, Z_ground = 63 mm) -->
+  <!-- Deck 1 Mounting Reference Frame (40 mm standoffs above 7 mm bosses -> Z_ground = 66 mm) -->
   <link name="deck1_mount_link"/>
   <joint name="deck1_mount_joint" type="fixed">
     <parent link="base_link"/>
     <child link="deck1_mount_link"/>
-    <origin rpy="0 0 0" xyz="0.043 0.0 0.030499999999999996"/>
+    <origin rpy="0 0 0" xyz="0.043 0.0 0.0335"/>
   </joint>
-  <!-- MPU6050 IMU Frame on Deck 1 (Z_ground = 71 mm) -->
+  <!-- MPU6050 IMU Frame on Deck 1 (Z_ground = 77 mm) -->
   <link name="imu_link"/>
   <joint name="imu_joint" type="fixed">
     <parent link="deck1_mount_link"/>
     <child link="imu_link"/>
-    <origin rpy="0 0 0" xyz="0.0 0.0 0.008"/>
+    <origin rpy="0 0 0" xyz="0.0 0.0 0.011"/>
   </joint>
-  <!-- Deck 2 Mounting Reference Frame (42 mm standoffs above Deck 1 -> Z_ground = 105 mm) -->
+  <!-- Deck 2 Mounting Reference Frame (3 mm plate + 40 mm standoffs -> Z_ground = 109 mm) -->
   <link name="deck2_mount_link"/>
   <joint name="deck2_mount_joint" type="fixed">
     <parent link="deck1_mount_link"/>
     <child link="deck2_mount_link"/>
-    <origin rpy="0 0 0" xyz="0.0 0.0 0.042"/>
+    <origin rpy="0 0 0" xyz="0.0 0.0 0.043"/>
   </joint>
-  <!-- SLAMTEC RPLIDAR A1 Scan Frame (Z_ground = 140 mm, configurable yaw for cable orientation) -->
-  <link name="laser_frame"/>
-  <joint name="laser_joint" type="fixed">
-    <parent link="deck2_mount_link"/>
-    <child link="laser_frame"/>
-    <origin rpy="0 0 0.0" xyz="0.0 0.0 0.035"/>
-  </joint>
-  <!-- Raspberry Pi Camera V2 (IMX219) on Deck 2 Front Edge (X_base = 0.125 m, Z_ground = 117 mm) -->
+  <!-- Raspberry Pi Camera V2 (IMX219) on Deck 2 Front Edge (X_base = 0.125 m, Z_ground = 124 mm) -->
   <link name="camera_link"/>
   <joint name="camera_joint" type="fixed">
     <parent link="deck2_mount_link"/>
     <child link="camera_link"/>
-    <origin rpy="0 0 0" xyz="0.082 0.0 0.012"/>
+    <origin rpy="0 0 0" xyz="0.082 0.0 0.015"/>
   </joint>
   <link name="camera_optical_frame"/>
   <joint name="camera_optical_joint" type="fixed">
     <parent link="camera_link"/>
     <child link="camera_optical_frame"/>
     <origin rpy="-1.5707963267948966 0 -1.5707963267948966" xyz="0.0 0.0 0.0"/>
+  </joint>
+  <!-- Deck 3 LiDAR Bridge Frame (3 mm plate + 40 mm standoffs -> Z_ground = 152 mm) -->
+  <link name="deck3_mount_link"/>
+  <joint name="deck3_mount_joint" type="fixed">
+    <parent link="deck2_mount_link"/>
+    <child link="deck3_mount_link"/>
+    <origin rpy="0 0 0" xyz="0.0 0.0 0.043"/>
+  </joint>
+  <!-- SLAMTEC RPLIDAR A1M8 Scan Frame (3 mm plate + 10 mm M2.5 risers + 24 mm plane -> Z_ground = 189 mm) -->
+  <link name="laser_frame"/>
+  <joint name="laser_joint" type="fixed">
+    <parent link="deck3_mount_link"/>
+    <child link="laser_frame"/>
+    <origin rpy="0 0 0.0" xyz="0.0 0.0 0.037"/>
+  </joint>
+  <link name="lidar_body_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="-0.013 0.0 -0.0195"/>
+      <mass value="0.17"/>
+      <inertia ixx="0.00010626416666666669" ixy="0.0" ixz="0.0" iyy="0.00017014166666666668" iyz="0.0" izz="0.00020271083333333337"/>
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0.0 0.0 -0.0085"/>
+      <geometry>
+        <cylinder length="0.029" radius="0.035"/>
+      </geometry>
+      <material name="lidar_dark"/>
+    </visual>
+    <visual>
+      <origin rpy="0 0 0" xyz="-0.036 0.0 -0.0270"/>
+      <geometry>
+        <box size="0.051 0.044 0.036"/>
+      </geometry>
+      <material name="lidar_dark"/>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="-0.013 0.0 -0.0195"/>
+      <geometry>
+        <box size="0.097 0.070 0.051"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="lidar_body_joint" type="fixed">
+    <parent link="laser_frame"/>
+    <child link="lidar_body_link"/>
+    <origin rpy="0 0 0" xyz="0.0 0.0 0.0"/>
   </joint>
   <!-- ======================================================================= -->
   <!-- ros2_control & Gazebo System / Sensor / Tire Contact Plugins            -->
