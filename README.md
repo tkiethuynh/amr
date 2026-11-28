@@ -1,0 +1,35 @@
+# AMR (Autonomous Mobile Robot)
+
+Ackermann-steering Autonomous Mobile Robot built with an NVIDIA Jetson Nano 2GB, SLAMTEC RPLIDAR A1, dual rear drive motors with Hall encoders, and dual TI LMD18200 H-bridge motor drivers.
+
+## Hardware Stack
+
+| Subsystem | Component | Key Specs |
+| :--- | :--- | :--- |
+| **Compute** | NVIDIA Jetson Nano 2GB Developer Kit | `5V⎓3A` USB-C, 40-pin `3.3V` GPIO/I2C/UART |
+| **LiDAR** | SLAMTEC RPLIDAR A1 (A1M8) | 360° 2D laser scanner, `5V` power, `3.3V` TTL UART / USB |
+| **Motor Drivers (×2)** | GYJ-0101 (`TI LMD18200`) | `12–55V` supply, `3A` continuous (`6A` peak), Sign/Magnitude PWM |
+| **Drive Motors (×2)** | Rear DC Geared Motors + Hall Encoders | `6–14.4V`, `1:4.5` gearbox, `24 CPR` single-channel Hall (needs pull-up) |
+| **Steering** | Front Ackermann Servo | `4.5–6V`, `500–800mA`, `10 kg/cm` |
+| **Battery** | 3S 18650 Li-ion Pack + 40A BMS | `10.2–12.6V` (`11.1V` nominal), `2.6Ah` |
+
+## Official Documentation (`docs/`)
+
+### Compute (`docs/compute/`)
+- [NVIDIA_Jetson_Nano_2GB_Support_Guide.pdf](docs/compute/NVIDIA_Jetson_Nano_2GB_Support_Guide.pdf) — Official NVIDIA support & electrical rating guide
+- [NVIDIA_Jetson_Nano_2GB_User_Guide.md](docs/compute/NVIDIA_Jetson_Nano_2GB_User_Guide.md) — Hardware layout, header pinouts (`J6`, `J7`, `J11`, `J12`), and power rules
+
+### LiDAR (`docs/lidar/`)
+- [SLAMTEC_RPLIDAR_A1M8_Datasheet_v2.4.pdf](docs/lidar/SLAMTEC_RPLIDAR_A1M8_Datasheet_v2.4.pdf) — Official RPLIDAR A1M8 Datasheet (`v2.4`)
+- [SLAMTEC_RPLIDAR_A1M8_UserManual_v2.0.pdf](docs/lidar/SLAMTEC_RPLIDAR_A1M8_UserManual_v2.0.pdf) — Official RPLIDAR A1M8 Development Kit User Manual (`v2.0`)
+- [SLAMTEC_RPLIDAR_SDK_Manual_v1.0.pdf](docs/lidar/SLAMTEC_RPLIDAR_SDK_Manual_v1.0.pdf) — Official RPLIDAR SDK Manual (`v1.0`)
+
+### Motor Driver (`docs/motor_driver/`)
+- [TI_LMD18200_Datasheet.pdf](docs/motor_driver/TI_LMD18200_Datasheet.pdf) — Official Texas Instruments LMD18200 3A, 55V H-Bridge Datasheet (Rev. F)
+- [TI_AN694_LMD18200_AppNote.pdf](docs/motor_driver/TI_AN694_LMD18200_AppNote.pdf) — Official TI Application Note AN-694 for LMD18200
+
+### Chassis (`docs/chassis/`)
+- [README.md](docs/chassis/README.md) — Chassis, motor, encoder, and servo specifications
+- [chassis_overview.png](docs/chassis/chassis_overview.png)
+- [chassis_dimensions_and_specs.png](docs/chassis/chassis_dimensions_and_specs.png)
+- [motor_and_servo_dimensions.png](docs/chassis/motor_and_servo_dimensions.png)
