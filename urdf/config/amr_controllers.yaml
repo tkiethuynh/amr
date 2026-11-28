@@ -10,22 +10,33 @@ controller_manager:
 
 ackermann_steering_controller:
   ros__parameters:
+    # Target: ROS 2 Jazzy+ (steering_controllers_library)
+    # Note: two-joint arrays MUST be ordered [right, left]
     wheelbase: 0.137
-    front_wheel_track: 0.142
-    rear_wheel_track: 0.146
-    front_wheels_radius: 0.0325
-    rear_wheels_radius: 0.0325
+    steering_track_width: 0.116   # Kingpin-to-kingpin pivot distance (Y = +/-0.058 m)
+    traction_track_width: 0.146   # Rear drive wheel centerline track
+    traction_wheels_radius: 0.0325
 
-    front_wheels_names:
-      - front_left_steering_joint
+    steering_joints_names:
       - front_right_steering_joint
-    rear_wheels_names:
-      - rear_left_wheel_joint
+      - front_left_steering_joint
+    traction_joints_names:
       - rear_right_wheel_joint
+      - rear_left_wheel_joint
 
+    # --- ROS 2 Humble compatibility (replace the 6 keys above if using Humble) ---
+    # front_steering: true
+    # front_wheel_track: 0.116
+    # rear_wheel_track: 0.146
+    # front_wheels_radius: 0.0325
+    # rear_wheels_radius: 0.0325
+    # front_wheels_names: [front_right_steering_joint, front_left_steering_joint]
+    # rear_wheels_names: [rear_right_wheel_joint, rear_left_wheel_joint]
+
+    reference_timeout: 0.5        # Matches Pico 500 ms serial safety watchdog
     open_loop: false
     position_feedback: false
     velocity_rolling_window_size: 10
     base_frame_id: base_footprint
     odom_frame_id: odom
-    enable_odom_tf: false  # Published by robot_localization EKF (wheel + MPU6050 IMU)
+    enable_odom_tf: false         # Published by robot_localization EKF (wheel + MPU6050 IMU)

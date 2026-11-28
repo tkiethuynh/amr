@@ -1,11 +1,12 @@
-# URDF — AMR Base Chassis Description
+# URDF — AMR Base Chassis Description (`amr_description`)
 
-Ackermann-steering URDF/Xacro model for the `amr` Deck 0 chassis following ROS REP-103 (`+X` forward, `+Y` left, `+Z` up) and REP-105 (`base_footprint` on ground -> `base_link` centered on the rear axle), including upper-deck/sensor frames, `ros2_control` interfaces, and Gazebo Sim system/sensor plugins.
+Ackermann-steering URDF/Xacro model for the `amr` Deck 0 chassis following ROS REP-103 (`+X` forward, `+Y` left, `+Z` up) and REP-105 (`base_footprint` on ground -> `base_link` centered on the rear axle), packaged as a ROS 2 `ament_cmake` package (`amr_description`) with upper-deck/sensor frames, `ros2_control` interfaces, and Gazebo Sim plugins.
 
 ## Files
+- [`package.xml`](package.xml) & [`CMakeLists.txt`](CMakeLists.txt) — ROS 2 `amr_description` package definition (`ament_cmake`).
 - [`amr_base.urdf.xacro`](amr_base.urdf.xacro) — Parameterized Xacro source (`use_mesh`, `mesh_prefix`, `loaded_stack`, `include_gazebo`, `controllers_file`, `lidar_yaw`).
 - [`amr_base.urdf`](amr_base.urdf) — Compiled standalone URDF (generated with default `loaded_stack:=true`, `include_gazebo:=true`).
-- [`config/amr_controllers.yaml`](config/amr_controllers.yaml) — `ros2_control` `controller_manager` + `ackermann_steering_controller` configuration.
+- [`config/amr_controllers.yaml`](config/amr_controllers.yaml) — `ros2_control` `controller_manager` + `ackermann_steering_controller` config (`[right, left]` joint order, `0.116 m` kingpin steering track, `0.5 s` `reference_timeout`, ROS 2 Jazzy+ native with Humble compatibility block).
 - [`meshes/base_chassis_plate.stl`](meshes/base_chassis_plate.stl) — Binary STL mesh exported from `cad/base_chassis.scad` (scaled `0.001` mm -> m).
 
 ## Kinematic & Physical Parameters
@@ -14,7 +15,7 @@ Ackermann-steering URDF/Xacro model for the `amr` Deck 0 chassis following ROS R
 | :--- | :--- | :--- |
 | **Wheelbase** | `0.137 m` (`137 mm`) | Rear axle (`X=0`) to front steering kingpins (`X=0.137`) |
 | **Rear Track** | `0.146 m` (`146 mm`) | Wheel center-to-center (`182 mm` outer tire width) |
-| **Front Track** | `0.142 m` (`142 mm`) | Kingpins at `Y = ±0.058 m` + `0.013 m` wheel offset *(verify front outer tire width with calipers before finalizing Nav2 polygon)* |
+| **Front Kingpin / Tire Track** | `0.116 m` / `0.142 m` | Kingpins at `Y = ±0.058 m` (`steering_track_width: 0.116`); `0.013 m` wheel offset *(verify front outer tire width with calipers before finalizing Nav2 polygon)* |
 | **Wheel Radius / Width** | `0.0325 m` / `0.036 m` | `Ø65 × 36 mm` tires |
 | **Ground Clearance** | `0.019 m` (`19 mm`) | Plate bottom sits at `Z = -0.0135 m` in `base_link` |
 | **Steering Limits** | `±0.44 rad` (`±25.2°`) | Inner-wheel limit for `0.35 m` min turning radius (`0.373 rad` centerline, `0.439 rad` inner, `0.324 rad` outer) |
@@ -40,17 +41,30 @@ base_footprint (Z = 0.000 m, ground)
 ```
 
 ## Hardware `PicoBridgeSystem` Single-Servo Mapping
-On physical hardware (`include_gazebo:=false`), `ackermann_steering_controller` outputs left and right steering commands $(\delta_L, \delta_R)$, while the robot has a single open-loop `50 Hz` PWM servo (`GP14`) without a position encoder. `PicoBridgeSystem` maps $(\delta_L, \delta_R)$ to the sign-preserving centerline steering angle sent to `GP14`:
-$$\delta_c = \operatorname{atan2}\!\left(2 \tan\delta_L \tan\delta_R,\;\operatorname{sgn}(\delta_L)\left(|\tan\delta_L| + |\tan\delta_R|\right)\right)$$
-(falling back to $0$ when $\delta_L = \delta_R = 0$), and synthesizes rate-limited (`5.2 rad/s`) Ackermann $(\delta_L, \delta_R)$ state feedback for `joint_state_broadcaster`.
+On physical hardware (`include_gazebo:=false`), `ackermann_steering_controller` outputs left and right steering commands $(\delta_L, \delta_R)$, while the robot has a single open-loop `50 Hz` PWM servo (`GP14`) without a position encoder. `PicoBridgeSystem` maps $(\delta_L, \delta_R)$ to the sign-preserving centerline steering angle sent to `GP14` (returning $0$ when $|\tan\delta_L + \tan\delta_R| < 10^{-6}$):
+$$\delta_c = \arctan\!\left(\frac{2\tan\delta_L\tan\delta_R}{\tan\delta_L + \tan\delta_R}\right) = \operatorname{atan2}\!\left(2\,\operatorname{sgn}(\delta_L + \delta_R)\,\tan\delta_L \tan\delta_R,\;|\tan\delta_L| + |\tan\delta_R|\right)$$
+and synthesizes rate-limited (`5.2 rad/s`) Ackermann $(\delta_L, \delta_R)$ state feedback for `joint_state_broadcaster`.
 
-## Usage & Validation
-Default `mesh_prefix` resolves inside a ROS 2 `amr_description` package (`package://amr_description/meshes`). Override `mesh_prefix` and `controllers_file` when launching outside a ROS workspace:
+## Build, Gazebo Simulation & Validation
+Build as a ROS 2 `ament_cmake` package (symlink or copy `urdf/` into `src/amr_description`):
+```bash
+colcon build --packages-select amr_description
+source install/setup.bash
+xacro "$(ros2 pkg prefix amr_description)/share/amr_description/amr_base.urdf.xacro"
+```
+When invoking `xacro` outside a sourced `colcon` workspace, override `mesh_prefix` and `controllers_file` with **absolute paths**:
 ```bash
 xacro urdf/amr_base.urdf.xacro \
   mesh_prefix:="file://$(pwd)/urdf/meshes" \
   controllers_file:="$(pwd)/urdf/config/amr_controllers.yaml" \
   -o /tmp/amr_local.urdf
+```
+In Gazebo Sim (Fortress/Harmonic), load `gz-sim-sensors-system` and `gz-sim-imu-system` in your world SDF, and bridge `/scan`, `/imu/data`, and `/camera/image_raw` via `ros_gz_bridge`:
+```bash
+ros2 run ros_gz_bridge parameter_bridge \
+  /scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan \
+  /imu/data@sensor_msgs/msg/Imu[gz.msgs.IMU \
+  /camera/image_raw@sensor_msgs/msg/Image[gz.msgs.Image
 ```
 For physical hardware (`PicoBridgeSystem` without Gazebo plugins) or reversed RPLIDAR cable orientation:
 ```bash

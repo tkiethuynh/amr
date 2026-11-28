@@ -4,7 +4,7 @@
 Designed around the Taobao Ackermann hardware (`251 × 182 × 65 mm`, `300 g` stock rated payload) using M3 standoffs and 3D-printed PETG plates sized for a **Bambu Lab A1 mini (`180 × 180 × 180 mm`)** bed:
 
 - **Deck 0 (Custom PETG Base Chassis — [`cad/base_chassis.scad`](../cad/base_chassis.scad), [`urdf/amr_base.urdf.xacro`](../urdf/amr_base.urdf.xacro)):**
-  - Stiffened `158 × 104 × 24 mm` replacement PETG base plate (`4 mm` deck + `3 mm` perimeter ribs + integrated horizontal lay-down servo brackets, printable in one piece on A1 mini) preserving stock front/rear bulkhead bolt patterns (`48×88`, `78.7`, `25×58 mm`) and adding a recessed `60 × 72 mm` 3S 18650 battery bay + `6×` Deck 1 M3 standoff bosses
+  - Stiffened `158 × 104 × 25 mm` replacement PETG base plate (`4 mm` deck + `3 mm` perimeter ribs + integrated horizontal lay-down servo brackets with captive M3 hex nut traps, printable in one piece on A1 mini) preserving stock front/rear bulkhead bolt patterns (`48×88`, `78.7`, `25×58 mm`) and adding a recessed `60 × 72 mm` 3S 18650 battery bay + `6×` Deck 1 M3 standoff bosses
   - Dual rear DC geared motors (`6–14.4 V`, `1:4.5` gearbox, `0.5 A` rated, `3000 RPM @ 12 V`, `1.6 m/s` ref)
   - Dual single-channel Hall encoders (`3.3–5 V`, `24 CPR` motor shaft = `108 counts/wheel rev`, `~1.89 mm/tick` on `65 mm` wheels)
   - Front Ackermann steering servo (`4.5–6 V`, `500–800 mA`, `10 kg·cm`) + foam bumper

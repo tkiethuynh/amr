@@ -27,6 +27,12 @@
   <material name="servo_charcoal">
     <color rgba="0.12 0.12 0.14 1.0"/>
   </material>
+  <material name="battery_blue">
+    <color rgba="0.10 0.35 0.78 1.0"/>
+  </material>
+  <material name="lidar_dark">
+    <color rgba="0.16 0.17 0.20 1.0"/>
+  </material>
   <!-- ======================================================================= -->
   <!-- Base Footprint & Chassis Body (REP-103 / REP-105)                       -->
   <!-- ======================================================================= -->
@@ -86,6 +92,48 @@
         <box size="0.041 0.040 0.020"/>
       </geometry>
       <material name="servo_charcoal"/>
+    </visual>
+    <visual>
+      <origin rpy="0 0 0" xyz="0.058 0.0 -0.0008"/>
+      <geometry>
+        <box size="0.058 0.070 0.019"/>
+      </geometry>
+      <material name="battery_blue"/>
+    </visual>
+    <visual>
+      <origin rpy="0 0 0" xyz="0.043 0.0 0.0320"/>
+      <geometry>
+        <box size="0.140 0.104 0.003"/>
+      </geometry>
+      <material name="petg_orange"/>
+    </visual>
+    <visual>
+      <origin rpy="0 0 0" xyz="0.043 0.0 0.0435"/>
+      <geometry>
+        <box size="0.110 0.080 0.020"/>
+      </geometry>
+      <material name="foam_dark"/>
+    </visual>
+    <visual>
+      <origin rpy="0 0 0" xyz="0.043 0.0 0.0740"/>
+      <geometry>
+        <box size="0.140 0.104 0.003"/>
+      </geometry>
+      <material name="petg_orange"/>
+    </visual>
+    <visual>
+      <origin rpy="0 0 0" xyz="0.043 0.0 0.0975"/>
+      <geometry>
+        <cylinder length="0.041" radius="0.038"/>
+      </geometry>
+      <material name="lidar_dark"/>
+    </visual>
+    <visual>
+      <origin rpy="0 0 0" xyz="0.118 0.0 0.0845"/>
+      <geometry>
+        <box size="0.016 0.025 0.024"/>
+      </geometry>
+      <material name="lidar_dark"/>
     </visual>
     <!-- Collision: tapered two-box chassis plate (clears steered front wheels at +/-0.44 rad) -->
     <collision>
@@ -402,7 +450,7 @@
   </ros2_control>
   <gazebo>
     <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
-      <parameters>config/amr_controllers.yaml</parameters>
+      <parameters>/opt/ros/amr_description/share/amr_description/config/amr_controllers.yaml</parameters>
     </plugin>
   </gazebo>
   <gazebo reference="rear_left_wheel_link">

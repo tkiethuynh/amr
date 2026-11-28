@@ -8,7 +8,7 @@
   <xacro:arg name="mesh_prefix" default="package://amr_description/meshes"/>
   <xacro:arg name="loaded_stack" default="true"/>
   <xacro:arg name="include_gazebo" default="true"/>
-  <xacro:arg name="controllers_file" default="config/amr_controllers.yaml"/>
+  <xacro:arg name="controllers_file" default="$(find amr_description)/config/amr_controllers.yaml"/>
   <xacro:arg name="lidar_yaw" default="0.0"/>
 
   <!-- ======================================================================= -->
@@ -55,6 +55,12 @@
   </material>
   <material name="servo_charcoal">
     <color rgba="0.12 0.12 0.14 1.0"/>
+  </material>
+  <material name="battery_blue">
+    <color rgba="0.10 0.35 0.78 1.0"/>
+  </material>
+  <material name="lidar_dark">
+    <color rgba="0.16 0.17 0.20 1.0"/>
   </material>
 
   <!-- ======================================================================= -->
@@ -265,6 +271,52 @@
       </geometry>
       <material name="servo_charcoal"/>
     </visual>
+
+    <!-- Upper-stack visual geometry when loaded_stack=true (Deck 1, Deck 2, 3S battery, RPLIDAR, Camera) -->
+    <xacro:if value="$(arg loaded_stack)">
+      <visual>
+        <origin xyz="0.058 0.0 -0.0008" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.058 0.070 0.019"/>
+        </geometry>
+        <material name="battery_blue"/>
+      </visual>
+      <visual>
+        <origin xyz="0.043 0.0 0.0320" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.140 0.104 0.003"/>
+        </geometry>
+        <material name="petg_orange"/>
+      </visual>
+      <visual>
+        <origin xyz="0.043 0.0 0.0435" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.110 0.080 0.020"/>
+        </geometry>
+        <material name="foam_dark"/>
+      </visual>
+      <visual>
+        <origin xyz="0.043 0.0 0.0740" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.140 0.104 0.003"/>
+        </geometry>
+        <material name="petg_orange"/>
+      </visual>
+      <visual>
+        <origin xyz="0.043 0.0 0.0975" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="0.038" length="0.041"/>
+        </geometry>
+        <material name="lidar_dark"/>
+      </visual>
+      <visual>
+        <origin xyz="0.118 0.0 0.0845" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.016 0.025 0.024"/>
+        </geometry>
+        <material name="lidar_dark"/>
+      </visual>
+    </xacro:if>
 
     <!-- Collision: tapered two-box chassis plate (clears steered front wheels at +/-0.44 rad) -->
     <collision>

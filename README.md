@@ -21,8 +21,8 @@ Ackermann-steering Autonomous Mobile Robot built with an NVIDIA Jetson Nano 2GB,
 - [WIRING.md](docs/WIRING.md) — Power distribution, Raspberry Pi Pico + MPU6050 pinout, and MIPI-CSI2 camera notes
 
 ## CAD & URDF (`cad/`, `urdf/`)
-- [cad/base_chassis.scad](cad/base_chassis.scad) & [cad/README.md](cad/README.md) — Monolithic Deck 0 OpenSCAD replacement base plate (`158 × 104 × 24 mm` A1 mini PETG print with horizontal servo cradle, chamfered strap tunnels & front horn notch), STL, and renders
-- [urdf/amr_base.urdf.xacro](urdf/amr_base.urdf.xacro), [urdf/amr_base.urdf](urdf/amr_base.urdf), & [urdf/config/amr_controllers.yaml](urdf/config/amr_controllers.yaml) — Ackermann base URDF/Xacro model (`0.137 m` wheelbase, `±0.44 rad` steering, `1.400 kg` default `loaded_stack`, Gazebo & `ros2_control` ready; see [urdf/README.md](urdf/README.md))
+- [cad/base_chassis.scad](cad/base_chassis.scad) & [cad/README.md](cad/README.md) — Monolithic Deck 0 OpenSCAD replacement base plate (`158 × 104 × 25 mm` A1 mini PETG print with horizontal servo cradle, captive hex nut traps, chamfered strap tunnels & front horn notch), STL, and renders
+- [urdf/amr_base.urdf.xacro](urdf/amr_base.urdf.xacro), [urdf/amr_base.urdf](urdf/amr_base.urdf), & [urdf/config/amr_controllers.yaml](urdf/config/amr_controllers.yaml) — ROS 2 `amr_description` Ackermann URDF/Xacro package (`0.137 m` wheelbase, `0.116 m` kingpin track, `±0.44 rad` steering, `1.400 kg` default `loaded_stack`, Gazebo & `ros2_control` ready; see [urdf/README.md](urdf/README.md))
 
 ## Official Documentation (`docs/`)
 

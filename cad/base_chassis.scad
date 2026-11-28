@@ -69,10 +69,11 @@ servo_hole_y        = 24.25;  // 48.5 mm spacing (servo_dimensions.png)
 servo_hole_zs       = [9.0, 19.0]; // 10.0 mm spacing centered at Z_local = 14.0 mm
 
 // Derived helpers
-wheel_radius = wheel_diameter / 2.0;
-total_rim_h  = plate_thickness + rib_height;       // 7.0 mm
-total_h      = plate_thickness + servo_thick_z;    // 24.0 mm (top of servo brackets)
-m3_nut_d     = m3_nut_af / cos(30);
+wheel_radius    = wheel_diameter / 2.0;
+total_rim_h     = plate_thickness + rib_height;            // 7.0 mm
+servo_bracket_h = plate_thickness + servo_thick_z + 1.0;   // 25.0 mm (2.77 mm top wall over nut trap)
+total_h         = servo_bracket_h;                         // 25.0 mm (top of servo brackets)
+m3_nut_d        = m3_nut_af / cos(30);
 
 // ----------------------------------------------------------------------------
 // Hole Pattern Coordinates
@@ -228,11 +229,16 @@ module base_chassis_plate_single() {
                         ]);
         }
 
-        // 4. Open horizontal servo flange M3 through-holes (X in [114.0, 130.0])
+        // 4. Open horizontal servo flange M3 through-holes (X in [114.0, 130.0]) + rear captive nut traps
         for (sy = [-1, 1], hz = servo_hole_zs) {
             translate([servo_flange_x - servo_bracket_thick - 6.5, sy * servo_hole_y, hz])
                 rotate([0, 90, 0])
                     cylinder(d = m3_hole_d, h = servo_bracket_thick + 10.0);
+            // Captive M3 hex nut trap (2.4 mm deep at X=120.5..122.9 mm, 3.6 mm solid front wall)
+            // Vertices point +/-Z (60-deg self-supporting gable roof); flats align +/-Y (5.6 mm AF)
+            translate([servo_flange_x - servo_bracket_thick - 0.05, sy * servo_hole_y, hz])
+                rotate([0, 90, 0])
+                    cylinder(d = m3_nut_d, h = m3_nut_depth + 0.05, $fn = 6);
         }
 
         // 5. Wire-routing slots (rear motors + symmetric +/-Y servo JR plug slots)
