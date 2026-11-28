@@ -1,4 +1,6 @@
-# CAD — Deck 0 Custom Base Chassis (`OpenSCAD`)
+# CAD — Optional 3D-Printed Deck 0 & Upper Decks (`OpenSCAD`)
+
+> **Note:** If you are using the stock **`2.0 mm` flat stamped metal lower chassis (`NO. 1`, holes only, no steps/ribs)** and stock acrylic upper plate (`NO. 2`) from the `NO. 1–32` frame-and-motors kit, you do **not** need `base_chassis.scad`. It is provided only as an optional stiffer PETG Deck 0 replacement.
 
 Monolithic parametric replacement base chassis plate (`Deck 0`) designed to bolt directly onto the stock Taobao Ackermann front steering linkage and rear `1:4.5` dual-motor gearbox while raising structural stiffness for the Jetson Nano 2GB + RPLIDAR A1 + 3S Li-ion stack.
 

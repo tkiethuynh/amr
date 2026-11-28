@@ -1,14 +1,14 @@
 # AMR System Architecture & Redesign Plan
 
-## 1. Mechanical Redesign (4-Tier Stack)
-Designed around the Taobao Ackermann hardware (`251 × 182 × 65 mm`, `300 g` stock rated payload) using standard **`40 mm` M3 standoffs** and 3D-printed PETG plates sized for a **Bambu Lab A1 mini (`180 × 180 × 180 mm`)** bed:
+## 1. Mechanical Configuration (Stock `2 mm` Flat Metal Base + Upper Stack)
+Built on the stock Taobao Ackermann frame-and-motors kit (**`NO. 1` to `NO. 32`**, `251 × 182 × 65 mm`, `605 g`, `300 g` stock rated payload) with standard **`40 mm` M3 standoffs** (or stock brass standoffs `NO. 22`/`NO. 23`) and upper plates sized for a **Bambu Lab A1 mini (`180 × 180 × 180 mm`)** bed:
 
-- **Deck 0 (Custom PETG Base Chassis — [`cad/base_chassis.scad`](../cad/base_chassis.scad), [`urdf/amr_base.urdf.xacro`](../urdf/amr_base.urdf.xacro)):**
-  - Stiffened `158 × 104 × 31 mm` replacement PETG base plate (`4 mm` deck + `3 mm` perimeter ribs with `Ø8 mm` bulkhead spotfaces + raised horizontal lay-down servo cradle `Z = 28–48 mm` with `45°` teardrop hex nut traps, printable in one piece on A1 mini) + `2.0 mm` front bulkhead spacer (`front_bulkhead_spacer.stl`) for axle coplanarity, preserving stock bolt patterns (`48×88`, `78.7`, `25×58 mm`) and adding a recessed `60 × 72 mm` 3S 18650 battery bay + `6×` Deck 1 M3 standoff bosses (`Z_top = 26 mm`)
-  - Dual rear DC geared motors (`6–14.4 V`, `1:4.5` gearbox, `0.5 A` rated, `3000 RPM @ 12 V`, `1.6 m/s` ref)
-  - Dual single-channel Hall encoders (`3.3–5 V`, `24 CPR` motor shaft = `108 counts/wheel rev`, `~1.89 mm/tick` on `65 mm` wheels)
-  - Front Ackermann steering servo (`4.5–6 V`, `500–800 mA`, `10 kg·cm`) + foam bumper
-- **Deck 1 (Power & Real-Time Control — `6× M3 × 40 mm` standoffs, `Z = 66–69 mm`, [`cad/upper_decks.scad`](../cad/upper_decks.scad)):**
+- **Deck 0 (Stock `2.0 mm` Flat Metal Base — `NO. 1`, [`docs/chassis/README.md`](chassis/README.md)):**
+  - Stock **`2.0 mm` flat stamped metal plate (`NO. 1`)** with mounting holes only (**no** 3D-printed `4 mm` steps, perimeter ribs, or integrated servo cradle; [`cad/base_chassis.scad`](../cad/base_chassis.scad) is kept only as an optional 3D-printed replacement reference)
+  - Dual rear `RS365` DC geared motors (`NO. 5`, `6–14.4 V`, `1:4.5` gearbox, `54T` gears `NO. 7`, `0.5 A` rated, `3000 RPM @ 12 V`, `1.6 m/s` ref, `PA2.0-6P` Dupont harnesses) on brackets (`NO. 6`)
+  - Dual single-channel Hall encoders (`3.3–5 V`, `24 CPR` motor shaft = `108 counts/wheel rev`, `~1.89 mm/tick` on `65 mm` wheels `NO. 3`; **`NO. 33` pull-up resistors not included in `NO. 1–32`**)
+  - Front Ackermann steering (`MG996R` servo `NO. 11`, `4.5–6 V`, `500–800 mA`, `10 kg·cm`) mounted horizontally on `2×` L-brackets (`NO. 13`) with upward (`+Z`) plastic horn (`NO. 12`), ball-joint tie rods (`NO. 15`), and foam bumper (`NO. 4`)
+- **Deck 1 (Power & Real-Time Control — Stock Acrylic Plate `NO. 2` or Custom `140 × 104 × 3 mm` PETG Plate):**
   - `140 × 104 × 3 mm` PETG plate clearing `65 mm` tires and widening the rear cable slot (`18 × 36 mm` at `X = +13 mm`) for upward motor/encoder JST plugs
   - 3S 18650 Li-ion pack (`10.2–12.6 V`, `2.6 Ah`, `40 A` BMS) seated low in the Deck 0 battery bay (`Z = 22.2–41.2 mm`)
   - Main power switch + `10 A` fuse
@@ -48,7 +48,7 @@ Designed around the Taobao Ackermann hardware (`251 × 182 × 65 mm`, `300 g` st
 ---
 
 ## 4. Critical Hardware Notes & Gotchas
-- **Payload & Rollover Margin (`1.52 kg` Loaded vs. `300 g` Stock Rating):** While the `4 mm` ribbed PETG Deck 0 plate handles the 4-tier upper stack (`~915 g` payload, `1.52 kg` total robot mass), the stock plastic steering knuckles, axles, and tires are rated for `300 g` payload, and the whole-system CoM (`(54.85, 0, 76.48) mm` above ground, `75.17 mm` effective half-track) caps static lateral rollover stability at **`0.98 g`** (`v_max = 1.84 m/s` at `R = 0.35 m`). **Cap turning speeds to `≤ 0.8–1.0 m/s`** in `nav2` (`velocity_smoother`, `0.19–0.29 g`) to prevent traction sag and lateral tip-over.
+- **Payload & Rollover Margin (`1.52 kg` Loaded vs. `300 g` Stock Rating):** While the **`2.0 mm` stamped metal Deck 0 plate (`NO. 1`)** easily supports the upper stack (`~915 g` payload, `1.52 kg` total robot mass), the stock plastic steering knuckles, axles, and tires are rated for `300 g` payload, and the whole-system CoM (`(54.85, 0, 76.48) mm` above ground, `75.17 mm` effective half-track) caps static lateral rollover stability at **`0.98 g`** (`v_max = 1.84 m/s` at `R = 0.35 m`). **Cap turning speeds to `≤ 0.8–1.0 m/s`** in `nav2` (`velocity_smoother`, `0.19–0.29 g`) to prevent traction sag and lateral tip-over.
 - **3S Battery vs. LMD18200 UVLO:** The `LMD18200` is rated for `12–55 V` ($V_S$). A 3S pack runs `12.6 V` full down to `10.2 V` BMS cutoff, so start transients below `~50%` SoC can trip undervoltage cutout (`~9.5–11 V`). Solder a **`1000 µF / 25 V` low-ESR electrolytic capacitor across `VS–GND`** directly at each `LMD18200` (or upgrade drivers to `4S` LiFePO4 / low-voltage MOSFET H-bridges).
 - **Single-Channel Hall Encoders:** Have **no internal pull-up** (add `4.7kΩ–10kΩ` pull-ups to `3.3V` + `INPUT_PULLUP`) and **no quadrature direction**. Because protected dynamic braking forces `DIR = HIGH` in both travel directions, infer encoder sign from a **latched travel-direction state** (`last_travel_dir`, updated only while actively driving `BRAKE == LOW && PWM > 0`) rather than the live `DIR` pin, releasing the latch and zeroing velocity only once pulse-period (`Δt`) confirms near-standstill (`|v| < 0.03 m/s`), and inflate `/odom` twist covariance at `|v| < 0.05 m/s` so rockback pulses do not corrupt EKF fusion.
 - **Jetson Power:** Power via USB-C (`J2`, `5V⎓3A`) **or** `J6` 5V pins—**never both simultaneously**.

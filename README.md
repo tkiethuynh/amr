@@ -12,16 +12,16 @@ Ackermann-steering Autonomous Mobile Robot built with an NVIDIA Jetson Nano 2GB,
 | **Camera** | Raspberry Pi Camera V2 (`IMX219`) | Connected directly to Jetson Nano 2GB `J5` (MIPI-CSI2) |
 | **LiDAR** | SLAMTEC RPLIDAR A1 (A1M8) | 360° 2D laser scanner, `5V` power, `3.3V` TTL UART / USB |
 | **Motor Drivers (×2)** | GYJ-0101 (`TI LMD18200`) | `12–55V` supply, `3A` continuous (`6A` peak), Sign/Magnitude PWM |
-| **Drive Motors (×2)** | Rear DC Geared Motors + Hall Encoders | `6–14.4V`, `1:4.5` gearbox, `24 CPR` single-channel Hall (`108/wheel rev`, needs pull-up) |
-| **Steering** | Front Ackermann Servo | `4.5–6V`, `500–800mA`, `10 kg/cm` |
+| **Drive Motors (×2)** | `RS365` DC Geared Motors + Hall Encoders (`NO. 5`) | `6–14.4V`, `1:4.5` gearbox (`54T` `NO. 7`), `24 CPR` single-channel Hall (`108/wheel rev`, `PA2.0-6P` cable, needs external pull-up) |
+| **Steering** | Front Ackermann `MG996R` Servo (`NO. 11`) | `4.5–6V`, `500–800mA`, `10 kg/cm`, mounted horizontally on `NO. 13` L-brackets on flat `2 mm` metal base (`NO. 1`) |
 | **Battery** | 3S 18650 Li-ion Pack + 40A BMS | `10.2–12.6V` (`11.1V` nominal), `2.6Ah` |
 
 ## System Design & Wiring
-- [ARCHITECTURE.md](docs/ARCHITECTURE.md) — 4-tier mechanical redesign, compute/MCU split, ROS strategy, and hardware gotchas
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md) — Mechanical configuration (stock `2.0 mm` flat metal base `NO. 1` + `NO. 1–32` BOM), compute/MCU split, ROS strategy, and hardware gotchas
 - [WIRING.md](docs/WIRING.md) — Power distribution, Raspberry Pi Pico + MPU6050 pinout, and MIPI-CSI2 camera notes
 
 ## CAD & URDF (`cad/`, `urdf/`)
-- [cad/base_chassis.scad](cad/base_chassis.scad) & [cad/README.md](cad/README.md) — Monolithic Deck 0 OpenSCAD replacement base plate (`158 × 104 × 25 mm` A1 mini PETG print with horizontal servo cradle, captive hex nut traps, chamfered strap tunnels & front horn notch), STL, and renders
+- [cad/base_chassis.scad](cad/base_chassis.scad), [cad/upper_decks.scad](cad/upper_decks.scad), & [cad/README.md](cad/README.md) — **Optional** 3D-printed Deck 0 replacement plate & upper decks (`Decks 1–3`) if replacing the stock `2.0 mm` flat stamped metal base (`NO. 1`) / acrylic plate (`NO. 2`)
 - [urdf/amr_base.urdf.xacro](urdf/amr_base.urdf.xacro), [urdf/amr_base.urdf](urdf/amr_base.urdf), & [urdf/config/amr_controllers.yaml](urdf/config/amr_controllers.yaml) — ROS 2 `amr_description` Ackermann URDF/Xacro package (`0.137 m` wheelbase, `0.116 m` kingpin track, `±0.44 rad` steering, `1.520 kg` default 4-tier `loaded_stack`, Gazebo & `ros2_control` ready; see [urdf/README.md](urdf/README.md))
 
 ## Official Documentation (`docs/`)

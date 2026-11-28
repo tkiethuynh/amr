@@ -14,6 +14,7 @@
 
 > **Important:**
 > - **Common Ground:** Connect `GND` of the 3S battery, both LMD18200s, both 5V buck converters, the steering servo, and the Raspberry Pi Pico together.
+> - **Power Switch & Fuse (`NO. 34` Excluded):** The `NO. 1–32` frame-only-with-motors kit does **not** include the `NO. 34` rocker power switch or inline fuse—supply an external main switch + `10 A` fuse on the 3S positive lead.
 > - **LMD18200 Bulk & Bootstrap Decoupling:** Add a **`1000 µF / 25 V` low-ESR electrolytic capacitor** plus a **`1 µF` ceramic bypass capacitor** across `VS` and `GND` at each `LMD18200` terminal block to suppress 3S voltage sag and UVLO dropouts, and verify each `GYJ-0101` carrier populates **`2× 10 nF` bootstrap capacitors** (`Pins 1–2` & `10–11`, mandatory above `1 kHz` PWM per `TI_LMD18200_Datasheet.pdf`).
 > - **RPLIDAR Supply Margin (`≥ 4.90 V`):** Set Buck #1 to **`5.10–5.15 V / 5 A` continuous (`< 30 mVpp` ripple)**—within Jetson `J2` (`4.75–5.25 V`) while guaranteeing `≥ 4.90 V` and `≤ 50 mVpp` at RPLIDAR `VCC_5` under `600–700 mA` spin-up across USB cable voltage drop.
 > - **Jetson Power:** Power the Jetson Nano 2GB via **USB-C (`J2`)** OR **40-pin header (`J6`)**, **never both at the same time**.
@@ -45,7 +46,7 @@
 > - **Watchdog / Emergency Brake**: Assert **`BRAKE = HIGH, PWM = HIGH (100%), DIR = HIGH`** (high-side `A1/B1` short with active current limiting; *never* brake with `DIR = LOW`, which shorts un-protected lower switches `A2/B2`).
 > - **Freewheel Coast (High-Z)**: **`BRAKE = HIGH, PWM = LOW (0%)`** turns all four DMOS drivers OFF.
 >
-> **Encoder Pull-Up & Odometry Note:** The chassis Hall encoders are single-channel **without internal pull-ups** and without quadrature direction. Enable `INPUT_PULLUP` in firmware **and** add a `4.7kΩ–10kΩ` resistor from `GP10` → `3V3(OUT)` and `GP11` → `3V3(OUT)` for clean edges near motor noise. Because protected dynamic braking forces `DIR = HIGH` in both travel directions, infer tick sign from a **latched travel-direction state** (updated only while `BRAKE == LOW && PWM > 0`, never from the live `DIR` pin during braking), release the latch and zero velocity only once pulse-period (`Δt`) confirms near-standstill (`|v| < 0.03 m/s`), and inflate `/odom` twist covariance at `|v| < 0.05 m/s` to reject rockback pulses.
+> **Encoder Pull-Up & Odometry Note:** The `RS365` (`NO. 5`, `PA2.0-6P` Dupont) Hall encoders are single-channel **without internal pull-ups** and without quadrature direction (**`NO. 33` pull-up resistors are not included in the `NO. 1–32` kit**). Enable `INPUT_PULLUP` in firmware **and** add external `4.7kΩ–10kΩ` resistors from `GP10` → `3V3(OUT)` and `GP11` → `3V3(OUT)` for clean edges near motor noise. Because protected dynamic braking forces `DIR = HIGH` in both travel directions, infer tick sign from a **latched travel-direction state** (updated only while `BRAKE == LOW && PWM > 0`, never from the live `DIR` pin during braking), release the latch and zero velocity only once pulse-period (`Δt`) confirms near-standstill (`|v| < 0.03 m/s`), and inflate `/odom` twist covariance at `|v| < 0.05 m/s` to reject rockback pulses.
 
 ---
 
@@ -59,5 +60,5 @@
 
 ## 4. Sensor & Servo Orientation Notes (`URDF` Alignment)
 - **RPLIDAR A1M8 (`laser_frame`):** Per `SLAMTEC_RPLIDAR_SDK_Manual_v1.0.pdf` Fig. 2-3, raw CW `0°` points out the **round scanner nose** (`180°` at the motor tail), which `sllidar_ros2`/`rplidar_ros` mirrors CW→CCW; always verify forward `angle = 0 rad` in `rviz2` before locking `lidar_yaw` (`0` or `3.14159265`).
-- **Steering Servo (`GP14`):** Mount horizontally in the Deck 0 cradle (`Z_ground = 28..48 mm`) with output spline pointing `+X` (`Y = +10.25 mm`) and cable exiting toward `-Y` (`95.0, -23.5` wire slot). `PicoBridgeSystem` maps `ackermann_steering_controller` $(\delta_L, \delta_R)$ commands to centerline $\delta_c$ on `GP14` (`±0.373 rad` centerline for `0.35 m` turning radius).
+- **Steering Servo (`GP14`):** Mount `MG996R` (`NO. 11`) horizontally on `2×` L-brackets (`NO. 13`) bolted to the flat `2 mm` metal base (`NO. 1`), with the plastic horn (`NO. 12`) pointing upward (`+Z`) and tie rods (`NO. 15`) driving the steering knuckles (`NO. 16`). `PicoBridgeSystem` maps `ackermann_steering_controller` $(\delta_L, \delta_R)$ commands to centerline $\delta_c$ on `GP14` (`±0.373 rad` centerline for `0.35 m` turning radius).
 
