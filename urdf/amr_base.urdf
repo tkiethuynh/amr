@@ -129,6 +129,13 @@
       <material name="lidar_dark"/>
     </visual>
     <visual>
+      <origin rpy="0 0 0" xyz="0.008 0.0 0.092"/>
+      <geometry>
+        <box size="0.046 0.042 0.026"/>
+      </geometry>
+      <material name="lidar_dark"/>
+    </visual>
+    <visual>
       <origin rpy="0 0 0" xyz="0.118 0.0 0.0845"/>
       <geometry>
         <box size="0.016 0.025 0.024"/>
@@ -174,9 +181,9 @@
       </geometry>
     </collision>
     <collision>
-      <origin rpy="0 0 0" xyz="0.043 0.0 0.1050"/>
+      <origin rpy="0 0 0" xyz="0.030 0.0 0.1045"/>
       <geometry>
-        <cylinder length="0.042" radius="0.040"/>
+        <box size="0.100 0.072 0.042"/>
       </geometry>
     </collision>
   </link>

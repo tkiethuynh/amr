@@ -36,7 +36,7 @@ base_footprint (Z = 0.000 m, ground)
         └── deck1_mount_link (fixed, X = +0.043 m, Z = +0.0305 m -> 0.063 m above ground)
               ├── imu_link         (fixed, Z = +0.008 m -> 0.071 m above ground)
               └── deck2_mount_link (fixed, Z = +0.042 m -> 0.105 m above ground)
-                    ├── laser_frame (fixed, Z = +0.035 m -> 0.140 m above ground, yaw = lidar_yaw)
+                    ├── laser_frame (fixed, Z = +0.035 m -> 0.140 m above ground, yaw = lidar_yaw; 8 mm risers + Ø35 mm Deck 2 motor cutout)
                     └── camera_link (fixed, X = +0.082 m, Z = +0.012 m -> 0.117 m above ground)
                           └── camera_optical_frame (REP-103 optical orientation)
 ```
@@ -60,7 +60,7 @@ xacro urdf/amr_base.urdf.xacro \
   controllers_file:="$(pwd)/urdf/config/amr_controllers.yaml" \
   -o /tmp/amr_local.urdf
 ```
-In Gazebo Sim (Fortress/Harmonic), load `gz-sim-sensors-system` and `gz-sim-imu-system` in your world SDF, launch with `use_sim_time:=true`, and bridge `/clock`, `/scan`, `/imu/data`, `/camera/image_raw`, and `/camera/camera_info` via `ros_gz_bridge`:
+In Gazebo Sim (Fortress/Harmonic, requires `ros-<distro>-gz-ros2-control` on the simulation workstation—kept out of `package.xml` so `rosdep` does not pull Gazebo onto the 2 GB Jetson Nano), load `gz-sim-sensors-system` and `gz-sim-imu-system` in your world SDF, launch with `use_sim_time:=true`, and bridge `/clock`, `/scan`, `/imu/data`, `/camera/image_raw`, and `/camera/camera_info` via `ros_gz_bridge`:
 ```bash
 ros2 run ros_gz_bridge parameter_bridge \
   /clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock \
@@ -69,7 +69,7 @@ ros2 run ros_gz_bridge parameter_bridge \
   /camera/image_raw@sensor_msgs/msg/Image[gz.msgs.Image \
   /camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo
 ```
-For Nav2 (`/cmd_vel` unstamped `Twist`), either remap `/cmd_vel` -> `/ackermann_steering_controller/reference_unstamped` (with `use_stamped_vel: false` in the controller config) or bridge `/cmd_vel` -> `/ackermann_steering_controller/reference` (`TwistStamped`).
+Both controller YAMLs pre-configure `use_stamped_vel: false` and explicit `pose_covariance_diagonal` / `twist_covariance_diagonal` for `robot_localization` EKF; remap Nav2 `/cmd_vel` -> `/ackermann_steering_controller/reference_unstamped`. Note: `laser_joint` `z="0.035"` (`Z_ground = 140 mm`) assumes `8.0 mm` M2.5 risers with a `≥ Ø35 mm` Deck 2 underside motor cutout (or use `22.0 mm` standoffs over an uncut Deck 2 -> `Z_scan = 154 mm`, `laser_joint` `z="0.049"`).
 For physical hardware on **Jetson Nano 2GB (ROS 2 Humble)** or reversed RPLIDAR cable orientation:
 ```bash
 xacro urdf/amr_base.urdf.xacro \

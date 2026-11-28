@@ -27,6 +27,7 @@ ackermann_steering_controller:
       - rear_left_wheel_joint
 
     reference_timeout: 0.5        # Matches Pico 500 ms serial safety watchdog
+    use_stamped_vel: false
     open_loop: false
     # On physical hardware (24 CPR / 1.89 mm/tick encoders), RP2040 computes wheel
     # velocity via pulse-period (dt us) timing, or set position_feedback: true
@@ -35,3 +36,5 @@ ackermann_steering_controller:
     base_frame_id: base_footprint
     odom_frame_id: odom
     enable_odom_tf: false         # Published by robot_localization EKF (wheel + MPU6050 IMU)
+    pose_covariance_diagonal: [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 0.05]
+    twist_covariance_diagonal: [0.002, 0.002, 1000000.0, 1000000.0, 1000000.0, 0.05]

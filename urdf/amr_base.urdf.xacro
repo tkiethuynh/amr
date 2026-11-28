@@ -310,6 +310,13 @@
         <material name="lidar_dark"/>
       </visual>
       <visual>
+        <origin xyz="0.008 0.0 0.092" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.046 0.042 0.026"/>
+        </geometry>
+        <material name="lidar_dark"/>
+      </visual>
+      <visual>
         <origin xyz="0.118 0.0 0.0845" rpy="0 0 0"/>
         <geometry>
           <box size="0.016 0.025 0.024"/>
@@ -361,9 +368,9 @@
         </geometry>
       </collision>
       <collision>
-        <origin xyz="0.043 0.0 0.1050" rpy="0 0 0"/>
+        <origin xyz="0.030 0.0 0.1045" rpy="0 0 0"/>
         <geometry>
-          <cylinder radius="0.040" length="0.042"/>
+          <box size="0.100 0.072 0.042"/>
         </geometry>
       </collision>
     </xacro:if>
@@ -494,7 +501,7 @@
       <sensor name="rplidar_a1" type="gpu_lidar">
         <always_on>true</always_on>
         <visualize>false</visualize>
-        <update_rate>8</update_rate>
+        <update_rate>5.5</update_rate>
         <topic>/scan</topic>
         <gz_frame_id>laser_frame</gz_frame_id>
         <ray>
@@ -511,6 +518,11 @@
             <max>12.0</max>
             <resolution>0.01</resolution>
           </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.01</stddev>
+          </noise>
         </ray>
       </sensor>
     </gazebo>
@@ -521,6 +533,18 @@
         <update_rate>100</update_rate>
         <topic>/imu/data</topic>
         <gz_frame_id>imu_link</gz_frame_id>
+        <imu>
+          <angular_velocity>
+            <x><noise type="gaussian"><mean>0.0</mean><stddev>0.002</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0.0</mean><stddev>0.002</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0.0</mean><stddev>0.002</stddev></noise></z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x><noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise></z>
+          </linear_acceleration>
+        </imu>
       </sensor>
     </gazebo>
 
@@ -543,16 +567,6 @@
           </clip>
         </camera>
       </sensor>
-    </gazebo>
-
-    <gazebo reference="imu_joint">
-      <preserveFixedJoint>true</preserveFixedJoint>
-    </gazebo>
-    <gazebo reference="laser_joint">
-      <preserveFixedJoint>true</preserveFixedJoint>
-    </gazebo>
-    <gazebo reference="camera_joint">
-      <preserveFixedJoint>true</preserveFixedJoint>
     </gazebo>
   </xacro:if>
 

@@ -11,14 +11,14 @@ Designed around the Taobao Ackermann hardware (`251 × 182 × 65 mm`, `300 g` st
 - **Deck 1 (Power & Real-Time Control — `~37 mm` standoffs):**
   - 3S 18650 Li-ion pack (`10.2–12.6 V`, `2.6 Ah`, `40 A` BMS) seated low in the Deck 0 battery bay (or strapped between Deck 0/Deck 1)
   - Main power switch + `10 A` fuse
-  - `5V / 3–5A` Buck Converter #1 (Jetson Nano 2GB + RPLIDAR A1 + Pico)
+  - `5.10–5.15V / 5A` low-ripple (`< 30 mVpp`) Buck Converter #1 (Jetson Nano 2GB + RPLIDAR A1 `≥ 4.90V` margin + Pico)
   - `5V / 2–3A` Buck Converter #2 (dedicated to front steering servo)
   - `2×` GYJ-0101 (`TI LMD18200`) H-bridge motor drivers
   - `Raspberry Pi Pico` (`RP2040`) + `MPU6050` (`I2C0`)
-- **Deck 2 (Compute, Vision & 360° LiDAR — `~40–45 mm` standoffs):**
+- **Deck 2 (Compute, Vision & 360° LiDAR — `~42 mm` standoffs):**
   - `NVIDIA Jetson Nano 2GB` Developer Kit
-  - `Raspberry Pi Camera V2` (`IMX219`) mounted at the front edge below the LiDAR scan plane
-  - `SLAMTEC RPLIDAR A1` mounted on top with an unobstructed 360° field of view
+  - `Raspberry Pi Camera V2` (`IMX219`) mounted at the front edge (`Z ≈ 117 mm`) below the LiDAR scan plane
+  - `SLAMTEC RPLIDAR A1` (`96.74 × 70.28 mm`, `21.0 mm` underside motor protrusion) mounted on **`8 mm` M2.5 risers** over a **`≥ Ø35 mm` Deck 2 motor cutout** (`Z_scan = 140 mm`) for an unobstructed 360° field of view
 
 ---
 
@@ -33,7 +33,7 @@ Designed around the Taobao Ackermann hardware (`251 × 182 × 65 mm`, `300 g` st
 1. **PWM Channels:** The robot needs 3 hardware PWM channels (`2×` motors + `1×` servo); Jetson `J6` only exposes 2 hardware PWM pins.
 2. **Real-Time Encoder Counting:** At `3000 RPM`, `24 CPR` encoders produce `1,200 pulses/s` per wheel (`2,400/s` total)—Linux GPIO interrupts drop ticks under SLAM CPU load.
 3. **Level-Shifter Constraints:** Jetson `J6` GPIOs pass through `TI TXB0108RGYR` level shifters, which are sensitive to external pull-ups and motor noise.
-4. **Safety Watchdog:** If the Jetson freezes or reboots, the Pico stops both motors (`PWM = 0`) after `500 ms` without serial commands.
+4. **Safety Watchdog:** If the Jetson freezes or reboots, the Pico asserts **protected high-side dynamic braking** (`BRAKE = HIGH, PWM = HIGH 100%, DIR = HIGH`, per `TI_LMD18200_Datasheet.pdf` p. 8) after `500 ms` without serial commands (rather than `BRAKE=HIGH, PWM=0`, which freewheel-coasts).
 
 ---
 
@@ -46,6 +46,6 @@ Designed around the Taobao Ackermann hardware (`251 × 182 × 65 mm`, `300 g` st
 ## 4. Critical Hardware Notes & Gotchas
 - **Payload & Rollover Margin (`~1.4 kg` Loaded vs. `300 g` Stock Rating):** While the `4 mm` ribbed PETG Deck 0 plate handles the upper decks (`~795 g` payload, `~1.40 kg` total robot mass), the stock plastic steering knuckles, axles, and tires are rated for `300 g` payload, and the stacked CoM (`Z ≈ 68 mm`) caps static lateral rollover stability at `~1.04 g`. **Cap turning speeds to `≤ 1.0 m/s`** in `nav2` / `teb_local_planner` (`1.0² / 0.35 = 0.29 g`) to prevent traction sag and lateral tip-over.
 - **3S Battery vs. LMD18200 UVLO:** The `LMD18200` is rated for `12–55 V` ($V_S$). A 3S pack runs `12.6 V` full down to `10.2 V` BMS cutoff, so start transients below `~50%` SoC can trip undervoltage cutout (`~9.5–11 V`). Solder a **`1000 µF / 25 V` low-ESR electrolytic capacitor across `VS–GND`** directly at each `LMD18200` (or upgrade drivers to `4S` LiFePO4 / low-voltage MOSFET H-bridges).
-- **Single-Channel Hall Encoders:** Have **no internal pull-up** (add `4.7kΩ–10kΩ` pull-ups to `3.3V` + `INPUT_PULLUP`) and **no quadrature direction** (direction is inferred from motor `DIR`). The Pico bridge must gate/zero encoder steps during `BRAKE` and inflate `/odom` twist covariance at `|v| < 0.05 m/s` so rockback pulses do not corrupt EKF fusion.
+- **Single-Channel Hall Encoders:** Have **no internal pull-up** (add `4.7kΩ–10kΩ` pull-ups to `3.3V` + `INPUT_PULLUP`) and **no quadrature direction** (direction is inferred from motor `DIR`). The Pico bridge must gate/zero velocity only once pulse-period (`Δt`) confirms near-standstill (`|v| < 0.03 m/s`)—not purely while `BRAKE=HIGH`—and inflate `/odom` twist covariance at `|v| < 0.05 m/s` so rockback pulses do not corrupt EKF fusion.
 - **Jetson Power:** Power via USB-C (`J2`, `5V⎓3A`) **or** `J6` 5V pins—**never both simultaneously**.
 - **Separate Servo Power:** Always power the `10 kg·cm` steering servo from its own `5V` buck/BEC to prevent brownouts on the Jetson.

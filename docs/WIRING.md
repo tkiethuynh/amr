@@ -7,14 +7,15 @@
   ├──► Main Switch + Fuse (10A)
   │      ├──► Left LMD18200 (VS, GND)
   │      ├──► Right LMD18200 (VS, GND)
-  │      ├──► 5V Buck Converter #1 (5V / 3-5A) ──► Jetson Nano 2GB (USB-C J2) ──► RPLIDAR A1 (USB)
+  │      ├──► 5V Buck Converter #1 (5.10–5.15V / 5A, <30mVpp) ──► Jetson Nano 2GB (USB-C J2) ──► RPLIDAR A1 (USB)
   │      │                                                                  └──► Raspberry Pi Pico (USB)
   │      └──► 5V Buck Converter #2 (5V / 2-3A) ──► Front Steering Servo (+5V, GND)
 ```
 
 > **Important:**
 > - **Common Ground:** Connect `GND` of the 3S battery, both LMD18200s, both 5V buck converters, the steering servo, and the Raspberry Pi Pico together.
-> - **LMD18200 Bulk Decoupling:** Add a **`1000 µF / 25 V` low-ESR electrolytic capacitor** across `VS` and `GND` at each `LMD18200` terminal block to suppress 3S voltage sag and prevent UVLO dropouts during motor start transients.
+> - **LMD18200 Bulk & Bootstrap Decoupling:** Add a **`1000 µF / 25 V` low-ESR electrolytic capacitor** plus a **`1 µF` ceramic bypass capacitor** across `VS` and `GND` at each `LMD18200` terminal block to suppress 3S voltage sag and UVLO dropouts, and verify each `GYJ-0101` carrier populates **`2× 10 nF` bootstrap capacitors** (`Pins 1–2` & `10–11`, mandatory above `1 kHz` PWM per `TI_LMD18200_Datasheet.pdf`).
+> - **RPLIDAR Supply Margin (`≥ 4.90 V`):** Set Buck #1 to **`5.10–5.15 V / 5 A` continuous (`< 30 mVpp` ripple)**—within Jetson `J2` (`4.75–5.25 V`) while guaranteeing `≥ 4.90 V` and `≤ 50 mVpp` at RPLIDAR `VCC_5` under `600–700 mA` spin-up across USB cable voltage drop.
 > - **Jetson Power:** Power the Jetson Nano 2GB via **USB-C (`J2`)** OR **40-pin header (`J6`)**, **never both at the same time**.
 > - **Servo Power:** Never power the steering servo (`500–800 mA`, `10 kg·cm`) from the Pico `3V3` or Jetson pins.
 
@@ -24,12 +25,12 @@
 
 | Subsystem | Signal | Pico Pin | GPIO | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| **Left Motor (LMD18200 #1)** | `PWM` | Pin 4 | `GP2` | Hardware PWM (`20 kHz`) |
-| | `DIR` | Pin 5 | `GP3` | `HIGH` = Forward, `LOW` = Reverse |
-| | `BRAKE` | Pin 6 | `GP4` | `LOW` = Run, `HIGH` = Brake |
-| **Right Motor (LMD18200 #2)** | `PWM` | Pin 9 | `GP6` | Hardware PWM (`20 kHz`) |
-| | `DIR` | Pin 10 | `GP7` | `HIGH` = Forward, `LOW` = Reverse |
-| | `BRAKE` | Pin 11 | `GP8` | `LOW` = Run, `HIGH` = Brake |
+| **Left Motor (LMD18200 #1)** | `PWM` | Pin 4 | `GP2` | Hardware PWM (`20 kHz`, `t_pw ≥ 1 µs`: clamp `(0,2)%→0%`, `(98,100)%→100%`) |
+| | `DIR` | Pin 5 | `GP3` | `HIGH` = Forward, `LOW` = Reverse (`≥ 2 µs` guard dead-time) |
+| | `BRAKE` | Pin 6 | `GP4` | `LOW` = Drive (`PWM=0%` brakes); `HIGH` + `PWM=HIGH, DIR=HIGH` = Protected Brake; `HIGH` + `PWM=LOW` = Coast |
+| **Right Motor (LMD18200 #2)** | `PWM` | Pin 9 | `GP6` | Hardware PWM (`20 kHz`, `t_pw ≥ 1 µs`: clamp `(0,2)%→0%`, `(98,100)%→100%`) |
+| | `DIR` | Pin 10 | `GP7` | `HIGH` = Forward, `LOW` = Reverse (`≥ 2 µs` guard dead-time) |
+| | `BRAKE` | Pin 11 | `GP8` | `LOW` = Drive (`PWM=0%` brakes); `HIGH` + `PWM=HIGH, DIR=HIGH` = Protected Brake; `HIGH` + `PWM=LOW` = Coast |
 | **Left Encoder (`24 CPR`)** | `OUT` | Pin 14 | `GP10` | Add `4.7kΩ–10kΩ` pull-up to `3V3(OUT)` |
 | **Right Encoder (`24 CPR`)** | `OUT` | Pin 15 | `GP11` | Add `4.7kΩ–10kΩ` pull-up to `3V3(OUT)` |
 | **Steering Servo** | `SIG` | Pin 19 | `GP14` | `50 Hz` PWM (`1000–2000 µs`); power from 5V Buck #2 |
@@ -38,7 +39,12 @@
 | **3.3V Sensor Power** | `VCC` | Pin 36 | `3V3(OUT)` | Powers `MPU6050` + both Hall encoders |
 | **Ground** | `GND` | Pin 3, 8, 13, 18, 23, 38 | `GND` | Common ground to LMD18200 logic, encoders, MPU6050, servo |
 
-> **Encoder Pull-Up & Odometry Note:** The chassis Hall encoders are single-channel **without internal pull-ups** and without quadrature direction. Enable `INPUT_PULLUP` in firmware **and** add a `4.7kΩ–10kΩ` resistor from `GP10` → `3V3(OUT)` and `GP11` → `3V3(OUT)` for clean edges near motor noise; gate/zero wheel velocity while `BRAKE` is active and inflate `/odom` twist covariance at `|v| < 0.05 m/s` to reject rockback pulses.
+> **TI LMD18200 Logic Truth Table (`TI_LMD18200_Datasheet.pdf` p. 8 & `AN-694` p. 13):**
+> - **Drive (`BRAKE = LOW`)**: `PWM` modulates speed (`DIR` sets direction); `PWM = 0%` already performs **protected high-side dynamic braking** across upper DMOS switches `A1/B1`.
+> - **Watchdog / Emergency Brake**: Assert **`BRAKE = HIGH, PWM = HIGH (100%), DIR = HIGH`** (high-side `A1/B1` short with active current limiting; *never* brake with `DIR = LOW`, which shorts un-protected lower switches `A2/B2`).
+> - **Freewheel Coast (High-Z)**: **`BRAKE = HIGH, PWM = LOW (0%)`** turns all four DMOS drivers OFF.
+>
+> **Encoder Pull-Up & Odometry Note:** The chassis Hall encoders are single-channel **without internal pull-ups** and without quadrature direction. Enable `INPUT_PULLUP` in firmware **and** add a `4.7kΩ–10kΩ` resistor from `GP10` → `3V3(OUT)` and `GP11` → `3V3(OUT)` for clean edges near motor noise. Do **not** blindly gate encoder ticks while `BRAKE` is asserted—zero velocity only once pulse-period (`Δt`) confirms near-standstill (`|v| < 0.03 m/s`), and inflate `/odom` twist covariance at `|v| < 0.05 m/s` to reject rockback pulses.
 
 ---
 
@@ -51,6 +57,6 @@
 ---
 
 ## 4. Sensor & Servo Orientation Notes (`URDF` Alignment)
-- **RPLIDAR A1M8 (`laser_frame`):** Per `SLAMTEC_RPLIDAR_A1M8_Datasheet_v2.4.pdf`, `0°` points along the belted motor housing side; mount with the `0°` mark facing `+X` forward, or pass `lidar_yaw:=3.14159265` to `urdf/amr_base.urdf.xacro` if rotated `180°` for USB cable clearance.
+- **RPLIDAR A1M8 (`laser_frame`):** Per `SLAMTEC_RPLIDAR_SDK_Manual_v1.0.pdf` Fig. 2-3, raw CW `0°` points out the **round scanner nose** (`180°` at the motor tail), which `sllidar_ros2`/`rplidar_ros` mirrors CW→CCW; always verify forward `angle = 0 rad` in `rviz2` before locking `lidar_yaw` (`0` or `3.14159265`).
 - **Steering Servo (`GP14`):** Mount horizontally in the Deck 0 cradle with output spline pointing `+X` (`Y = +10.25 mm`) and cable exiting toward `-Y` (`94.5, -23.5` wire slot). `PicoBridgeSystem` maps `ackermann_steering_controller` $(\delta_L, \delta_R)$ commands to centerline $\delta_c$ on `GP14` (`±0.373 rad` centerline for `0.35 m` turning radius).
 
