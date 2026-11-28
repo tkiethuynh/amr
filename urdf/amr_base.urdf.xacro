@@ -544,6 +544,16 @@
         </camera>
       </sensor>
     </gazebo>
+
+    <gazebo reference="imu_joint">
+      <preserveFixedJoint>true</preserveFixedJoint>
+    </gazebo>
+    <gazebo reference="laser_joint">
+      <preserveFixedJoint>true</preserveFixedJoint>
+    </gazebo>
+    <gazebo reference="camera_joint">
+      <preserveFixedJoint>true</preserveFixedJoint>
+    </gazebo>
   </xacro:if>
 
 </robot>

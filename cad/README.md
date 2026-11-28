@@ -28,7 +28,7 @@ Monolithic parametric replacement base chassis plate (`Deck 0`) designed to bolt
 - **Walls / Infill**: `0.20 mm` layer height, `4` wall loops, `5` top/bottom shell layers, `35%` gyroid infill.
 - **Fastener Notes**:
   - Use **`M3 × 10 mm` or `M3 × 12 mm`** screws (`+2 mm` longer than stock) for the front/rear bulkheads to account for the upgraded `4.0 mm` PETG plate thickness (vs `~2.0 mm` stock plate).
-  - For the steering servo brackets, press `4×` M3 Nyloc (or standard hex) nuts into the `2.4 mm` captive rear traps (`X = 120.5 mm`), and fasten from `+X` with **`4× M3 × 14 mm`** screws (`M3 × 12 mm` suffices for `2.4 mm` standard hex nuts; `M3 × 14 mm` ensures full nylon engagement on Nyloc nuts) plus **ISO 7089 M3 flat washers (`Ø7.0 mm` OD)** or stock servo brass eyelets (*do not* use `Ø9 mm` DIN 9021 fender washers, which touch the servo body).
+  - For the steering servo brackets, press `4×` M3 Nyloc (or standard hex) nuts **hex-flats first (`nylon dome facing -X` rearward)** into the `2.4 mm` captive rear traps (`X = 120.5 mm`), and fasten from `+X` with **`4× M3 × 14 mm`** screws (`M3 × 12 mm` suffices for `2.4 mm` standard hex nuts; `M3 × 14 mm` ensures full nylon engagement on Nyloc nuts) plus **ISO 7089 M3 flat washers (`Ø7.0 mm` OD)** or stock servo brass eyelets (*do not* use `Ø9 mm` DIN 9021 fender washers, which touch the servo body).
   - Press `6×` M3 hex nuts into the underside nut traps before bolting the `37 mm` Deck 1 standoffs; clock rear motor Hall encoder JST connectors **upward (`+Z`)** so they clear the `4.0 mm` deck and `X ≥ 28 mm` battery bay.
 
 ## Exporting STL via CLI

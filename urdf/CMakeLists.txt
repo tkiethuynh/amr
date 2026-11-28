@@ -6,7 +6,6 @@ find_package(ament_cmake REQUIRED)
 install(
   FILES
     amr_base.urdf.xacro
-    amr_base.urdf
   DESTINATION share/${PROJECT_NAME}
 )
 

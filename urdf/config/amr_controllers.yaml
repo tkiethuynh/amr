@@ -10,7 +10,8 @@ controller_manager:
 
 ackermann_steering_controller:
   ros__parameters:
-    # Target: ROS 2 Jazzy+ (steering_controllers_library)
+    # Target: ROS 2 Jazzy+ (steering_controllers_library / Gazebo Harmonic)
+    # For ROS 2 Humble (Jetson Nano 2GB), use config/amr_controllers_humble.yaml
     # Note: two-joint arrays MUST be ordered [right, left]
     wheelbase: 0.137
     steering_track_width: 0.116   # Kingpin-to-kingpin pivot distance (Y = +/-0.058 m)

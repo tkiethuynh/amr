@@ -1,0 +1,37 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    ackermann_steering_controller:
+      type: ackermann_steering_controller/AckermannSteeringController
+
+ackermann_steering_controller:
+  ros__parameters:
+    # Target: ROS 2 Humble (Jetson Nano 2GB / JetPack 4.6 L4T R32.7 container)
+    # Note: two-joint arrays MUST be ordered [right, left]
+    front_steering: true
+    wheelbase: 0.137
+    front_wheel_track: 0.116      # Kingpin-to-kingpin pivot distance (Y = +/-0.058 m)
+    rear_wheel_track: 0.146       # Rear drive wheel centerline track
+    front_wheels_radius: 0.0325
+    rear_wheels_radius: 0.0325
+
+    front_wheels_names:
+      - front_right_steering_joint
+      - front_left_steering_joint
+    rear_wheels_names:
+      - rear_right_wheel_joint
+      - rear_left_wheel_joint
+
+    reference_timeout: 0.5        # Matches Pico 500 ms serial safety watchdog
+    open_loop: false
+    # On physical hardware (24 CPR / 1.89 mm/tick encoders), RP2040 computes wheel
+    # velocity via pulse-period (dt us) timing, or set position_feedback: true
+    position_feedback: false
+    velocity_rolling_window_size: 10
+    base_frame_id: base_footprint
+    odom_frame_id: odom
+    enable_odom_tf: false         # Published by robot_localization EKF (wheel + MPU6050 IMU)

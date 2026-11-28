@@ -1,5 +1,5 @@
 // ============================================================================
-// AMR (Autonomous Mobile Robot) — Parametric Deck 0 Base Chassis (Rev 3)
+// AMR (Autonomous Mobile Robot) — Parametric Deck 0 Base Chassis (Rev 5)
 // ============================================================================
 // Coordinate convention (matches ROS REP-103 / URDF base_link XY):
 //   +X : Forward (rear axle = 0, front Ackermann axle = +137 mm)
@@ -135,7 +135,7 @@ module servo_bracket_assembly() {
     by_mid   = (servo_bracket_y_out + servo_bracket_y_in) / 2.0; // 24.85 mm
 
     for (sy = [-1, 1]) {
-        // Vertical flange bracket: X in [120.5, 126.5], Y in [+/-20.2, +/-29.5], Z in [0, 24.0]
+        // Vertical flange bracket: X in [120.5, 126.5], Y in [+/-20.2, +/-29.5], Z in [0, 25.0]
         translate([bx_start, sy * by_mid - bw_y/2, 0])
             cube([servo_bracket_thick, bw_y, total_h]);
 
@@ -182,7 +182,7 @@ module plate_solid_body() {
                 cylinder(d = 7.6, h = total_rim_h);
         }
 
-        // Horizontal lay-down servo mounting brackets & outboard gussets (Z=0..24.0 mm)
+        // Horizontal lay-down servo mounting brackets & outboard gussets (Z=0..25.0 mm)
         servo_bracket_assembly();
     }
 }
@@ -235,7 +235,7 @@ module base_chassis_plate_single() {
                 rotate([0, 90, 0])
                     cylinder(d = m3_hole_d, h = servo_bracket_thick + 10.0);
             // Captive M3 hex nut trap (2.4 mm deep at X=120.5..122.9 mm, 3.6 mm solid front wall)
-            // Vertices point +/-Z (60-deg self-supporting gable roof); flats align +/-Y (5.6 mm AF)
+            // Vertices point +/-Z (30-deg above horizontal / 60-deg from vertical roof); flats align +/-Y (5.6 mm AF)
             translate([servo_flange_x - servo_bracket_thick - 0.05, sy * servo_hole_y, hz])
                 rotate([0, 90, 0])
                     cylinder(d = m3_nut_d, h = m3_nut_depth + 0.05, $fn = 6);

@@ -38,8 +38,8 @@ Designed around the Taobao Ackermann hardware (`251 × 182 × 65 mm`, `300 g` st
 ---
 
 ## 3. Software Strategy (Hybrid Approach)
-- **Use Standard ROS Packages:** `rplidar_ros` (LiDAR), `slam_toolbox` / `gmapping` (SLAM), `nav2` / `move_base` + `teb_local_planner` (Ackermann navigation), `robot_localization` (EKF fusing wheel `/odom` + `MPU6050` `/imu/data`), and `ros2_control` (`ackermann_steering_controller`, configured in [`urdf/config/amr_controllers.yaml`](../urdf/config/amr_controllers.yaml)).
-- **Custom Low-Level Glue:** Minimal Pico firmware + `amr_hardware/PicoBridgeSystem` USB-serial bridge node tailored to `LMD18200` Sign/Magnitude control, single-channel `24 CPR` Hall encoders, and converting dual steering commands $(\delta_L, \delta_R)$ into the single centerline angle $\delta_c$ for open-loop `GP14` servo PWM.
+- **Use Standard ROS Packages:** `rplidar_ros` (LiDAR), `slam_toolbox` / `gmapping` (SLAM), `nav2` / `move_base` + `teb_local_planner` (Ackermann navigation), `robot_localization` (EKF fusing wheel `/odom` + `MPU6050` `/imu/data`), and `ros2_control` (`ackermann_steering_controller`, configured in [`urdf/config/amr_controllers_humble.yaml`](../urdf/config/amr_controllers_humble.yaml) for **Jetson Nano 2GB / ROS 2 Humble** and [`urdf/config/amr_controllers.yaml`](../urdf/config/amr_controllers.yaml) for **ROS 2 Jazzy+ / Gazebo Harmonic**).
+- **Custom Low-Level Glue:** Minimal Pico firmware + `amr_hardware/PicoBridgeSystem` USB-serial bridge node tailored to `LMD18200` Sign/Magnitude control, single-channel `24 CPR` Hall encoders (using RP2040 pulse-period `Δt` µs timing for clean low-speed velocity feedback at `100 Hz`), and converting dual steering commands $(\delta_L, \delta_R)$ into the single centerline angle $\delta_c$ for open-loop `GP14` servo PWM.
 
 ---
 

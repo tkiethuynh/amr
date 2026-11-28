@@ -5,8 +5,9 @@ Ackermann-steering URDF/Xacro model for the `amr` Deck 0 chassis following ROS R
 ## Files
 - [`package.xml`](package.xml) & [`CMakeLists.txt`](CMakeLists.txt) — ROS 2 `amr_description` package definition (`ament_cmake`).
 - [`amr_base.urdf.xacro`](amr_base.urdf.xacro) — Parameterized Xacro source (`use_mesh`, `mesh_prefix`, `loaded_stack`, `include_gazebo`, `controllers_file`, `lidar_yaw`).
-- [`amr_base.urdf`](amr_base.urdf) — Compiled standalone URDF (generated with default `loaded_stack:=true`, `include_gazebo:=true`).
-- [`config/amr_controllers.yaml`](config/amr_controllers.yaml) — `ros2_control` `controller_manager` + `ackermann_steering_controller` config (`[right, left]` joint order, `0.116 m` kingpin steering track, `0.5 s` `reference_timeout`, ROS 2 Jazzy+ native with Humble compatibility block).
+- [`amr_base.urdf`](amr_base.urdf) — Offline `check_urdf` / hardware (`include_gazebo:=false`) URDF snapshot (*not* installed by `CMakeLists.txt`; always evaluate `amr_base.urdf.xacro` via `xacro` for Gazebo/ROS launches).
+- [`config/amr_controllers.yaml`](config/amr_controllers.yaml) — `ros2_control` `controller_manager` + `ackermann_steering_controller` config for **ROS 2 Jazzy+ / Gazebo Harmonic** (`[right, left]` joint order, `0.116 m` kingpin steering track, `0.5 s` `reference_timeout`).
+- [`config/amr_controllers_humble.yaml`](config/amr_controllers_humble.yaml) — Equivalent **ROS 2 Humble** controller config for **Jetson Nano 2GB** (`JetPack 4.6` / `L4T R32.7` container).
 - [`meshes/base_chassis_plate.stl`](meshes/base_chassis_plate.stl) — Binary STL mesh exported from `cad/base_chassis.scad` (scaled `0.001` mm -> m).
 
 ## Kinematic & Physical Parameters
@@ -59,16 +60,22 @@ xacro urdf/amr_base.urdf.xacro \
   controllers_file:="$(pwd)/urdf/config/amr_controllers.yaml" \
   -o /tmp/amr_local.urdf
 ```
-In Gazebo Sim (Fortress/Harmonic), load `gz-sim-sensors-system` and `gz-sim-imu-system` in your world SDF, and bridge `/scan`, `/imu/data`, and `/camera/image_raw` via `ros_gz_bridge`:
+In Gazebo Sim (Fortress/Harmonic), load `gz-sim-sensors-system` and `gz-sim-imu-system` in your world SDF, launch with `use_sim_time:=true`, and bridge `/clock`, `/scan`, `/imu/data`, `/camera/image_raw`, and `/camera/camera_info` via `ros_gz_bridge`:
 ```bash
 ros2 run ros_gz_bridge parameter_bridge \
+  /clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock \
   /scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan \
   /imu/data@sensor_msgs/msg/Imu[gz.msgs.IMU \
-  /camera/image_raw@sensor_msgs/msg/Image[gz.msgs.Image
+  /camera/image_raw@sensor_msgs/msg/Image[gz.msgs.Image \
+  /camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo
 ```
-For physical hardware (`PicoBridgeSystem` without Gazebo plugins) or reversed RPLIDAR cable orientation:
+For Nav2 (`/cmd_vel` unstamped `Twist`), either remap `/cmd_vel` -> `/ackermann_steering_controller/reference_unstamped` (with `use_stamped_vel: false` in the controller config) or bridge `/cmd_vel` -> `/ackermann_steering_controller/reference` (`TwistStamped`).
+For physical hardware on **Jetson Nano 2GB (ROS 2 Humble)** or reversed RPLIDAR cable orientation:
 ```bash
-xacro urdf/amr_base.urdf.xacro include_gazebo:=false lidar_yaw:=3.14159265
+xacro urdf/amr_base.urdf.xacro \
+  include_gazebo:=false \
+  controllers_file:="$(pwd)/urdf/config/amr_controllers_humble.yaml" \
+  lidar_yaw:=3.14159265
 ```
 Validate the compiled URDF:
 ```bash
