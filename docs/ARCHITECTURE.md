@@ -4,7 +4,7 @@
 Designed around the Taobao Ackermann hardware (`251 × 182 × 65 mm`, `300 g` stock rated payload) using M3 standoffs and 3D-printed PETG plates sized for a **Bambu Lab A1 mini (`180 × 180 × 180 mm`)** bed:
 
 - **Deck 0 (Custom PETG Base Chassis — [`cad/base_chassis.scad`](../cad/base_chassis.scad), [`urdf/amr_base.urdf.xacro`](../urdf/amr_base.urdf.xacro)):**
-  - Stiffened `158 × 104 × 7 mm` replacement PETG base plate (`4 mm` deck + `3 mm` perimeter ribs, printable in one piece on A1 mini) preserving stock front/rear bulkhead bolt patterns (`48×88`, `27.8×78.7`, `25×58 mm`) and adding a recessed `56 × 68 mm` 3S 18650 battery bay + `6×` Deck 1 M3 standoff bosses
+  - Stiffened `158 × 104 × 24 mm` replacement PETG base plate (`4 mm` deck + `3 mm` perimeter ribs + integrated horizontal lay-down servo brackets, printable in one piece on A1 mini) preserving stock front/rear bulkhead bolt patterns (`48×88`, `78.7`, `25×58 mm`) and adding a recessed `60 × 72 mm` 3S 18650 battery bay + `6×` Deck 1 M3 standoff bosses
   - Dual rear DC geared motors (`6–14.4 V`, `1:4.5` gearbox, `0.5 A` rated, `3000 RPM @ 12 V`, `1.6 m/s` ref)
   - Dual single-channel Hall encoders (`3.3–5 V`, `24 CPR` motor shaft = `108 counts/wheel rev`, `~1.89 mm/tick` on `65 mm` wheels)
   - Front Ackermann steering servo (`4.5–6 V`, `500–800 mA`, `10 kg·cm`) + foam bumper
@@ -44,7 +44,8 @@ Designed around the Taobao Ackermann hardware (`251 × 182 × 65 mm`, `300 g` st
 ---
 
 ## 4. Critical Hardware Notes & Gotchas
-- **3S Battery vs. LMD18200:** The `LMD18200` is rated for `12–55 V` ($V_S$). A 3S pack runs `12.6 V` full down to `10.2 V` BMS cutoff, so the driver's undervoltage protection may cut out below `~10.5–11 V`.
-- **Single-Channel Hall Encoders:** Have **no internal pull-up** (add `4.7kΩ–10kΩ` pull-ups to `3.3V` + `INPUT_PULLUP`) and **no quadrature direction** (direction must be inferred from motor `DIR` command).
+- **Payload & Rollover Margin (`~1.4 kg` Loaded vs. `300 g` Stock Rating):** While the `4 mm` ribbed PETG Deck 0 plate handles the upper decks (`~795 g` payload, `~1.40 kg` total robot mass), the stock plastic steering knuckles, axles, and tires are rated for `300 g` payload, and the stacked CoM (`Z ≈ 68 mm`) caps static lateral rollover stability at `~1.04 g`. **Cap turning speeds to `≤ 1.0 m/s`** in `nav2` / `teb_local_planner` (`1.0² / 0.35 = 0.29 g`) to prevent traction sag and lateral tip-over.
+- **3S Battery vs. LMD18200 UVLO:** The `LMD18200` is rated for `12–55 V` ($V_S$). A 3S pack runs `12.6 V` full down to `10.2 V` BMS cutoff, so start transients below `~50%` SoC can trip undervoltage cutout (`~9.5–11 V`). Solder a **`1000 µF / 25 V` low-ESR electrolytic capacitor across `VS–GND`** directly at each `LMD18200` (or upgrade drivers to `4S` LiFePO4 / low-voltage MOSFET H-bridges).
+- **Single-Channel Hall Encoders:** Have **no internal pull-up** (add `4.7kΩ–10kΩ` pull-ups to `3.3V` + `INPUT_PULLUP`) and **no quadrature direction** (direction is inferred from motor `DIR`). The Pico bridge must gate/zero encoder steps during `BRAKE` and inflate `/odom` twist covariance at `|v| < 0.05 m/s` so rockback pulses do not corrupt EKF fusion.
 - **Jetson Power:** Power via USB-C (`J2`, `5V⎓3A`) **or** `J6` 5V pins—**never both simultaneously**.
 - **Separate Servo Power:** Always power the `10 kg·cm` steering servo from its own `5V` buck/BEC to prevent brownouts on the Jetson.

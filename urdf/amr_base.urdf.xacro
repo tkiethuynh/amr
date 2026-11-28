@@ -5,12 +5,14 @@
   <!-- Arguments                                                               -->
   <!-- ======================================================================= -->
   <xacro:arg name="use_mesh" default="true"/>
-  <xacro:arg name="mesh_prefix" default="meshes"/>
+  <xacro:arg name="mesh_prefix" default="package://amr_description/meshes"/>
+  <xacro:arg name="loaded_stack" default="false"/>
+  <xacro:arg name="include_gazebo" default="true"/>
 
   <!-- ======================================================================= -->
   <!-- Physical & Kinematic Properties (SI units: meters, kilograms, radians)  -->
   <!-- Calibrated from docs/chassis/chassis_dimensions_and_specs.jpg           -->
-  <!-- Total base chassis mass = 0.605 kg                                      -->
+  <!-- Unloaded base = 0.605 kg; full 3-deck loaded_stack = 1.400 kg           -->
   <!-- ======================================================================= -->
   <xacro:property name="wheel_radius"        value="0.0325"/>
   <xacro:property name="wheel_width"         value="0.0360"/>
@@ -21,13 +23,13 @@
   <xacro:property name="ground_clearance"    value="0.0190"/>
   <xacro:property name="plate_z_offset"      value="${ground_clearance - wheel_radius}"/> <!-- -0.0135 m -->
 
-  <xacro:property name="max_steer_angle"     value="0.4600"/> <!-- ~26.4 deg (R_min = 0.35 m) -->
+  <!-- Ackermann R_min=0.35 m -> centerline 0.373 rad, inner wheel 0.439 rad, outer 0.324 rad -->
+  <xacro:property name="max_steer_angle"     value="0.4400"/> <!-- ~25.2 deg -->
   <xacro:property name="max_steer_vel"       value="5.2000"/> <!-- rad/s -->
-  <xacro:property name="servo_effort"        value="0.9800"/> <!-- ~10 kg.cm = 0.981 N.m -->
-  <xacro:property name="drive_effort"        value="0.5000"/> <!-- N.m -->
-  <xacro:property name="max_wheel_vel"       value="69.800"/> <!-- ~3000 RPM / 4.5 = 667 RPM -->
+  <xacro:property name="servo_effort"        value="0.4900"/> <!-- half of 0.98 N.m (10 kg.cm) per knuckle -->
+  <xacro:property name="drive_effort"        value="0.2000"/> <!-- N.m rear stall-safe limit (0.061 rated) -->
+  <xacro:property name="max_wheel_vel"       value="49.200"/> <!-- 1.6 m/s spec / 0.0325 m -->
 
-  <xacro:property name="base_mass"           value="0.385"/>
   <xacro:property name="knuckle_mass"        value="0.020"/>
   <xacro:property name="wheel_mass"          value="0.045"/>
 
@@ -122,18 +124,18 @@
 
   <xacro:macro name="front_steered_wheel" params="side reflect">
     <link name="front_${side}_steering_link">
-      <xacro:cylinder_z_inertia m="${knuckle_mass}" r="0.012" l="0.024"/>
+      <xacro:cylinder_z_inertia m="${knuckle_mass}" r="0.006" l="0.024"/>
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0"/>
         <geometry>
-          <cylinder radius="0.008" length="0.024"/>
+          <cylinder radius="0.006" length="0.024"/>
         </geometry>
         <material name="metal_grey"/>
       </visual>
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0"/>
         <geometry>
-          <cylinder radius="0.008" length="0.024"/>
+          <cylinder radius="0.006" length="0.024"/>
         </geometry>
       </collision>
     </link>
@@ -150,13 +152,14 @@
 
     <xacro:wheel_link name="front_${side}_wheel_link"/>
 
+    <!-- Passive idler wheel (no motor drive torque) -->
     <joint name="front_${side}_wheel_joint" type="continuous">
       <parent link="front_${side}_steering_link"/>
       <child link="front_${side}_wheel_link"/>
       <origin xyz="0.0 ${reflect * front_wheel_offset} 0.0" rpy="0 0 0"/>
       <axis xyz="0 1 0"/>
-      <limit effort="${drive_effort}" velocity="${max_wheel_vel}"/>
-      <dynamics damping="0.01" friction="0.03"/>
+      <limit effort="0.0" velocity="${max_wheel_vel}"/>
+      <dynamics damping="0.005" friction="0.02"/>
     </joint>
   </xacro:macro>
 
@@ -185,72 +188,107 @@
   </joint>
 
   <link name="base_link">
-    <xacro:box_inertia m="${base_mass}" x="0.210" y="0.104" z="0.030" xyz="0.065 0.0 0.002"/>
+    <!-- Unloaded Deck 0 (0.605 kg total) vs Loaded 3-Deck Stack (1.400 kg total) -->
+    <xacro:unless value="$(arg loaded_stack)">
+      <xacro:box_inertia m="0.385" x="0.210" y="0.104" z="0.030" xyz="0.065 0.0 0.002"/>
+    </xacro:unless>
+    <xacro:if value="$(arg loaded_stack)">
+      <xacro:box_inertia m="1.180" x="0.210" y="0.140" z="0.110" xyz="0.060 0.0 0.036"/>
+    </xacro:if>
 
-    <!-- Custom Deck 0 base plate (STL mesh or box fallback) -->
-    <visual>
-      <xacro:if value="$(arg use_mesh)">
+    <!-- Custom Deck 0 base plate (STL mesh or tapered box fallback) -->
+    <xacro:if value="$(arg use_mesh)">
+      <visual>
         <origin xyz="0.0 0.0 ${plate_z_offset}" rpy="0 0 0"/>
         <geometry>
           <mesh filename="$(arg mesh_prefix)/base_chassis_plate.stl" scale="0.001 0.001 0.001"/>
         </geometry>
-      </xacro:if>
-      <xacro:unless value="$(arg use_mesh)">
-        <origin xyz="0.061 0.0 ${plate_z_offset + 0.0035}" rpy="0 0 0"/>
+        <material name="petg_orange"/>
+      </visual>
+    </xacro:if>
+    <xacro:unless value="$(arg use_mesh)">
+      <visual>
+        <origin xyz="0.0365 0.0 ${plate_z_offset + 0.0035}" rpy="0 0 0"/>
         <geometry>
-          <box size="0.158 0.104 0.007"/>
+          <box size="0.109 0.104 0.007"/>
         </geometry>
-      </xacro:unless>
-      <material name="petg_orange"/>
-    </visual>
+        <material name="petg_orange"/>
+      </visual>
+      <visual>
+        <origin xyz="0.1155 0.0 ${plate_z_offset + 0.0035}" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.049 0.070 0.007"/>
+        </geometry>
+        <material name="petg_orange"/>
+      </visual>
+    </xacro:unless>
 
-    <!-- Front foam bumper (blade ahead of front tires, extends vehicle length to 251 mm) -->
+    <!-- Front foam bumper (narrow center tongue + forward blade ahead of steered wheels) -->
     <visual>
-      <origin xyz="0.197 0.0 -0.0045" rpy="0 0 0"/>
+      <origin xyz="0.162 0.0 -0.0045" rpy="0 0 0"/>
       <geometry>
-        <box size="0.042 0.150 0.014"/>
+        <box size="0.044 0.052 0.014"/>
+      </geometry>
+      <material name="foam_dark"/>
+    </visual>
+    <visual>
+      <origin xyz="0.20125 0.0 -0.0045" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.0345 0.150 0.014"/>
       </geometry>
       <material name="foam_dark"/>
     </visual>
 
-    <!-- Dual rear DC geared motors (Ø27.5 x 42.4 mm, mounted at X = +11 mm) -->
+    <!-- Dual rear DC geared motors (Ø27.5 x 42.4 mm, centered at Z_ground = 37.0 mm) -->
     <visual>
-      <origin xyz="0.011 0.0278 0.003" rpy="${pi/2} 0 0"/>
+      <origin xyz="0.011 0.0278 0.0045" rpy="${pi/2} 0 0"/>
       <geometry>
         <cylinder radius="0.01375" length="0.0424"/>
       </geometry>
       <material name="metal_grey"/>
     </visual>
     <visual>
-      <origin xyz="0.011 -0.0278 0.003" rpy="${pi/2} 0 0"/>
+      <origin xyz="0.011 -0.0278 0.0045" rpy="${pi/2} 0 0"/>
       <geometry>
         <cylinder radius="0.01375" length="0.0424"/>
       </geometry>
       <material name="metal_grey"/>
     </visual>
 
-    <!-- Transverse front steering servo (40 x 20 x 41 mm, centered at X = +96 mm) -->
+    <!-- Horizontal lay-down steering servo (41 x 40 x 20 mm, X in [96, 137], Z_ground 23..43 mm) -->
     <visual>
-      <origin xyz="0.096 0.0 0.008" rpy="0 0 0"/>
+      <origin xyz="0.1165 0.0 0.0005" rpy="0 0 0"/>
       <geometry>
-        <box size="0.020 0.040 0.041"/>
+        <box size="0.041 0.040 0.020"/>
       </geometry>
       <material name="servo_charcoal"/>
     </visual>
 
-    <!-- Collision: main chassis plate envelope (preserves 19 mm ground clearance) -->
+    <!-- Collision: tapered two-box chassis plate (clears steered front wheels at +/-0.44 rad) -->
     <collision>
-      <origin xyz="0.061 0.0 ${plate_z_offset + 0.0035}" rpy="0 0 0"/>
+      <origin xyz="0.0365 0.0 ${plate_z_offset + 0.0035}" rpy="0 0 0"/>
       <geometry>
-        <box size="0.158 0.104 0.007"/>
+        <box size="0.109 0.104 0.007"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.1155 0.0 ${plate_z_offset + 0.0035}" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.049 0.070 0.007"/>
       </geometry>
     </collision>
 
-    <!-- Collision: front bumper -->
+    <!-- Collision: two-box front bumper (clears steered front wheels at +/-0.44 rad) -->
     <collision>
-      <origin xyz="0.197 0.0 -0.0045" rpy="0 0 0"/>
+      <origin xyz="0.162 0.0 -0.0045" rpy="0 0 0"/>
       <geometry>
-        <box size="0.042 0.150 0.014"/>
+        <box size="0.044 0.052 0.014"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.20125 0.0 -0.0045" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.0345 0.150 0.014"/>
       </geometry>
     </collision>
   </link>
@@ -262,13 +300,113 @@
   <xacro:front_steered_wheel side="left"  reflect="1"/>
   <xacro:front_steered_wheel side="right" reflect="-1"/>
 
-  <!-- Deck 1 Mounting Reference Frame (37 mm standoffs above 4 mm base deck) -->
+  <!-- ======================================================================= -->
+  <!-- Upper Deck & Sensor Frames (REP-103 / REP-105)                          -->
+  <!-- ======================================================================= -->
+  <!-- Deck 1 Mounting Reference Frame (7 mm CAD boss + 37 mm standoffs = 63 mm above ground) -->
   <link name="deck1_mount_link"/>
-
   <joint name="deck1_mount_joint" type="fixed">
     <parent link="base_link"/>
     <child link="deck1_mount_link"/>
-    <origin xyz="0.062 0.0 ${plate_z_offset + 0.041}" rpy="0 0 0"/>
+    <origin xyz="0.062 0.0 ${plate_z_offset + 0.044}" rpy="0 0 0"/>
   </joint>
+
+  <!-- MPU6050 IMU Frame on Deck 1 (Z_ground = 71 mm) -->
+  <link name="imu_link"/>
+  <joint name="imu_joint" type="fixed">
+    <parent link="deck1_mount_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0.0 0.0 0.008" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Deck 2 Mounting Reference Frame (42 mm standoffs above Deck 1 -> Z_ground = 105 mm) -->
+  <link name="deck2_mount_link"/>
+  <joint name="deck2_mount_joint" type="fixed">
+    <parent link="deck1_mount_link"/>
+    <child link="deck2_mount_link"/>
+    <origin xyz="0.0 0.0 0.042" rpy="0 0 0"/>
+  </joint>
+
+  <!-- SLAMTEC RPLIDAR A1 Scan Frame (Z_ground = 140 mm, 360 deg unobstructed FOV) -->
+  <link name="laser_frame"/>
+  <joint name="laser_joint" type="fixed">
+    <parent link="deck2_mount_link"/>
+    <child link="laser_frame"/>
+    <origin xyz="0.0 0.0 0.035" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Raspberry Pi Camera V2 (IMX219) on Deck 2 Front Edge (Z_ground = 117 mm) -->
+  <link name="camera_link"/>
+  <joint name="camera_joint" type="fixed">
+    <parent link="deck2_mount_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0.075 0.0 0.012" rpy="0 0 0"/>
+  </joint>
+
+  <link name="camera_optical_frame"/>
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_optical_frame"/>
+    <origin xyz="0.0 0.0 0.0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+
+  <!-- ======================================================================= -->
+  <!-- ros2_control & Gazebo Tire Contact Tags                                 -->
+  <!-- ======================================================================= -->
+  <ros2_control name="amr_hardware" type="system">
+    <hardware>
+      <xacro:if value="$(arg include_gazebo)">
+        <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+      </xacro:if>
+      <xacro:unless value="$(arg include_gazebo)">
+        <plugin>amr_hardware/PicoBridgeSystem</plugin>
+      </xacro:unless>
+    </hardware>
+    <joint name="rear_left_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="rear_right_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="front_left_steering_joint">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="front_right_steering_joint">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+    </joint>
+  </ros2_control>
+
+  <xacro:if value="$(arg include_gazebo)">
+    <gazebo reference="rear_left_wheel_link">
+      <mu1>1.0</mu1>
+      <mu2>0.8</mu2>
+      <kp>100000.0</kp>
+      <kd>10.0</kd>
+    </gazebo>
+    <gazebo reference="rear_right_wheel_link">
+      <mu1>1.0</mu1>
+      <mu2>0.8</mu2>
+      <kp>100000.0</kp>
+      <kd>10.0</kd>
+    </gazebo>
+    <gazebo reference="front_left_wheel_link">
+      <mu1>1.0</mu1>
+      <mu2>0.8</mu2>
+      <kp>100000.0</kp>
+      <kd>10.0</kd>
+    </gazebo>
+    <gazebo reference="front_right_wheel_link">
+      <mu1>1.0</mu1>
+      <mu2>0.8</mu2>
+      <kp>100000.0</kp>
+      <kd>10.0</kd>
+    </gazebo>
+  </xacro:if>
 
 </robot>
