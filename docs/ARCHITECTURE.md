@@ -18,7 +18,7 @@ Designed around the Taobao Ackermann hardware (`251 × 182 × 65 mm`, `300 g` st
   - `Raspberry Pi Pico` (`RP2040`) + `MPU6050` (`I2C0`)
 - **Deck 2 (Compute & Forward Vision — `4× M3 × 40 mm` standoffs, `Z = 109–112 mm`, [`cad/upper_decks.scad`](../cad/upper_decks.scad)):**
   - `140 × 104 × 3 mm` PETG plate with coaxial `4×` outer M3 standoff holes (`Deck 1 -> Deck 2` and `Deck 2 -> Deck 3` both at `X ∈ {-17, +103}`, `Y = ±46 mm`)
-  - `NVIDIA Jetson Nano 2GB` Developer Kit (`80 × 100 × 29 mm`, `100 mm` I/O edge facing `-X` rear at `X = +3 mm`, `J5` CSI2 edge facing `+X` front at `X = +83 mm`, `Z = 112–141 mm`)
+  - `NVIDIA Jetson Nano 2GB` Developer Kit (`80 × 100 × 29 mm`, `100 mm` I/O edge facing `-X` rear at `X = +3 mm`, `J5` MIPI-CSI2 on `+Y` left edge at `Y = +50 mm` routing forward to `(125, 0)`, `J6` 40-pin on `-Y` right edge at `Y = -50 mm`, heatsink back edge at `X = +83 mm`, `Z = 112–141 mm`)
   - `Raspberry Pi Camera V2` (`IMX219`) mounted at the front edge (`X = +125 mm`, `Z = 124 mm`) below the LiDAR scan plane
 - **Deck 3 (360° LiDAR Bridge — `4× M3 × 40 mm` standoffs, `Z = 152–155 mm`, [`cad/upper_decks.scad`](../cad/upper_decks.scad)):**
   - `140 × 104 × 3 mm` PETG bridge plate (`8.40 mm` X-wall and `4.40 mm` Y-wall at standoffs; `7.00 mm` rear margin around motor cutout; `+11 mm` airflow gap above Jetson heatsink)

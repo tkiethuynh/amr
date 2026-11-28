@@ -49,11 +49,13 @@ deck0_standoff_holes = [
 ];
 
 /* [Deck 2 Hardware Patterns (mm)] */
-// NVIDIA Jetson Nano 2GB (P3542: 80 x 100 mm, I/O edge at X=+3 facing -X, J5 CSI2 at X=+83):
+// NVIDIA Jetson Nano 2GB (P3542: 80 x 100 mm, 100 mm I/O edge at X=+3 facing -X,
+// J5 MIPI-CSI2 on +Y edge at Y=+50, J6 40-pin on -Y edge at Y=-50, heatsink back edge at X=+83):
 // 4x 2.8 mm M2.5 adjustment slots running 7.0 mm along Y (center travel +/-39.5..+/-46.5,
-// overall slot Y in +/-38.1..+/-47.9 -> 4.10 mm min Y-wall; X pitch 58 mm at +21/+79).
+// overall slot Y in +/-38.1..+/-47.9 -> 4.10 mm min Y-wall; X pitch 58 mm at +7/+65:
+// 4.0 mm behind I/O holes at +7, 18.0 mm heatsink overhang to +83).
 // Verify exact carrier board hole pattern against physical P3542 / NVIDIA STEP before printing.
-jetson_slot_xs    = [21.0, 79.0];
+jetson_slot_xs    = [7.0, 65.0];
 jetson_slot_y_in  = 39.5;
 jetson_slot_y_out = 46.5;
 jetson_slot_w     = 2.8;
@@ -68,9 +70,11 @@ lidar_riser_holes = [
     [lidar_cx + 28.0, -28.0], [lidar_cx + 28.0,  28.0], // Front 2x M2.5 (+71.0, +/-28.0)
     [lidar_cx - 42.0, -20.0], [lidar_cx - 42.0,  20.0]  // Rear  2x M2.5 (+1.0, +/-20.0)
 ];
-lidar_motor_cx    = lidar_cx - 45.5; // -2.5 mm (cutout +88.5 mm if flipped 180 deg)
-lidar_motor_d     = 35.0;            // 7.00 mm rear wall; 1.45 mm wall to rear M2.5 holes
-lidar_cable_cx    = lidar_cx - 19.5; // +23.5 mm (3.50 mm bridge to motor cutout)
+lidar_motor_cx     = lidar_cx - 45.5;    // -2.5 mm (cutout +88.5 mm if flipped 180 deg)
+lidar_motor_d      = 35.0;               // 7.00 mm rear wall; 1.45 mm wall to rear M2.5 holes
+lidar_cable_cx     = lidar_cx - 23.7;    // +19.3 mm (vertical GH1.25 Connector I center)
+lidar_keyhole_x_max = lidar_cable_cx + 7.7; // +27.0 mm merged keyhole front edge
+lidar_keyhole_w    = 22.0;               // Y = +/-11.0 mm keyhole neck width
 
 // ----------------------------------------------------------------------------
 // 2D Helpers & Base Plate
@@ -145,11 +149,18 @@ module deck3_plate() {
             for (p = lidar_riser_holes)
                 translate([p[0], p[1]])
                     circle(d = m25_hole_d);
-            // Underside motor clearance cutout (Ø35 mm at X=-2.5 mm)
-            translate([lidar_motor_cx, 0.0])
-                circle(d = lidar_motor_d);
-            // UART/USB connector drop slot (X=+23.5 mm)
-            slot_cut_2d(lidar_cable_cx, 0.0, 10.0, 20.0, 3.0);
+            // Merged underside motor + GH1.25/PH2.54-7P connector keyhole cutout
+            union() {
+                translate([lidar_motor_cx, 0.0])
+                    circle(d = lidar_motor_d);
+                slot_cut_2d(
+                    (lidar_motor_cx + lidar_keyhole_x_max) / 2.0,
+                    0.0,
+                    lidar_keyhole_x_max - lidar_motor_cx,
+                    lidar_keyhole_w,
+                    3.0
+                );
+            }
         }
 }
 
