@@ -38,3 +38,12 @@
 | **Ground** | `GND` | Pin 3, 8, 13, 18, 23, 38 | `GND` | Common ground to LMD18200 logic, encoders, MPU6050, servo |
 
 > **Encoder Pull-Up Note:** The chassis Hall encoders are single-channel **without internal pull-ups**. Enable `INPUT_PULLUP` in firmware **and** ideally add a `4.7kΩ–10kΩ` resistor from `GP10` → `3V3(OUT)` and `GP11` → `3V3(OUT)` for clean edges near motor noise.
+
+---
+
+## 3. Camera (Jetson Nano 2GB MIPI-CSI2 `J5`)
+
+- **Port:** Connect the **Raspberry Pi Camera Module V2 (`IMX219`)** directly to **`J5`** on the Jetson Nano 2GB (Deck 2).
+- **Ribbon Orientation:** Insert the CSI flex cable with the **metal contacts facing toward the center of the Jetson board**.
+- **Placement:** Mount the camera at the front edge of Deck 2 **below** the RPLIDAR A1 scan plane so it does not block the 360° laser scan, and route the ribbon cable away from Deck 1 motor wires.
+
