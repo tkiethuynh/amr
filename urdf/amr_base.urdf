@@ -44,9 +44,9 @@
   </joint>
   <link name="base_link">
     <inertial>
-      <origin rpy="0 0 0" xyz="0.0535 0.0 0.0371"/>
-      <mass value="1.13"/>
-      <inertia ixx="0.0025998823416666663" ixy="0.0" ixz="0.0" iyy="0.0034867666083333334" iyz="0.0" izz="0.0024948290666666666"/>
+      <origin rpy="0 0 0" xyz="0.0535 0.0 0.0378"/>
+      <mass value="1.130"/>
+      <inertia ixx="0.00320" ixy="0.0" ixz="0.00049" iyy="0.00520" iyz="0.0" izz="0.00394"/>
     </inertial>
     <visual>
       <origin rpy="0 0 0" xyz="0.0 0.0 -0.013500000000000002"/>
@@ -85,9 +85,9 @@
       </geometry>
       <material name="metal_grey"/>
     </visual>
-    <!-- Horizontal lay-down steering servo (41 x 40 x 20 mm, X in [99.5, 140.5], Z_ground 23..43 mm) -->
+    <!-- Horizontal lay-down steering servo (41 x 40 x 20 mm, X in [99.5, 140.5], Z_ground 28..48 mm) -->
     <visual>
-      <origin rpy="0 0 0" xyz="0.120 0.0 0.0005"/>
+      <origin rpy="0 0 0" xyz="0.120 0.0 0.0055"/>
       <geometry>
         <box size="0.041 0.040 0.020"/>
       </geometry>
@@ -116,7 +116,7 @@
       </geometry>
       <material name="foam_dark"/>
     </visual>
-    <!-- Deck 2 plate (Z_ground = 109..112 mm) + Jetson Nano 2GB (80 x 100 x 29 mm, 100 mm I/O edge facing -X rear, Z = 112..141 mm) -->
+    <!-- Deck 2 plate (Z_ground = 109..112 mm) + Jetson Nano 2GB (80 x 100 x 29 mm on 5 mm M2.5 standoffs, Z = 117..146 mm) -->
     <visual>
       <origin rpy="0 0 0" xyz="0.043 0.0 0.0780"/>
       <geometry>
@@ -125,7 +125,7 @@
       <material name="petg_orange"/>
     </visual>
     <visual>
-      <origin rpy="0 0 0" xyz="0.043 0.0 0.0940"/>
+      <origin rpy="0 0 0" xyz="0.043 0.0 0.0990"/>
       <geometry>
         <box size="0.080 0.100 0.029"/>
       </geometry>
@@ -173,6 +173,19 @@
         <box size="0.0345 0.150 0.014"/>
       </geometry>
     </collision>
+    <!-- Collision: raised front steering servo + brackets (Z_ground = 26..50 mm) & rear motors (Z_ground = 23..51 mm) -->
+    <collision>
+      <origin rpy="0 0 0" xyz="0.120 0.0 0.0055"/>
+      <geometry>
+        <box size="0.041 0.059 0.024"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin rpy="0 0 0" xyz="0.011 0.0 0.0045"/>
+      <geometry>
+        <box size="0.028 0.098 0.028"/>
+      </geometry>
+    </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0.043 0.0 0.0140"/>
       <geometry>
@@ -180,9 +193,9 @@
       </geometry>
     </collision>
     <collision>
-      <origin rpy="0 0 0" xyz="0.043 0.0 0.0735"/>
+      <origin rpy="0 0 0" xyz="0.043 0.0 0.0755"/>
       <geometry>
-        <box size="0.140 0.104 0.074"/>
+        <box size="0.140 0.104 0.078"/>
       </geometry>
     </collision>
     <collision>
@@ -202,33 +215,33 @@
     <inertial>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <mass value="0.045"/>
-      <inertia ixx="1.67428125e-05" ixy="0.0" ixz="0.0" iyy="2.3765625e-05" iyz="0.0" izz="1.67428125e-05"/>
+      <inertia ixx="1.4647021875e-05" ixy="0.0" ixz="0.0" iyy="2.3765625e-05" iyz="0.0" izz="1.4647021875e-05"/>
     </inertial>
     <visual>
       <origin rpy="1.5707963267948966 0 0" xyz="0 0 0"/>
       <geometry>
-        <cylinder length="0.036" radius="0.0325"/>
+        <cylinder length="0.02715" radius="0.0325"/>
       </geometry>
       <material name="tire_black"/>
     </visual>
     <visual>
       <origin rpy="1.5707963267948966 0 0" xyz="0 0 0"/>
       <geometry>
-        <cylinder length="0.037" radius="0.019"/>
+        <cylinder length="0.02815" radius="0.019"/>
       </geometry>
       <material name="rim_silver"/>
     </visual>
     <collision>
       <origin rpy="1.5707963267948966 0 0" xyz="0 0 0"/>
       <geometry>
-        <cylinder length="0.036" radius="0.0325"/>
+        <cylinder length="0.02715" radius="0.0325"/>
       </geometry>
     </collision>
   </link>
   <joint name="rear_left_wheel_joint" type="continuous">
     <parent link="base_link"/>
     <child link="rear_left_wheel_link"/>
-    <origin rpy="0 0 0" xyz="0.0 0.073 0.0"/>
+    <origin rpy="0 0 0" xyz="0.0 0.077425 0.0"/>
     <axis xyz="0 1 0"/>
     <limit effort="0.2" velocity="49.2"/>
     <dynamics damping="0.01" friction="0.05"/>
@@ -237,33 +250,33 @@
     <inertial>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <mass value="0.045"/>
-      <inertia ixx="1.67428125e-05" ixy="0.0" ixz="0.0" iyy="2.3765625e-05" iyz="0.0" izz="1.67428125e-05"/>
+      <inertia ixx="1.4647021875e-05" ixy="0.0" ixz="0.0" iyy="2.3765625e-05" iyz="0.0" izz="1.4647021875e-05"/>
     </inertial>
     <visual>
       <origin rpy="1.5707963267948966 0 0" xyz="0 0 0"/>
       <geometry>
-        <cylinder length="0.036" radius="0.0325"/>
+        <cylinder length="0.02715" radius="0.0325"/>
       </geometry>
       <material name="tire_black"/>
     </visual>
     <visual>
       <origin rpy="1.5707963267948966 0 0" xyz="0 0 0"/>
       <geometry>
-        <cylinder length="0.037" radius="0.019"/>
+        <cylinder length="0.02815" radius="0.019"/>
       </geometry>
       <material name="rim_silver"/>
     </visual>
     <collision>
       <origin rpy="1.5707963267948966 0 0" xyz="0 0 0"/>
       <geometry>
-        <cylinder length="0.036" radius="0.0325"/>
+        <cylinder length="0.02715" radius="0.0325"/>
       </geometry>
     </collision>
   </link>
   <joint name="rear_right_wheel_joint" type="continuous">
     <parent link="base_link"/>
     <child link="rear_right_wheel_link"/>
-    <origin rpy="0 0 0" xyz="0.0 -0.073 0.0"/>
+    <origin rpy="0 0 0" xyz="0.0 -0.077425 0.0"/>
     <axis xyz="0 1 0"/>
     <limit effort="0.2" velocity="49.2"/>
     <dynamics damping="0.01" friction="0.05"/>
@@ -300,26 +313,26 @@
     <inertial>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <mass value="0.045"/>
-      <inertia ixx="1.67428125e-05" ixy="0.0" ixz="0.0" iyy="2.3765625e-05" iyz="0.0" izz="1.67428125e-05"/>
+      <inertia ixx="1.4647021875e-05" ixy="0.0" ixz="0.0" iyy="2.3765625e-05" iyz="0.0" izz="1.4647021875e-05"/>
     </inertial>
     <visual>
       <origin rpy="1.5707963267948966 0 0" xyz="0 0 0"/>
       <geometry>
-        <cylinder length="0.036" radius="0.0325"/>
+        <cylinder length="0.02715" radius="0.0325"/>
       </geometry>
       <material name="tire_black"/>
     </visual>
     <visual>
       <origin rpy="1.5707963267948966 0 0" xyz="0 0 0"/>
       <geometry>
-        <cylinder length="0.037" radius="0.019"/>
+        <cylinder length="0.02815" radius="0.019"/>
       </geometry>
       <material name="rim_silver"/>
     </visual>
     <collision>
       <origin rpy="1.5707963267948966 0 0" xyz="0 0 0"/>
       <geometry>
-        <cylinder length="0.036" radius="0.0325"/>
+        <cylinder length="0.02715" radius="0.0325"/>
       </geometry>
     </collision>
   </link>
@@ -327,9 +340,8 @@
   <joint name="front_left_wheel_joint" type="continuous">
     <parent link="front_left_steering_link"/>
     <child link="front_left_wheel_link"/>
-    <origin rpy="0 0 0" xyz="0.0 0.013 0.0"/>
+    <origin rpy="0 0 0" xyz="0.0 0.0138 0.0"/>
     <axis xyz="0 1 0"/>
-    <limit effort="0.0" velocity="49.2"/>
     <dynamics damping="0.005" friction="0.02"/>
   </joint>
   <link name="front_right_steering_link">
@@ -364,26 +376,26 @@
     <inertial>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <mass value="0.045"/>
-      <inertia ixx="1.67428125e-05" ixy="0.0" ixz="0.0" iyy="2.3765625e-05" iyz="0.0" izz="1.67428125e-05"/>
+      <inertia ixx="1.4647021875e-05" ixy="0.0" ixz="0.0" iyy="2.3765625e-05" iyz="0.0" izz="1.4647021875e-05"/>
     </inertial>
     <visual>
       <origin rpy="1.5707963267948966 0 0" xyz="0 0 0"/>
       <geometry>
-        <cylinder length="0.036" radius="0.0325"/>
+        <cylinder length="0.02715" radius="0.0325"/>
       </geometry>
       <material name="tire_black"/>
     </visual>
     <visual>
       <origin rpy="1.5707963267948966 0 0" xyz="0 0 0"/>
       <geometry>
-        <cylinder length="0.037" radius="0.019"/>
+        <cylinder length="0.02815" radius="0.019"/>
       </geometry>
       <material name="rim_silver"/>
     </visual>
     <collision>
       <origin rpy="1.5707963267948966 0 0" xyz="0 0 0"/>
       <geometry>
-        <cylinder length="0.036" radius="0.0325"/>
+        <cylinder length="0.02715" radius="0.0325"/>
       </geometry>
     </collision>
   </link>
@@ -391,9 +403,8 @@
   <joint name="front_right_wheel_joint" type="continuous">
     <parent link="front_right_steering_link"/>
     <child link="front_right_wheel_link"/>
-    <origin rpy="0 0 0" xyz="0.0 -0.013 0.0"/>
+    <origin rpy="0 0 0" xyz="0.0 -0.0138 0.0"/>
     <axis xyz="0 1 0"/>
-    <limit effort="0.0" velocity="49.2"/>
     <dynamics damping="0.005" friction="0.02"/>
   </joint>
   <!-- Deck 1 Mounting Reference Frame (40 mm standoffs above 7 mm bosses -> Z_ground = 66 mm) -->
@@ -437,12 +448,12 @@
     <child link="deck3_mount_link"/>
     <origin rpy="0 0 0" xyz="0.0 0.0 0.043"/>
   </joint>
-  <!-- SLAMTEC RPLIDAR A1M8 Scan Frame (3 mm plate + 10 mm M2.5 risers + 24 mm plane -> Z_ground = 189 mm) -->
+  <!-- SLAMTEC RPLIDAR A1M8 Scan Frame (3 mm plate + 15 mm M2.5 risers + 24 mm plane -> Z_ground = 194 mm) -->
   <link name="laser_frame"/>
   <joint name="laser_joint" type="fixed">
     <parent link="deck3_mount_link"/>
     <child link="laser_frame"/>
-    <origin rpy="0 0 0.0" xyz="0.0 0.0 0.037"/>
+    <origin rpy="0 0 0.0" xyz="0.0 0.0 0.042"/>
   </joint>
   <!-- Rotating RPLIDAR A1M8 Physical Body (rotates with lidar_yaw around laser_frame) -->
   <link name="lidar_body_link">
@@ -465,11 +476,11 @@
       </geometry>
       <material name="lidar_dark"/>
     </visual>
-    <!-- Collision trimmed above Deck 3 collision top (Z_ground = 157..195 mm, +0.5 mm clearance) -->
+    <!-- Collision trimmed above Deck 3 collision top (Z_ground = 157..200 mm, +0.5 mm clearance) -->
     <collision>
-      <origin rpy="0 0 0" xyz="-0.013 0.0 -0.0130"/>
+      <origin rpy="0 0 0" xyz="-0.013 0.0 -0.0155"/>
       <geometry>
-        <box size="0.097 0.070 0.038"/>
+        <box size="0.097 0.070 0.043"/>
       </geometry>
     </collision>
   </link>

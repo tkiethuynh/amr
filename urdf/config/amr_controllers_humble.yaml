@@ -15,7 +15,7 @@ ackermann_steering_controller:
     front_steering: true
     wheelbase: 0.137
     front_wheel_track: 0.116      # Kingpin-to-kingpin pivot distance (Y = +/-0.058 m)
-    rear_wheel_track: 0.146       # Rear drive wheel centerline track
+    rear_wheel_track: 0.15485     # Rear drive wheel centerline track ((182 + 127.7)/2 mm)
     front_wheels_radius: 0.0325
     rear_wheels_radius: 0.0325
 
@@ -29,7 +29,9 @@ ackermann_steering_controller:
     reference_timeout: 0.5        # Matches Pico 500 ms serial safety watchdog
     use_stamped_vel: true         # Standardized on TwistStamped (matches Jazzy ~/reference)
     open_loop: false
-    reduce_wheel_speed_until_steering_reached: true
+    # Disabled to prevent traction deadlock when |R| < 0.35 m saturates steering feedback;
+    # enforce v_x <= 1.0 m/s and |omega_z| <= |v_x|/0.35 in Nav2 velocity_smoother / cmd_vel mux.
+    reduce_wheel_speed_until_steering_reached: false
     # On physical hardware (24 CPR / 1.89 mm/tick encoders), RP2040 computes wheel
     # velocity via pulse-period (dt us) timing, or set position_feedback: true
     position_feedback: false

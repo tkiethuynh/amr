@@ -15,7 +15,7 @@ ackermann_steering_controller:
     # Note: two-joint arrays MUST be ordered [right, left]
     wheelbase: 0.137
     steering_track_width: 0.116   # Kingpin-to-kingpin pivot distance (Y = +/-0.058 m)
-    traction_track_width: 0.146   # Rear drive wheel centerline track
+    traction_track_width: 0.15485 # Rear drive wheel centerline track ((182 + 127.7)/2 mm)
     traction_wheels_radius: 0.0325
 
     steering_joints_names:
@@ -28,7 +28,7 @@ ackermann_steering_controller:
     # --- ROS 2 Humble compatibility (replace the 6 keys above if using Humble) ---
     # front_steering: true
     # front_wheel_track: 0.116
-    # rear_wheel_track: 0.146
+    # rear_wheel_track: 0.15485
     # front_wheels_radius: 0.0325
     # rear_wheels_radius: 0.0325
     # front_wheels_names: [front_right_steering_joint, front_left_steering_joint]
@@ -36,7 +36,9 @@ ackermann_steering_controller:
 
     reference_timeout: 0.5        # Matches Pico 500 ms serial safety watchdog
     open_loop: false
-    reduce_wheel_speed_until_steering_reached: true
+    # Disabled to prevent traction deadlock when |R| < 0.35 m saturates steering feedback;
+    # enforce v_x <= 1.0 m/s and |omega_z| <= |v_x|/0.35 in Nav2 velocity_smoother / cmd_vel mux.
+    reduce_wheel_speed_until_steering_reached: false
     position_feedback: false
     velocity_rolling_window_size: 10
     base_frame_id: base_footprint

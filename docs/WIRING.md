@@ -59,5 +59,5 @@
 
 ## 4. Sensor & Servo Orientation Notes (`URDF` Alignment)
 - **RPLIDAR A1M8 (`laser_frame`):** Per `SLAMTEC_RPLIDAR_SDK_Manual_v1.0.pdf` Fig. 2-3, raw CW `0°` points out the **round scanner nose** (`180°` at the motor tail), which `sllidar_ros2`/`rplidar_ros` mirrors CW→CCW; always verify forward `angle = 0 rad` in `rviz2` before locking `lidar_yaw` (`0` or `3.14159265`).
-- **Steering Servo (`GP14`):** Mount horizontally in the Deck 0 cradle with output spline pointing `+X` (`Y = +10.25 mm`) and cable exiting toward `-Y` (`94.5, -23.5` wire slot). `PicoBridgeSystem` maps `ackermann_steering_controller` $(\delta_L, \delta_R)$ commands to centerline $\delta_c$ on `GP14` (`±0.373 rad` centerline for `0.35 m` turning radius).
+- **Steering Servo (`GP14`):** Mount horizontally in the Deck 0 cradle (`Z_ground = 28..48 mm`) with output spline pointing `+X` (`Y = +10.25 mm`) and cable exiting toward `-Y` (`95.0, -23.5` wire slot). `PicoBridgeSystem` maps `ackermann_steering_controller` $(\delta_L, \delta_R)$ commands to centerline $\delta_c$ on `GP14` (`±0.373 rad` centerline for `0.35 m` turning radius).
 

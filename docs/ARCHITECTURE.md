@@ -4,12 +4,12 @@
 Designed around the Taobao Ackermann hardware (`251 × 182 × 65 mm`, `300 g` stock rated payload) using standard **`40 mm` M3 standoffs** and 3D-printed PETG plates sized for a **Bambu Lab A1 mini (`180 × 180 × 180 mm`)** bed:
 
 - **Deck 0 (Custom PETG Base Chassis — [`cad/base_chassis.scad`](../cad/base_chassis.scad), [`urdf/amr_base.urdf.xacro`](../urdf/amr_base.urdf.xacro)):**
-  - Stiffened `158 × 104 × 25 mm` replacement PETG base plate (`4 mm` deck + `3 mm` perimeter ribs + integrated horizontal lay-down servo brackets with captive M3 hex nut traps, printable in one piece on A1 mini) preserving stock front/rear bulkhead bolt patterns (`48×88`, `78.7`, `25×58 mm`) and adding a recessed `60 × 72 mm` 3S 18650 battery bay + `6×` Deck 1 M3 standoff bosses (`Z_top = 26 mm`)
+  - Stiffened `158 × 104 × 31 mm` replacement PETG base plate (`4 mm` deck + `3 mm` perimeter ribs with `Ø8 mm` bulkhead spotfaces + raised horizontal lay-down servo cradle `Z = 28–48 mm` with `45°` teardrop hex nut traps, printable in one piece on A1 mini) + `2.0 mm` front bulkhead spacer (`front_bulkhead_spacer.stl`) for axle coplanarity, preserving stock bolt patterns (`48×88`, `78.7`, `25×58 mm`) and adding a recessed `60 × 72 mm` 3S 18650 battery bay + `6×` Deck 1 M3 standoff bosses (`Z_top = 26 mm`)
   - Dual rear DC geared motors (`6–14.4 V`, `1:4.5` gearbox, `0.5 A` rated, `3000 RPM @ 12 V`, `1.6 m/s` ref)
   - Dual single-channel Hall encoders (`3.3–5 V`, `24 CPR` motor shaft = `108 counts/wheel rev`, `~1.89 mm/tick` on `65 mm` wheels)
   - Front Ackermann steering servo (`4.5–6 V`, `500–800 mA`, `10 kg·cm`) + foam bumper
 - **Deck 1 (Power & Real-Time Control — `6× M3 × 40 mm` standoffs, `Z = 66–69 mm`, [`cad/upper_decks.scad`](../cad/upper_decks.scad)):**
-  - `140 × 104 × 3 mm` PETG plate clearing `65 mm` tires and `61.05 mm` rear motor JST headers
+  - `140 × 104 × 3 mm` PETG plate clearing `65 mm` tires and widening the rear cable slot (`18 × 36 mm` at `X = +13 mm`) for upward motor/encoder JST plugs
   - 3S 18650 Li-ion pack (`10.2–12.6 V`, `2.6 Ah`, `40 A` BMS) seated low in the Deck 0 battery bay (`Z = 22.2–41.2 mm`)
   - Main power switch + `10 A` fuse
   - `5.10–5.15V / 5A` low-ripple (`< 30 mVpp`) Buck Converter #1 (Jetson Nano 2GB + RPLIDAR A1 `≥ 4.90V` margin + Pico)
@@ -18,11 +18,11 @@ Designed around the Taobao Ackermann hardware (`251 × 182 × 65 mm`, `300 g` st
   - `Raspberry Pi Pico` (`RP2040`) + `MPU6050` (`I2C0`)
 - **Deck 2 (Compute & Forward Vision — `4× M3 × 40 mm` standoffs, `Z = 109–112 mm`, [`cad/upper_decks.scad`](../cad/upper_decks.scad)):**
   - `140 × 104 × 3 mm` PETG plate with coaxial `4×` outer M3 standoff holes (`Deck 1 -> Deck 2` and `Deck 2 -> Deck 3` both at `X ∈ {-17, +103}`, `Y = ±46 mm`)
-  - `NVIDIA Jetson Nano 2GB` Developer Kit (`80 × 100 × 29 mm`, `100 mm` I/O edge facing `-X` rear at `X = +3 mm`, `J5` MIPI-CSI2 on `+Y` left edge at `Y = +50 mm` routing forward to `(125, 0)`, `J6` 40-pin on `-Y` right edge at `Y = -50 mm`, heatsink back edge at `X = +83 mm`, `Z = 112–141 mm`)
+  - `NVIDIA Jetson Nano 2GB` Developer Kit (`80 × 100 × 29 mm` on `5 mm` M2.5 standoffs, `100 mm` I/O edge facing `-X` rear at `X = +3 mm`, `J5` MIPI-CSI2 on `+Y` left edge at `Y = +50 mm` routing forward to `(125, 0)`, `J6` 40-pin on `-Y` right edge at `Y = -50 mm`, heatsink back edge at `X = +83 mm`, `Z = 117–146 mm`)
   - `Raspberry Pi Camera V2` (`IMX219`) mounted at the front edge (`X = +125 mm`, `Z = 124 mm`) below the LiDAR scan plane
 - **Deck 3 (360° LiDAR Bridge — `4× M3 × 40 mm` standoffs, `Z = 152–155 mm`, [`cad/upper_decks.scad`](../cad/upper_decks.scad)):**
-  - `140 × 104 × 3 mm` PETG bridge plate (`8.40 mm` X-wall and `4.40 mm` Y-wall at standoffs; `7.00 mm` rear margin around motor cutout; `+11 mm` airflow gap above Jetson heatsink)
-  - `SLAMTEC RPLIDAR A1` (`96.74 × 70.28 mm`, `21.0 mm` underside motor protrusion) mounted on **`10 mm` M2.5 risers** over a **`≥ Ø35 mm` Deck 3 motor cutout** (`Z_motor_bot = 144 mm > 141 mm` Jetson top, `Z_scan = 189 mm`; cutout centered at `X = -2.5 mm` for `lidar_yaw = 0`, or flip Deck 3 `180°` / `X = +88.5 mm` for `lidar_yaw = π`) for an unobstructed 360° field of view
+  - `140 × 104 × 3 mm` PETG bridge plate (`8.40 mm` X-wall and `4.40 mm` Y-wall at standoffs; `7.70 mm` rear margin and `2.15 mm` rear M2.5 web around `Ø33.6 mm` motor/connector keyhole; `+6 mm` clearance above Jetson heatsink)
+  - `SLAMTEC RPLIDAR A1` (`96.74 × 70.28 mm`, `21.0 mm` underside motor protrusion) mounted on **`15 mm` M2.5 risers** over a **`Ø33.6 mm` Deck 3 motor/connector keyhole** (`Z_motor_bot = 149 mm > 146 mm` Jetson top, `Z_scan = 194 mm`; cutout centered at `X = -2.5 mm` for `lidar_yaw = 0`, or flip Deck 3 `180°` / `X = +88.5 mm` for `lidar_yaw = π`) for an unobstructed 360° field of view
 
 ---
 
@@ -30,7 +30,7 @@ Designed around the Taobao Ackermann hardware (`251 × 182 × 65 mm`, `300 g` st
 
 | Layer | Hardware | Responsibilities |
 | :--- | :--- | :--- |
-| **High-Level Brain** | **Jetson Nano 2GB** | `RPLIDAR A1` (`rplidar_ros`), MIPI-CSI2 Camera (`nvarguscamerasrc`), SLAM (`slam_toolbox` / `gmapping`), Navigation (`nav2` / `move_base`), `/cmd_vel` & `/odom` fusion |
+| **High-Level Brain** | **Jetson Nano 2GB** | `RPLIDAR A1` (`rplidar_ros`), MIPI-CSI2 Camera (`nvarguscamerasrc`), SLAM (`slam_toolbox` / `gmapping`), Navigation (`nav2` / `SmacPlannerHybrid`), `/cmd_vel` & `/odom` fusion |
 | **Real-Time MCU** | **Raspberry Pi Pico** | `2×` hardware PWM (`20 kHz`) for `LMD18200`, `1×` `50 Hz` PWM for steering servo, `2×` ISR encoder counters, `MPU6050` I2C polling (`100–200 Hz`), PID speed loop, `500 ms` serial safety watchdog |
 
 ### Why a Dedicated MCU (`Raspberry Pi Pico`)?
@@ -42,13 +42,13 @@ Designed around the Taobao Ackermann hardware (`251 × 182 × 65 mm`, `300 g` st
 ---
 
 ## 3. Software Strategy (Hybrid Approach)
-- **Use Standard ROS Packages:** `rplidar_ros` (LiDAR), `slam_toolbox` / `gmapping` (SLAM), `nav2` / `move_base` + `teb_local_planner` (Ackermann navigation), `robot_localization` (EKF fusing wheel `/odom` + `MPU6050` `/imu/data`), and `ros2_control` (`ackermann_steering_controller`, configured in [`urdf/config/amr_controllers_humble.yaml`](../urdf/config/amr_controllers_humble.yaml) for **Jetson Nano 2GB / ROS 2 Humble** and [`urdf/config/amr_controllers.yaml`](../urdf/config/amr_controllers.yaml) for **ROS 2 Jazzy+ / Gazebo Harmonic**).
+- **Use Standard ROS Packages:** `rplidar_ros` (LiDAR), `slam_toolbox` (SLAM), `nav2` (`nav2_smac_planner::SmacPlannerHybrid` with `minimum_turning_radius: 0.35`, paired with `RegulatedPurePursuitController` or `MPPIController` for `2 GB` Jetson RAM efficiency rather than unmaintained `teb_local_planner`), `robot_localization` (EKF fusing wheel `/odom` + `MPU6050` `/imu/data`), and `ros2_control` (`ackermann_steering_controller`, configured in [`urdf/config/amr_controllers_humble.yaml`](../urdf/config/amr_controllers_humble.yaml) for **Jetson Nano 2GB / ROS 2 Humble** and [`urdf/config/amr_controllers.yaml`](../urdf/config/amr_controllers.yaml) for **ROS 2 Jazzy+ / Gazebo Harmonic**).
 - **Custom Low-Level Glue:** Minimal Pico firmware + `amr_hardware/PicoBridgeSystem` USB-serial bridge node tailored to `LMD18200` Sign/Magnitude control, single-channel `24 CPR` Hall encoders (using RP2040 pulse-period `Δt` µs timing for clean low-speed velocity feedback at `100 Hz`), and converting dual steering commands $(\delta_L, \delta_R)$ into the single centerline angle $\delta_c$ for open-loop `GP14` servo PWM.
 
 ---
 
 ## 4. Critical Hardware Notes & Gotchas
-- **Payload & Rollover Margin (`1.52 kg` Loaded vs. `300 g` Stock Rating):** While the `4 mm` ribbed PETG Deck 0 plate handles the 4-tier upper stack (`~915 g` payload, `1.52 kg` total robot mass), the stock plastic steering knuckles, axles, and tires are rated for `300 g` payload, and the whole-system CoM (`(54.8, 0, 75.4) mm` above ground, `72.2 mm` effective half-track) caps static lateral rollover stability at **`0.96 g`** (`v_max = 1.81 m/s` at `R = 0.35 m`). **Cap turning speeds to `≤ 0.8–1.0 m/s`** in `nav2` / `teb_local_planner` (`0.19–0.29 g`) to prevent traction sag and lateral tip-over.
+- **Payload & Rollover Margin (`1.52 kg` Loaded vs. `300 g` Stock Rating):** While the `4 mm` ribbed PETG Deck 0 plate handles the 4-tier upper stack (`~915 g` payload, `1.52 kg` total robot mass), the stock plastic steering knuckles, axles, and tires are rated for `300 g` payload, and the whole-system CoM (`(54.85, 0, 76.48) mm` above ground, `75.17 mm` effective half-track) caps static lateral rollover stability at **`0.98 g`** (`v_max = 1.84 m/s` at `R = 0.35 m`). **Cap turning speeds to `≤ 0.8–1.0 m/s`** in `nav2` (`velocity_smoother`, `0.19–0.29 g`) to prevent traction sag and lateral tip-over.
 - **3S Battery vs. LMD18200 UVLO:** The `LMD18200` is rated for `12–55 V` ($V_S$). A 3S pack runs `12.6 V` full down to `10.2 V` BMS cutoff, so start transients below `~50%` SoC can trip undervoltage cutout (`~9.5–11 V`). Solder a **`1000 µF / 25 V` low-ESR electrolytic capacitor across `VS–GND`** directly at each `LMD18200` (or upgrade drivers to `4S` LiFePO4 / low-voltage MOSFET H-bridges).
 - **Single-Channel Hall Encoders:** Have **no internal pull-up** (add `4.7kΩ–10kΩ` pull-ups to `3.3V` + `INPUT_PULLUP`) and **no quadrature direction**. Because protected dynamic braking forces `DIR = HIGH` in both travel directions, infer encoder sign from a **latched travel-direction state** (`last_travel_dir`, updated only while actively driving `BRAKE == LOW && PWM > 0`) rather than the live `DIR` pin, releasing the latch and zeroing velocity only once pulse-period (`Δt`) confirms near-standstill (`|v| < 0.03 m/s`), and inflate `/odom` twist covariance at `|v| < 0.05 m/s` so rockback pulses do not corrupt EKF fusion.
 - **Jetson Power:** Power via USB-C (`J2`, `5V⎓3A`) **or** `J6` 5V pins—**never both simultaneously**.

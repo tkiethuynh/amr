@@ -49,8 +49,9 @@ deck0_standoff_holes = [
 ];
 
 /* [Deck 2 Hardware Patterns (mm)] */
-// NVIDIA Jetson Nano 2GB (P3542: 80 x 100 mm, 100 mm I/O edge at X=+3 facing -X,
-// J5 MIPI-CSI2 on +Y edge at Y=+50, J6 40-pin on -Y edge at Y=-50, heatsink back edge at X=+83):
+// NVIDIA Jetson Nano 2GB (P3542: 80 x 100 mm on 5 mm M2.5 standoffs, Z_ground = 117..146 mm;
+// 100 mm I/O edge at X=+3 facing -X, J5 MIPI-CSI2 on +Y edge at Y=+50, J6 40-pin on -Y edge at Y=-50,
+// heatsink back edge at X=+83):
 // 4x 2.8 mm M2.5 adjustment slots running 7.0 mm along Y (center travel +/-39.5..+/-46.5,
 // overall slot Y in +/-38.1..+/-47.9 -> 4.10 mm min Y-wall; X pitch 58 mm at +7/+65:
 // 4.0 mm behind I/O holes at +7, 18.0 mm heatsink overhang to +83).
@@ -64,14 +65,15 @@ jetson_slot_w     = 2.8;
 cam_mount_holes   = [[105.0, -12.5], [105.0, 12.5]];
 
 /* [Deck 3 RPLIDAR A1M8 Pattern (SLAMTEC Datasheet Fig. 5-2, mm)] */
-// Centered on laser_frame (43.0, 0.0); flip Deck 3 180 deg around Z for lidar_yaw = pi.
+// Centered on laser_frame (43.0, 0.0), mounted on 15 mm M2.5 risers (Z_motor_bot = 149 mm > 146 mm
+// Jetson top, Z_scan = 194 mm); flip Deck 3 180 deg around Z for lidar_yaw = pi.
 lidar_cx          = 43.0;
 lidar_riser_holes = [
     [lidar_cx + 28.0, -28.0], [lidar_cx + 28.0,  28.0], // Front 2x M2.5 (+71.0, +/-28.0)
     [lidar_cx - 42.0, -20.0], [lidar_cx - 42.0,  20.0]  // Rear  2x M2.5 (+1.0, +/-20.0)
 ];
 lidar_motor_cx     = lidar_cx - 45.5;    // -2.5 mm (cutout +88.5 mm if flipped 180 deg)
-lidar_motor_d      = 35.0;               // 7.00 mm rear wall; 1.45 mm wall to rear M2.5 holes
+lidar_motor_d      = 33.6;               // 7.70 mm rear wall; 2.15 mm wall to rear M2.5 holes (+0.62 mm M2.5 standoff)
 lidar_cable_cx     = lidar_cx - 23.7;    // +19.3 mm (vertical GH1.25 Connector I center)
 lidar_keyhole_x_max = lidar_cable_cx + 7.7; // +27.0 mm merged keyhole front edge
 lidar_keyhole_w    = 22.0;               // Y = +/-11.0 mm keyhole neck width
@@ -117,8 +119,8 @@ module deck1_plate() {
             for (p = deck0_standoff_holes)
                 translate([p[0], p[1]])
                     circle(d = m3_hole_d);
-            // Dual power / signal pass-through slots
-            slot_cut_2d(16.0, 0.0, 12.0, 28.0, 3.0);
+            // Dual power / signal pass-through slots (widened rear slot clears upward JST plugs)
+            slot_cut_2d(13.0, 0.0, 18.0, 36.0, 3.0);
             slot_cut_2d(76.0, 0.0, 12.0, 28.0, 3.0);
         }
 }
