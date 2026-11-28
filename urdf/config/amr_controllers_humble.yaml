@@ -29,6 +29,7 @@ ackermann_steering_controller:
     reference_timeout: 0.5        # Matches Pico 500 ms serial safety watchdog
     use_stamped_vel: true         # Standardized on TwistStamped (matches Jazzy ~/reference)
     open_loop: false
+    reduce_wheel_speed_until_steering_reached: true
     # On physical hardware (24 CPR / 1.89 mm/tick encoders), RP2040 computes wheel
     # velocity via pulse-period (dt us) timing, or set position_feedback: true
     position_feedback: false

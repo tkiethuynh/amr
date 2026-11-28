@@ -42,13 +42,13 @@ base_footprint (Z = 0.000 m, ground)
                           └── laser_frame (fixed, Z = +0.037 m -> 0.189 m above ground, yaw = lidar_yaw; 10 mm M2.5 risers + Ø35 mm cutout)
                                 └── lidar_body_link (0.170 kg visual + collision rotating with lidar_yaw)
 ```
-- **Deck 3 LiDAR Cutout Orientation**: The Deck 3 bridge plate is **`140 × 104 × 3 mm`** (`8.40 mm` X-wall and `4.40 mm` Y-wall at `4×` standoffs; `6.90 mm` solid margin around the `≥ Ø35 mm` motor cutout). For `lidar_yaw=0` (motor tail at `-X`), center the `≥ Ø35 mm` motor cutout at `X = -2.6 mm` (`45.6 mm` behind `laser_frame` at `X = +43.0 mm`). If rotated `180°` (`lidar_yaw:=3.14159265`), flip the symmetric Deck 3 plate `180°` (cutout at `X = +88.6 mm`).
+- **Deck 3 LiDAR Cutout Orientation**: The Deck 3 bridge plate is **`140 × 104 × 3 mm`** (`8.40 mm` X-wall and `4.40 mm` Y-wall at `4×` standoffs; `7.00 mm` rear margin around the `≥ Ø35 mm` motor cutout). For `lidar_yaw=0` (motor tail at `-X`), center the `≥ Ø35 mm` motor cutout at `X = -2.5 mm` (`45.5 mm` behind `laser_frame` at `X = +43.0 mm`). If rotated `180°` (`lidar_yaw:=3.14159265`), flip the symmetric Deck 3 plate `180°` (cutout at `X = +88.5 mm`).
 - **Bare Deck 0 Variant (`loaded_stack:=false`)**: Omits Deck 1/2/3 geometry, upper-deck TF frames (`deck1_mount_link`..`lidar_body_link`), and all Gazebo upper-deck `<sensor>` blocks (`rplidar_a1`, `mpu6050`, `rpi_camera_v2`), yielding the `0.605 kg` unloaded chassis.
 
 ## Hardware `PicoBridgeSystem` Single-Servo Mapping
-On physical hardware (`include_gazebo:=false`), `ackermann_steering_controller` outputs left and right steering commands $(\delta_L, \delta_R)$, while the robot has a single open-loop `50 Hz` PWM servo (`GP14`) without a position encoder. `PicoBridgeSystem` maps $(\delta_L, \delta_R)$ to the sign-preserving centerline steering angle sent to `GP14` (returning $0$ when $|\tan\delta_L + \tan\delta_R| < 10^{-6}$):
-$$\delta_c = \arctan\!\left(\frac{2\tan\delta_L\tan\delta_R}{\tan\delta_L + \tan\delta_R}\right) = \operatorname{atan2}\!\left(2\,\operatorname{sgn}(\delta_L + \delta_R)\,\tan\delta_L \tan\delta_R,\;|\tan\delta_L| + |\tan\delta_R|\right)$$
-and synthesizes rate-limited (`5.2 rad/s`) Ackermann $(\delta_L, \delta_R)$ state feedback for `joint_state_broadcaster`.
+On physical hardware (`include_gazebo:=false`), `ackermann_steering_controller` outputs left and right steering commands $(\delta_L, \delta_R)$, while the robot has a single open-loop `50 Hz` PWM servo (`GP14`) without a position encoder. Because `ackermann_steering_controller` outputs $|\delta_{\text{inner}}| > \pi/2$ at low $v_x$ ($R < W_s/2 = 0.058\text{ m}$), `PicoBridgeSystem` uses the singularity-free sine/cotangent identity clamped to the mechanical tie-rod stop limit (`±0.373 rad`, returning $0$ when $|\delta_L + \delta_R| < 10^{-6}$):
+$$\delta_c = \operatorname{clamp}\!\left(\operatorname{atan2}\!\left(2\,\operatorname{sgn}(\delta_L + \delta_R)\,\sin\delta_L \sin\delta_R,\;|\sin(\delta_L + \delta_R)|\right),\;-0.373,\;+0.373\right)$$
+It synthesizes rate-limited (`5.2 rad/s`) Ackermann $(\delta_L, \delta_R)$ state feedback plus `position` and `velocity` state interfaces (`0.0` or kinematic wheel roll) for the passive `front_left_wheel_joint` and `front_right_wheel_joint` for `joint_state_broadcaster`.
 
 ## Build, Gazebo Simulation & Nav2 Integration
 Build as a ROS 2 `ament_cmake` package (symlink or copy `urdf/` into `src/amr_description`):
@@ -76,6 +76,7 @@ ros2 run ros_gz_bridge parameter_bridge \
 Both controller YAMLs standardize on **`TwistStamped`** (`~/reference`) and include explicit `pose_covariance_diagonal` / `twist_covariance_diagonal` for `robot_localization` EKF:
 - **ROS 2 Jazzy+**: `use_stamped_vel` does not exist upstream; set `enable_stamped_cmd_vel: true` on Nav2 (`controller_server`, `velocity_smoother`, `collision_monitor`, `behavior_server`) and remap `/cmd_vel` -> `/ackermann_steering_controller/reference`.
 - **ROS 2 Humble (Jetson Nano 2GB)**: `amr_controllers_humble.yaml` sets `use_stamped_vel: true` (avoiding deprecation warnings); run `twist_stamper` with explicit remappings (`ros2 run twist_stamper twist_stamper --ros-args -r cmd_vel_in:=/cmd_vel -r cmd_vel_out:=/ackermann_steering_controller/reference`).
+- **Nav2 Kinematic Limits**: Enforce `min_turning_radius: 0.35` (matching `±0.373 rad` centerline steering stop) and remove `Spin` from `behavior_server` recovery behaviors (Ackermann geometry cannot rotate in place).
 
 For physical hardware on **Jetson Nano 2GB (ROS 2 Humble)** or rotated `180°` RPLIDAR mounting, omit `controllers_file` from `xacro` (`include_gazebo:=false` skips `gz_ros2_control`) and pass the YAML directly to `ros2_control_node`:
 ```bash

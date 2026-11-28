@@ -1,5 +1,5 @@
 // ============================================================================
-// AMR (Autonomous Mobile Robot) — Parametric Deck 0 Base Chassis (Deck 0 CAD v1.4)
+// AMR (Autonomous Mobile Robot) — Parametric Deck 0 Base Chassis (Deck 0 CAD v1.5)
 // ============================================================================
 // Coordinate convention (matches ROS REP-103 / URDF base_link XY):
 //   +X : Forward (rear axle = 0, front Ackermann axle = +137 mm)
@@ -46,6 +46,7 @@ rib_width           = 3.2;
 m3_hole_d           = 3.2;    // M3 clearance hole
 m3_nut_af           = 5.6;    // M3 hex nut across-flats (+0.1 mm clearance)
 m3_nut_depth        = 2.4;    // Underside hex nut trap depth
+standoff_nut_depth  = 3.8;    // Deepened underside Deck 1 boss hex trap (3.2 mm ceiling -> full 2.4 mm nut engagement with M3x40+6mm studs)
 
 /* [Hardware Bays & Horizontal Servo Cradle (mm)] */
 // 3S 18650 + 40A BMS pack bay (60 x 72 mm pocket centered at X=58)
@@ -192,7 +193,7 @@ module m3_through_hole(x, y, nut_trap = false) {
         cylinder(d = m3_hole_d, h = total_rim_h + 2.0);
     if (nut_trap) {
         translate([x, y, -0.05])
-            cylinder(d = m3_nut_d, h = m3_nut_depth + 0.05, $fn = 6);
+            cylinder(d = m3_nut_d, h = standoff_nut_depth + 0.05, $fn = 6);
     }
 }
 

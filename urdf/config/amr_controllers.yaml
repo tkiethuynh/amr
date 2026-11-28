@@ -36,6 +36,7 @@ ackermann_steering_controller:
 
     reference_timeout: 0.5        # Matches Pico 500 ms serial safety watchdog
     open_loop: false
+    reduce_wheel_speed_until_steering_reached: true
     position_feedback: false
     velocity_rolling_window_size: 10
     base_frame_id: base_footprint
