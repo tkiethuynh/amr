@@ -1,0 +1,274 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="amr">
+
+  <!-- ======================================================================= -->
+  <!-- Arguments                                                               -->
+  <!-- ======================================================================= -->
+  <xacro:arg name="use_mesh" default="true"/>
+  <xacro:arg name="mesh_prefix" default="meshes"/>
+
+  <!-- ======================================================================= -->
+  <!-- Physical & Kinematic Properties (SI units: meters, kilograms, radians)  -->
+  <!-- Calibrated from docs/chassis/chassis_dimensions_and_specs.jpg           -->
+  <!-- Total base chassis mass = 0.605 kg                                      -->
+  <!-- ======================================================================= -->
+  <xacro:property name="wheel_radius"        value="0.0325"/>
+  <xacro:property name="wheel_width"         value="0.0360"/>
+  <xacro:property name="wheelbase"           value="0.1370"/>
+  <xacro:property name="rear_track"          value="0.1460"/>
+  <xacro:property name="front_kingpin_track" value="0.1160"/>
+  <xacro:property name="front_wheel_offset"  value="0.0130"/> <!-- front_track = 0.142 m -->
+  <xacro:property name="ground_clearance"    value="0.0190"/>
+  <xacro:property name="plate_z_offset"      value="${ground_clearance - wheel_radius}"/> <!-- -0.0135 m -->
+
+  <xacro:property name="max_steer_angle"     value="0.4600"/> <!-- ~26.4 deg (R_min = 0.35 m) -->
+  <xacro:property name="max_steer_vel"       value="5.2000"/> <!-- rad/s -->
+  <xacro:property name="servo_effort"        value="0.9800"/> <!-- ~10 kg.cm = 0.981 N.m -->
+  <xacro:property name="drive_effort"        value="0.5000"/> <!-- N.m -->
+  <xacro:property name="max_wheel_vel"       value="69.800"/> <!-- ~3000 RPM / 4.5 = 667 RPM -->
+
+  <xacro:property name="base_mass"           value="0.385"/>
+  <xacro:property name="knuckle_mass"        value="0.020"/>
+  <xacro:property name="wheel_mass"          value="0.045"/>
+
+  <!-- ======================================================================= -->
+  <!-- Materials                                                               -->
+  <!-- ======================================================================= -->
+  <material name="petg_orange">
+    <color rgba="0.92 0.42 0.12 1.0"/>
+  </material>
+  <material name="tire_black">
+    <color rgba="0.14 0.14 0.16 1.0"/>
+  </material>
+  <material name="rim_silver">
+    <color rgba="0.76 0.78 0.80 1.0"/>
+  </material>
+  <material name="foam_dark">
+    <color rgba="0.20 0.21 0.24 1.0"/>
+  </material>
+  <material name="metal_grey">
+    <color rgba="0.62 0.64 0.68 1.0"/>
+  </material>
+  <material name="servo_charcoal">
+    <color rgba="0.12 0.12 0.14 1.0"/>
+  </material>
+
+  <!-- ======================================================================= -->
+  <!-- Analytical Inertia Macros                                               -->
+  <!-- ======================================================================= -->
+  <xacro:macro name="box_inertia" params="m x y z xyz:='0 0 0' rpy:='0 0 0'">
+    <inertial>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+      <mass value="${m}"/>
+      <inertia
+        ixx="${m * (y*y + z*z) / 12.0}" ixy="0.0" ixz="0.0"
+        iyy="${m * (x*x + z*z) / 12.0}" iyz="0.0"
+        izz="${m * (x*x + y*y) / 12.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- Cylinder aligned along Y axis (rpy = pi/2 0 0) -->
+  <xacro:macro name="wheel_inertia" params="m r l">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="${m}"/>
+      <inertia
+        ixx="${m * (3.0*r*r + l*l) / 12.0}" ixy="0.0" ixz="0.0"
+        iyy="${0.5 * m * r*r}"              iyz="0.0"
+        izz="${m * (3.0*r*r + l*l) / 12.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- Vertical cylinder aligned along Z axis -->
+  <xacro:macro name="cylinder_z_inertia" params="m r l">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="${m}"/>
+      <inertia
+        ixx="${m * (3.0*r*r + l*l) / 12.0}" ixy="0.0" ixz="0.0"
+        iyy="${m * (3.0*r*r + l*l) / 12.0}" iyz="0.0"
+        izz="${0.5 * m * r*r}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- ======================================================================= -->
+  <!-- Wheel & Steering Knuckle Macros                                         -->
+  <!-- ======================================================================= -->
+  <xacro:macro name="wheel_link" params="name">
+    <link name="${name}">
+      <xacro:wheel_inertia m="${wheel_mass}" r="${wheel_radius}" l="${wheel_width}"/>
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+        <material name="tire_black"/>
+      </visual>
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="0.019" length="${wheel_width + 0.001}"/>
+        </geometry>
+        <material name="rim_silver"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+      </collision>
+    </link>
+  </xacro:macro>
+
+  <xacro:macro name="front_steered_wheel" params="side reflect">
+    <link name="front_${side}_steering_link">
+      <xacro:cylinder_z_inertia m="${knuckle_mass}" r="0.012" l="0.024"/>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="0.008" length="0.024"/>
+        </geometry>
+        <material name="metal_grey"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="0.008" length="0.024"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="front_${side}_steering_joint" type="revolute">
+      <parent link="base_link"/>
+      <child link="front_${side}_steering_link"/>
+      <origin xyz="${wheelbase} ${reflect * front_kingpin_track / 2.0} 0.0" rpy="0 0 0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="${-max_steer_angle}" upper="${max_steer_angle}"
+             effort="${servo_effort}" velocity="${max_steer_vel}"/>
+      <dynamics damping="0.02" friction="0.05"/>
+    </joint>
+
+    <xacro:wheel_link name="front_${side}_wheel_link"/>
+
+    <joint name="front_${side}_wheel_joint" type="continuous">
+      <parent link="front_${side}_steering_link"/>
+      <child link="front_${side}_wheel_link"/>
+      <origin xyz="0.0 ${reflect * front_wheel_offset} 0.0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit effort="${drive_effort}" velocity="${max_wheel_vel}"/>
+      <dynamics damping="0.01" friction="0.03"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="rear_drive_wheel" params="side reflect">
+    <xacro:wheel_link name="rear_${side}_wheel_link"/>
+
+    <joint name="rear_${side}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="rear_${side}_wheel_link"/>
+      <origin xyz="0.0 ${reflect * rear_track / 2.0} 0.0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit effort="${drive_effort}" velocity="${max_wheel_vel}"/>
+      <dynamics damping="0.01" friction="0.05"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- ======================================================================= -->
+  <!-- Base Footprint & Chassis Body (REP-103 / REP-105)                       -->
+  <!-- ======================================================================= -->
+  <link name="base_footprint"/>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0.0 0.0 ${wheel_radius}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link">
+    <xacro:box_inertia m="${base_mass}" x="0.210" y="0.104" z="0.030" xyz="0.065 0.0 0.002"/>
+
+    <!-- Custom Deck 0 base plate (STL mesh or box fallback) -->
+    <visual>
+      <xacro:if value="$(arg use_mesh)">
+        <origin xyz="0.0 0.0 ${plate_z_offset}" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="$(arg mesh_prefix)/base_chassis_plate.stl" scale="0.001 0.001 0.001"/>
+        </geometry>
+      </xacro:if>
+      <xacro:unless value="$(arg use_mesh)">
+        <origin xyz="0.061 0.0 ${plate_z_offset + 0.0035}" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.158 0.104 0.007"/>
+        </geometry>
+      </xacro:unless>
+      <material name="petg_orange"/>
+    </visual>
+
+    <!-- Front foam bumper (blade ahead of front tires, extends vehicle length to 251 mm) -->
+    <visual>
+      <origin xyz="0.197 0.0 -0.0045" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.042 0.150 0.014"/>
+      </geometry>
+      <material name="foam_dark"/>
+    </visual>
+
+    <!-- Dual rear DC geared motors (Ø27.5 x 42.4 mm, mounted at X = +11 mm) -->
+    <visual>
+      <origin xyz="0.011 0.0278 0.003" rpy="${pi/2} 0 0"/>
+      <geometry>
+        <cylinder radius="0.01375" length="0.0424"/>
+      </geometry>
+      <material name="metal_grey"/>
+    </visual>
+    <visual>
+      <origin xyz="0.011 -0.0278 0.003" rpy="${pi/2} 0 0"/>
+      <geometry>
+        <cylinder radius="0.01375" length="0.0424"/>
+      </geometry>
+      <material name="metal_grey"/>
+    </visual>
+
+    <!-- Transverse front steering servo (40 x 20 x 41 mm, centered at X = +96 mm) -->
+    <visual>
+      <origin xyz="0.096 0.0 0.008" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.020 0.040 0.041"/>
+      </geometry>
+      <material name="servo_charcoal"/>
+    </visual>
+
+    <!-- Collision: main chassis plate envelope (preserves 19 mm ground clearance) -->
+    <collision>
+      <origin xyz="0.061 0.0 ${plate_z_offset + 0.0035}" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.158 0.104 0.007"/>
+      </geometry>
+    </collision>
+
+    <!-- Collision: front bumper -->
+    <collision>
+      <origin xyz="0.197 0.0 -0.0045" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.042 0.150 0.014"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Rear Driven Wheels & Front Ackermann Steered Wheels -->
+  <xacro:rear_drive_wheel side="left"  reflect="1"/>
+  <xacro:rear_drive_wheel side="right" reflect="-1"/>
+
+  <xacro:front_steered_wheel side="left"  reflect="1"/>
+  <xacro:front_steered_wheel side="right" reflect="-1"/>
+
+  <!-- Deck 1 Mounting Reference Frame (37 mm standoffs above 4 mm base deck) -->
+  <link name="deck1_mount_link"/>
+
+  <joint name="deck1_mount_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="deck1_mount_link"/>
+    <origin xyz="0.062 0.0 ${plate_z_offset + 0.041}" rpy="0 0 0"/>
+  </joint>
+
+</robot>

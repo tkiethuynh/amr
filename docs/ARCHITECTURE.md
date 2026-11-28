@@ -1,14 +1,15 @@
 # AMR System Architecture & Redesign Plan
 
 ## 1. Mechanical Redesign (3-Deck Stack)
-Designed for the Taobao Ackermann base (`251 × 182 × 65 mm`, `300 g` rated payload) using M3 standoffs and 3D-printed plates (`~2.5–3 mm` PETG/PLA+ with weight-saving cutouts, printable in single pieces on a **Bambu Lab A1 mini `180 × 180 × 180 mm`** bed):
+Designed around the Taobao Ackermann hardware (`251 × 182 × 65 mm`, `300 g` stock rated payload) using M3 standoffs and 3D-printed PETG plates sized for a **Bambu Lab A1 mini (`180 × 180 × 180 mm`)** bed:
 
-- **Deck 0 (Taobao Base Chassis):**
+- **Deck 0 (Custom PETG Base Chassis — [`cad/base_chassis.scad`](../cad/base_chassis.scad), [`urdf/amr_base.urdf.xacro`](../urdf/amr_base.urdf.xacro)):**
+  - Stiffened `158 × 104 × 7 mm` replacement PETG base plate (`4 mm` deck + `3 mm` perimeter ribs, printable in one piece on A1 mini) preserving stock front/rear bulkhead bolt patterns (`48×88`, `27.8×78.7`, `25×58 mm`) and adding a recessed `56 × 68 mm` 3S 18650 battery bay + `6×` Deck 1 M3 standoff bosses
   - Dual rear DC geared motors (`6–14.4 V`, `1:4.5` gearbox, `0.5 A` rated, `3000 RPM @ 12 V`, `1.6 m/s` ref)
   - Dual single-channel Hall encoders (`3.3–5 V`, `24 CPR` motor shaft = `108 counts/wheel rev`, `~1.89 mm/tick` on `65 mm` wheels)
   - Front Ackermann steering servo (`4.5–6 V`, `500–800 mA`, `10 kg·cm`) + foam bumper
-- **Deck 1 (Power & Real-Time Control — `~35–40 mm` standoffs):**
-  - 3S 18650 Li-ion pack (`10.2–12.6 V`, `2.6 Ah`, `40 A` BMS) kept low and centered
+- **Deck 1 (Power & Real-Time Control — `~37 mm` standoffs):**
+  - 3S 18650 Li-ion pack (`10.2–12.6 V`, `2.6 Ah`, `40 A` BMS) seated low in the Deck 0 battery bay (or strapped between Deck 0/Deck 1)
   - Main power switch + `10 A` fuse
   - `5V / 3–5A` Buck Converter #1 (Jetson Nano 2GB + RPLIDAR A1 + Pico)
   - `5V / 2–3A` Buck Converter #2 (dedicated to front steering servo)
