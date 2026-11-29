@@ -3,26 +3,26 @@
 ## 1. Power Distribution (3S 12.6V Li-ion)
 
 ```text
-3S Li-ion Pack (10.2V - 12.6V)
-  ├──► Main Switch (NO. 34) + Inline Fuse (10A)
-  │      ├──► Left LMD18200 (VS, GND)
-  │      ├──► Right LMD18200 (VS, GND)
+3S Li-ion Pack (10.2V - 12.6V, flat on NO. 1)
+  ├──► Main Switch (NO. 34 KCD11, exo_lower_tub -Y wing) + Inline Fuse (10A)
+  │      ├──► Left LM18200 Green Module (VCC, GND on 4-pin 5.08 mm screw terminal; OUT1/OUT2 -> Left RS365)
+  │      ├──► Right LM18200 Green Module (VCC, GND on 4-pin 5.08 mm screw terminal; OUT1/OUT2 -> Right RS365)
   │      ├──► 5V Buck Converter #1 (5.10–5.15V / 5A, <30mVpp) ──► Jetson Nano 2GB (USB-C J2)
   │      │                                                          ├──► RPLIDAR A1 (USB J9 or J10)
-  │      │                                                          ├──► TP-Link Archer T2U Plus AC600 (USB J10 via short pigtail)
+  │      │                                                          ├──► TP-Link Archer T2U Plus AC600 (USB J10 via short pigtail from rear spoiler)
   │      │                                                          └──► Raspberry Pi Pico (USB J10 / or J6 UART)
   │      └──► 5V Buck Converter #2 (5V / 2-3A) ──► Front Steering Servo (+5V, GND)
 ```
 
 > **Important:**
-> - **Common Ground:** Connect `GND` of the 3S battery, both LMD18200s, both 5V buck converters, the steering servo, and the Raspberry Pi Pico together.
-> - **Power Switch (`NO. 34` Included) & Inline Fuse:** The `NO. 1–34` kit includes the snap-in **`NO. 34` rocker power switch** (mounts in acrylic deck `NO. 2` or the custom Deck 1 cutout). Verify its DC current rating before routing full 3S motor load through it, and still add a separate inline **`10 A` fuse** on the 3S positive lead.
-> - **LMD18200 Bulk & Bootstrap Decoupling:** Add a **`1000 µF / 25 V` low-ESR electrolytic capacitor** plus a **`1 µF` ceramic bypass capacitor** across `VS` and `GND` at each `LMD18200` terminal block to suppress 3S voltage sag and UVLO dropouts, and verify each `GYJ-0101` carrier populates **`2× 10 nF` bootstrap capacitors** (`Pins 1–2` & `10–11`, mandatory above `1 kHz` PWM per `TI_LMD18200_Datasheet.pdf`).
+> - **Common Ground:** Connect `GND` of the 3S battery, both `LM18200` modules, both 5V buck converters, the steering servo, and the Raspberry Pi Pico together.
+> - **Power Switch (`NO. 34` `KCD11` Mini Rocker) & Inline Fuse:** Snap `NO. 34` into the **`13.75 × 9.0 mm` cutout** on the right (`-Y`) flared wing of `exo_lower_tub`. Verify its DC current rating before routing full 3S motor load through it, and still add a separate inline **`10 A` fuse** on the 3S positive lead.
+> - **`LM18200` Green Module Dual Terminals & Decoupling:** Each green `59.0 × 34.5 mm` `LM18200` module (`exo_lower_tub` flared wings) uses dual `5.08 mm` 4-pin screw terminal blocks (`VCC / GND / M+ / M-` and logic `PWM / DIR / BRAKE / GND` or `5V` per silkscreen — double-check silkscreen polarity before powering!). Solder a **`1000 µF / 25 V` low-ESR electrolytic capacitor** plus a **`1 µF` ceramic bypass capacitor** across `VCC`/`VS` and `GND` at each driver to suppress 3S start sag and UVLO dropouts, and verify onboard bootstrap caps (`10 nF` between Pins `1–2` and `10–11` of `LMD18200T`).
 > - **RPLIDAR Supply Margin (`≥ 4.90 V`):** Set Buck #1 to **`5.10–5.15 V / 5 A` continuous (`< 30 mVpp` ripple)**—within Jetson `J2` (`4.75–5.25 V`) while guaranteeing `≥ 4.90 V` and `≤ 50 mVpp` at RPLIDAR `VCC_5` under `600–700 mA` spin-up across USB cable voltage drop.
-> - **Jetson Nano 2GB USB Power & Port Budget (`~1.0 A` Shared):** `J9` (USB 3.0) and `J10` (stacked dual USB 2.0) have a strict ~`1.0 A` peripheral current ceiling. Connect the **TP-Link Archer T2U Plus** via a short (`15–20 cm`) low-resistance USB 2.0 pigtail to `J10`; if `RPLIDAR A1` spin-up (`600–700 mA`) + Wi-Fi TX bursts cause USB brownouts, inject `5 V` directly from Buck #1 into the RPLIDAR or use a Buck #1-powered USB hub. When upgrading later to `RealSense D435i` on `J9` USB 3.0 (4th USB device alongside RPLIDAR, T2U Plus, and Pico), move Pico serial to Jetson `J6` UART or connect low-bandwidth USB peripherals through the powered hub.
+> - **Jetson Nano 2GB USB Power & Port Budget (`~1.0 A` Shared):** `J9` (USB 3.0) and `J10` (stacked dual USB 2.0) have a strict ~`1.0 A` peripheral current ceiling. Connect the **TP-Link Archer T2U Plus** from the rear transverse `exo_upper_deck` tail pocket via a short (`15–20 cm`) low-resistance USB 2.0 pigtail to `J10`; if `RPLIDAR A1` spin-up + Wi-Fi TX bursts cause USB brownouts, inject `5 V` directly from Buck #1 into the RPLIDAR or use a Buck #1-powered USB hub. When upgrading later to `RealSense D435i` on `J9` USB 3.0 (4th USB device alongside RPLIDAR, T2U Plus, and Pico), move Pico serial to Jetson `J6` UART or connect low-bandwidth USB peripherals through the powered hub.
 > - **Jetson Power:** Power the Jetson Nano 2GB via **USB-C (`J2`)** OR **40-pin header (`J6`)**, **never both at the same time**.
 > - **Servo Power:** Never power the steering servo (`500–800 mA`, `10 kg·cm`) from the Pico `3V3` or Jetson pins.
-> - **Low-Profile Rear Cables (Deck 2):** Use **90° right-angle USB-C (`J2`) and USB Type-A (`J9`/`J10`) cables** so rear Jetson plugs stay within `X ≥ -32.5 mm`.
+> - **Clean Cable Routing:** Route `PA2.0-6P` encoder harnesses up through the `38 × 16 mm` rear `exo_lower_tub` slot, servo + buck trunk cables through the `9.5 × 24 mm` front `exo_lower_tub` slot, and inter-level USB/power leads through the `11 × 34 mm` `exo_upper_deck` rear trunk slot (`(7.5, 0.0)`).
 
 ---
 
@@ -30,19 +30,19 @@
 
 | Subsystem | Signal | Pico Pin | GPIO | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| **Left Motor (LMD18200 #1)** | `PWM` | Pin 4 | `GP2` | Hardware PWM (`20 kHz`, `t_pw ≥ 1 µs`: clamp `(0,2)%→0%`, `(98,100)%→100%`) |
+| **Left Motor (`LM18200` #1)** | `PWM` | Pin 4 | `GP2` | Hardware PWM (`20 kHz`, `t_pw ≥ 1 µs`: clamp `(0,2)%→0%`, `(98,100)%→100%`) |
 | | `DIR` | Pin 5 | `GP3` | `HIGH` = Forward, `LOW` = Reverse (`≥ 2 µs` guard dead-time) |
 | | `BRAKE` | Pin 6 | `GP4` | `LOW` = Drive (`PWM=0%` brakes); `HIGH` + `PWM=HIGH, DIR=HIGH` = Protected Brake; `HIGH` + `PWM=LOW` = Coast |
-| **Right Motor (LMD18200 #2)** | `PWM` | Pin 9 | `GP6` | Hardware PWM (`20 kHz`, `t_pw ≥ 1 µs`: clamp `(0,2)%→0%`, `(98,100)%→100%`) |
+| **Right Motor (`LM18200` #2)** | `PWM` | Pin 9 | `GP6` | Hardware PWM (`20 kHz`, `t_pw ≥ 1 µs`: clamp `(0,2)%→0%`, `(98,100)%→100%`) |
 | | `DIR` | Pin 10 | `GP7` | `HIGH` = Forward, `LOW` = Reverse (`≥ 2 µs` guard dead-time) |
 | | `BRAKE` | Pin 11 | `GP8` | `LOW` = Drive (`PWM=0%` brakes); `HIGH` + `PWM=HIGH, DIR=HIGH` = Protected Brake; `HIGH` + `PWM=LOW` = Coast |
-| **Left Encoder (`24 CPR`)** | `OUT` | Pin 14 | `GP10` | Add `4.7kΩ–10kΩ` pull-up to `3V3(OUT)` |
-| **Right Encoder (`24 CPR`)** | `OUT` | Pin 15 | `GP11` | Add `4.7kΩ–10kΩ` pull-up to `3V3(OUT)` |
+| **Left Encoder (`24 CPR`)** | `OUT` | Pin 14 | `GP10` | Add `4.7kΩ–10kΩ` pull-up to `3V3(OUT)` (`NO. 33`) |
+| **Right Encoder (`24 CPR`)** | `OUT` | Pin 15 | `GP11` | Add `4.7kΩ–10kΩ` pull-up to `3V3(OUT)` (`NO. 33`) |
 | **Steering Servo** | `SIG` | Pin 19 | `GP14` | `50 Hz` PWM (`1000–2000 µs`); power from 5V Buck #2 |
 | **MPU6050 (I2C0)** | `SDA` | Pin 21 | `GP16` | `I2C0 SDA` |
 | | `SCL` | Pin 22 | `GP17` | `I2C0 SCL` |
 | **3.3V Sensor Power** | `VCC` | Pin 36 | `3V3(OUT)` | Powers `MPU6050` + both Hall encoders |
-| **Ground** | `GND` | Pin 3, 8, 13, 18, 23, 38 | `GND` | Common ground to LMD18200 logic, encoders, MPU6050, servo |
+| **Ground** | `GND` | Pin 3, 8, 13, 18, 23, 38 | `GND` | Common ground to `LM18200` logic, encoders, MPU6050, servo |
 
 > **TI LMD18200 Logic Truth Table (`TI_LMD18200_Datasheet.pdf` p. 8 & `AN-694` p. 13):**
 > - **Drive (`BRAKE = LOW`)**: `PWM` modulates speed (`DIR` sets direction); `PWM = 0%` already performs **protected high-side dynamic braking** across upper DMOS switches `A1/B1`.
@@ -55,13 +55,12 @@
 
 ## 3. Camera (Jetson Nano 2GB MIPI-CSI2 `J5`)
 
-- **Port:** Connect the **Raspberry Pi Camera Module V2 (`IMX219`)** directly to **`J5`** on the Jetson Nano 2GB (Deck 2).
+- **Port:** Connect the **Raspberry Pi Camera Module V2 (`IMX219`)** directly to **`J5`** on the Jetson Nano 2GB (`exo_upper_deck`, routing the FFC ribbon under the `camera_v2_mount` `45°` arch and down through `CAM_FFC_SLOT` at `(104.5, 0.0)`).
 - **Ribbon Orientation:** Insert the CSI flex cable with the **metal contacts facing toward the center of the Jetson board**.
-- **Placement:** Mount the camera at the front edge of Deck 2 **below** the RPLIDAR A1 scan plane so it does not block the 360° laser scan, and route the ribbon cable away from Deck 1 motor wires.
+- **Placement:** Mount at the front camera bay of `exo_upper_deck` (`Z_max = 116.86 mm` for Pi Cam V2 or `112.0 mm` for D435i — `35.6–40.5 mm` below the `Z = 152.5 mm` RPLIDAR scan plane).
 
 ---
 
 ## 4. Sensor & Servo Orientation Notes (`URDF` Alignment)
-- **RPLIDAR A1M8 (`laser_frame`):** Per `SLAMTEC_RPLIDAR_SDK_Manual_v1.0.pdf` Fig. 2-3, raw CW `0°` points out the **round scanner nose** (`180°` at the motor tail), which `sllidar_ros2`/`rplidar_ros` mirrors CW→CCW; always verify forward `angle = 0 rad` in `rviz2` before locking `lidar_yaw` (`0` or `3.14159265`).
-- **Steering Servo (`GP14`):** Mount `MG996R` (`NO. 11`) horizontally on `2×` L-brackets (`NO. 13`) bolted to the flat `2 mm` metal base (`NO. 1`), with the plastic horn (`NO. 12`) pointing upward (`+Z`) and tie rods (`NO. 15`) driving the steering knuckles (`NO. 16`). `PicoBridgeSystem` maps `ackermann_steering_controller` $(\delta_L, \delta_R)$ commands to centerline $\delta_c$ on `GP14` (`±0.373 rad` centerline for `0.35 m` turning radius).
-
+- **RPLIDAR A1M8 (`laser_frame`):** Mounted directly on `exo_lidar_crown` `3.0 mm` integral bosses with its motor tail oriented rearward (`X = 1.0 mm`, behind Jetson `X = 18.0`). Per `SLAMTEC_RPLIDAR_SDK_Manual_v1.0.pdf` Fig. 2-3, raw CW `0°` points out the **round scanner nose** (`+X` forward, `180°` at the motor tail), which `sllidar_ros2`/`rplidar_ros` mirrors CW→CCW; verify forward `angle = 0 rad` in `rviz2` before locking `lidar_yaw`.
+- **Steering Servo (`GP14`):** Mount `MG996R` (`NO. 11`) horizontally on `2×` L-brackets (`NO. 13`) bolted to the flat `2 mm` metal base (`NO. 1`), with the plastic horn (`NO. 12`) pointing upward (`+Z`, ahead of `exo_lower_tub` front nose `124.5 mm`) and ball-joint tie rods (`NO. 15`) driving the steering knuckles (`NO. 16`). `PicoBridgeSystem` maps `ackermann_steering_controller` $(\delta_L, \delta_R)$ commands to centerline $\delta_c$ on `GP14` (`±0.373 rad` centerline for `0.35 m` turning radius).

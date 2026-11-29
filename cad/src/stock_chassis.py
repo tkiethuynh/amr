@@ -1,7 +1,8 @@
-"""Stock NO. 1-NO. 34 chassis kit geometry & reference hardware in build123d."""
+"""Stock NO. 1-NO. 34 chassis kit geometry & calibrated reference hardware in build123d."""
 
 from __future__ import annotations
 
+import functools
 import math
 from typing import Dict
 
@@ -17,11 +18,7 @@ def _color_part(shape: b3d.Shape, label: str, rgb: tuple[float, float, float], a
 
 
 def make_stock_metal_base_no1(z_offset: float = 0.0) -> b3d.Part:
-    """Stock 2.0 mm flat stamped metal lower chassis plate (NO. 1) — holes only, no steps/ribs.
-
-    When z_offset == 0.0, bottom rests at Z = 0.0 (exportable standalone STEP/STL).
-    In assembly mode, pass z_offset = p.NO1_Z_BOT (19.0 mm ground clearance).
-    """
+    """Stock 2.0 mm flat stamped metal lower chassis plate (NO. 1) — holes only, no steps/ribs."""
     with b3d.BuildPart() as bp:
         with b3d.BuildSketch():
             b3d.Polygon(p.NO1_OUTLINE_PTS, align=None)
@@ -36,61 +33,104 @@ def make_stock_metal_base_no1(z_offset: float = 0.0) -> b3d.Part:
 
 
 def make_stock_acrylic_plate_no2(z_offset: float = 0.0) -> b3d.Part:
-    """Reference model of stock acrylic upper plate (NO. 2) with rear Hall cutout and NO. 34 switch cutout.
-
-    Note: Stock plate shape/hole pitch shown for visual kit reference; verify with calipers.
-    """
+    """Calibrated stock acrylic upper plate NO. 2 matching user's 2D CAD drawing (stock kit reference)."""
+    x_front = p.X_NO2_FRONT                              # 124.5 mm
+    x_bend = x_front - 38.5                              # 86.0 mm
+    dx_slant = math.sqrt(28.0**2 - (50.0 - 36.3) ** 2)   # 24.42 mm
+    x_rear_bend = x_bend - dx_slant                      # 61.58 mm
+    x_rear = x_rear_bend - 43.0                          # 18.58 mm
+    x_mid_holes = x_rear + 43.5                          # 62.08 mm (78.7 mm span)
     outline = [
-        (5.0, -52.0),
-        (80.0, -52.0),
-        (102.0, -35.0),
-        (117.0, -35.0),
-        (117.0, 35.0),
-        (102.0, 35.0),
-        (80.0, 52.0),
-        (5.0, 52.0),
+        (x_rear, -50.0),
+        (x_rear_bend, -50.0),
+        (x_bend, -36.3),
+        (x_front, -36.3),
+        (x_front, 36.3),
+        (x_bend, 36.3),
+        (x_rear_bend, 50.0),
+        (x_rear, 50.0),
     ]
     mount_holes = [
-        (35.0, -44.0),
-        (35.0, 44.0),
-        (73.9, -39.35),
-        (73.9, 39.35),
-        (110.0, -29.0),
-        (110.0, 29.0),
+        (x_front - 4.0, -29.0),
+        (x_front - 4.0, 29.0),
+        (x_front - 29.0, -29.0),
+        (x_front - 29.0, 29.0),
+        (x_mid_holes, -39.35),
+        (x_mid_holes, 39.35),
+        (x_rear + 5.5, -42.0),
+        (x_rear + 5.5, 42.0),
     ]
     with b3d.BuildPart() as bp:
         with b3d.BuildSketch():
             b3d.Polygon(outline, align=None)
-            b3d.fillet(b3d.vertices(), radius=4.0)
-            # Rear U-notch clearing upward PA2.0-6P motor/encoder connectors
-            with b3d.Locations((14.0, 0.0)):
-                b3d.Rectangle(24.0, 46.0, mode=b3d.Mode.SUBTRACT)
-            # Snap-in rocker switch NO. 34 cutout in rear-right corner
-            with b3d.Locations(p.NO2_SWITCH_CENTER):
+            b3d.fillet(b3d.vertices(), radius=2.5)
+            # Rear 12 x 45 mm U-notch for upward PA2.0-6P motor plugs
+            with b3d.Locations((x_rear + 6.0, 0.0)):
+                b3d.Rectangle(12.0, 45.0, mode=b3d.Mode.SUBTRACT)
+            # Snap-in KCD11 NO. 34 rocker switch cutout (13.75 x 9.0 mm) on rear-right wing
+            with b3d.Locations((x_rear + 14.0, -37.0)):
                 b3d.RectangleRounded(p.NO34_CUTOUT_L, p.NO34_CUTOUT_W, p.NO34_CUTOUT_R, mode=b3d.Mode.SUBTRACT)
+            # Center longitudinal slot + 4x diagonal zip-tie slots from user 2D CAD
+            with b3d.Locations((x_rear + 22.0, 0.0)):
+                b3d.SlotOverall(width=20.0, height=3.0, rotation=0.0, mode=b3d.Mode.SUBTRACT)
+            for sy in (-1.0, 1.0):
+                with b3d.Locations((x_front - 48.0, sy * 21.0)):
+                    b3d.SlotOverall(width=30.0, height=3.0, rotation=sy * 45.0, mode=b3d.Mode.SUBTRACT)
+                with b3d.Locations((x_rear + 32.0, sy * 26.0)):
+                    b3d.SlotOverall(width=20.0, height=3.0, rotation=-sy * 52.0, mode=b3d.Mode.SUBTRACT)
             with b3d.Locations(*mount_holes):
                 b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
         b3d.extrude(amount=p.NO2_THICKNESS)
     part = bp.part
     if z_offset != 0.0:
         part = b3d.Pos(0.0, 0.0, z_offset) * part
-    return _color_part(part, "NO2_stock_acrylic_plate", (0.14, 0.15, 0.17), alpha=0.88)
+    return _color_part(part, "NO2_stock_acrylic_plate", (0.14, 0.15, 0.17), alpha=0.86)
 
 
+@functools.lru_cache(maxsize=1)
 def _make_wheel() -> b3d.Compound:
-    """Single 65 x 27.15 mm wheel aligned with spin axis along Y."""
+    """Detailed 65 x 27.15 mm wheel with chamfered tire tread, 10-spoke anodized blue rim & hex hub."""
     r_outer = p.WHEEL_D / 2.0
-    r_rim = 19.0
+    r_rim = 20.5
     tire = (
         b3d.Cylinder(radius=r_outer, height=p.WHEEL_W, rotation=(90, 0, 0))
-        - b3d.Cylinder(radius=r_rim, height=p.WHEEL_W + 1.0, rotation=(90, 0, 0))
+        - b3d.Cylinder(radius=r_rim - 1.5, height=p.WHEEL_W + 1.0, rotation=(90, 0, 0))
     )
-    rim = b3d.Cylinder(radius=r_rim, height=p.WHEEL_W - 4.0, rotation=(90, 0, 0))
-    hub = b3d.Cylinder(radius=5.0, height=p.WHEEL_W + 1.5, rotation=(90, 0, 0))
-    _color_part(tire, "rubber_tire", (0.14, 0.14, 0.16))
-    _color_part(rim, "blue_rim", (0.20, 0.48, 0.85))
-    _color_part(hub, "hex_hub", (0.45, 0.45, 0.48))
+    # 10-spoke concave aluminum-style rim with radial air slots
+    rim_solid = b3d.Cylinder(radius=r_rim, height=p.WHEEL_W - 4.0, rotation=(90, 0, 0))
+    inner_dish = b3d.Pos(0.0, 4.0, 0.0) * b3d.Cylinder(radius=r_rim - 3.5, height=p.WHEEL_W - 6.0, rotation=(90, 0, 0))
+    rim = rim_solid - inner_dish
+    for k in range(10):
+        ang = k * 36.0
+        spoke_cut = (
+            b3d.Rot(0, ang, 0)
+            * b3d.Pos(13.0, 0.0, 0.0)
+            * b3d.Cylinder(radius=3.2, height=p.WHEEL_W + 2.0, rotation=(90, 0, 0))
+        )
+        rim = rim - spoke_cut
+    hub = b3d.Cylinder(radius=5.2, height=p.WHEEL_W + 1.2, rotation=(90, 0, 0))
+    _color_part(tire, "rubber_tire", (0.13, 0.13, 0.15))
+    _color_part(rim, "blue_spoked_rim", (0.14, 0.45, 0.88))
+    _color_part(hub, "hex_hub", (0.48, 0.50, 0.54))
     return b3d.Compound(children=[tire, rim, hub])
+
+
+def _cylinder_between(p1: b3d.Vector, p2: b3d.Vector, radius: float) -> b3d.Shape:
+    vec = p2 - p1
+    mid = (p1 + p2) * 0.5
+    loc = b3d.Plane(origin=mid, z_dir=vec.normalized()).location
+    return loc * b3d.Cylinder(radius=radius, height=vec.length)
+
+
+def _ackermann_wheel_angles(center_deg: float) -> tuple[float, float]:
+    """Return (delta_left_deg, delta_right_deg) following bicycle Ackermann kinematics."""
+    if abs(center_deg) < 1e-4:
+        return 0.0, 0.0
+    tan_c = math.tan(math.radians(center_deg))
+    half_k = p.KINGPIN_TRACK / (2.0 * p.WHEELBASE)
+    dl = math.degrees(math.atan(tan_c / (1.0 - half_k * tan_c)))
+    dr = math.degrees(math.atan(tan_c / (1.0 + half_k * tan_c)))
+    return dl, dr
 
 
 def make_stock_hardware_refs(steer_deg: float = 0.0) -> Dict[str, b3d.Shape]:
@@ -100,12 +140,13 @@ def make_stock_hardware_refs(steer_deg: float = 0.0) -> Dict[str, b3d.Shape]:
 
     # 1. Rear wheels + rear axle + 54T gears (NO. 3, NO. 7, NO. 8)
     rear_axle = b3d.Pos(0.0, 0.0, wheel_r) * b3d.Cylinder(
-        radius=3.0, height=p.REAR_TRACK, rotation=(90, 0, 0)
+        radius=2.8, height=p.REAR_TRACK, rotation=(90, 0, 0)
     )
     refs["rear_axle"] = _color_part(rear_axle, "NO8_rear_axle", (0.58, 0.60, 0.64))
 
     for side, sy in (("left", 1.0), ("right", -1.0)):
-        rw = b3d.Pos(0.0, sy * (p.REAR_TRACK / 2.0), wheel_r) * _make_wheel()
+        rw_shape = _make_wheel() if sy < 0 else b3d.Rot(0, 0, 180) * _make_wheel()
+        rw = b3d.Pos(0.0, sy * (p.REAR_TRACK / 2.0), wheel_r) * rw_shape
         rw.label = f"NO3_rear_wheel_{side}"
         refs[f"rear_wheel_{side}"] = rw
 
@@ -127,7 +168,7 @@ def make_stock_hardware_refs(steer_deg: float = 0.0) -> Dict[str, b3d.Shape]:
 
         # White PA2.0-6P Dupont socket pointing UPWARD (+Z) on inner PCB face
         jst_y = sy * (p.MOTOR_Y_OUTER - p.MOTOR_CAN_LEN - 6.0)
-        jst = b3d.Pos(p.MOTOR_X_CENTER, jst_y, p.MOTOR_Z_CENTER + p.MOTOR_CAN_D / 2.0 + 5.15) * b3d.Box(8.0, 10.0, 10.3)
+        jst = b3d.Pos(p.MOTOR_X_CENTER, jst_y, p.MOTOR_Z_CENTER + p.MOTOR_CAN_D / 2.0 + 4.5) * b3d.Box(7.5, 9.5, 9.0)
         refs[f"motor_jst_{side}"] = _color_part(jst, f"NO5_PA2_6P_{side}", (0.94, 0.94, 0.96))
 
         # Motor mounting bracket NO. 6 side base flange (Z = 21..24 mm)
@@ -139,28 +180,67 @@ def make_stock_hardware_refs(steer_deg: float = 0.0) -> Dict[str, b3d.Shape]:
             (0.16, 0.16, 0.18),
         )
 
-        # Front steering kingpins + steered front wheels (NO. 3, NO. 16)
-        kp = b3d.Pos(p.WHEELBASE, sy * (p.KINGPIN_TRACK / 2.0), wheel_r) * b3d.Cylinder(radius=6.0, height=24.0)
-        refs[f"kingpin_{side}"] = _color_part(kp, f"NO16_knuckle_{side}", (0.25, 0.27, 0.30))
-
-        pivot = b3d.Pos(p.WHEELBASE, sy * (p.KINGPIN_TRACK / 2.0), wheel_r) * b3d.Rot(0, 0, steer_deg)
-        fw = pivot * b3d.Pos(0.0, sy * ((p.FRONT_TRACK - p.KINGPIN_TRACK) / 2.0), 0.0) * _make_wheel()
+    # 2. Front Ackermann Knuckles (NO. 16), Sector Plates (NO. 14) on NO. 22 standoffs, & Steered Wheels
+    dl, dr = _ackermann_wheel_angles(steer_deg)
+    knuckle_arm_pts: dict[str, b3d.Vector] = {}
+    for side, sy, ang in (("left", 1.0, dl), ("right", -1.0, dr)):
+        # Steered wheel
+        pivot = b3d.Pos(p.WHEELBASE, sy * (p.KINGPIN_TRACK / 2.0), wheel_r) * b3d.Rot(0, 0, ang)
+        fw_shape = _make_wheel() if sy < 0 else b3d.Rot(0, 0, 180) * _make_wheel()
+        fw = pivot * b3d.Pos(0.0, sy * ((p.FRONT_TRACK - p.KINGPIN_TRACK) / 2.0), 0.0) * fw_shape
         fw.label = f"NO3_front_wheel_{side}"
         refs[f"front_wheel_{side}"] = fw
 
-    # Front Ackermann tie rod ahead of front axle
-    tie_rod = b3d.Pos(p.WHEELBASE + 18.0, 0.0, wheel_r - 5.5) * b3d.Cylinder(
-        radius=2.0, height=p.KINGPIN_TRACK - 16.0, rotation=(90, 0, 0)
-    )
-    refs["front_tie_rod"] = _color_part(tie_rod, "NO15_front_tie_rod", (0.76, 0.78, 0.82))
+        # Steering knuckle body + forward-inward steering arm (NO. 16)
+        kp_hub = b3d.Pos(p.WHEELBASE, sy * (p.KINGPIN_TRACK / 2.0 - 3.5), wheel_r) * b3d.Cylinder(radius=4.0, height=22.0)
+        arm_dx = 16.0
+        arm_dy = -sy * 8.0
+        rad = math.radians(ang)
+        ax_tip = p.WHEELBASE + arm_dx * math.cos(rad) - arm_dy * math.sin(rad)
+        ay_tip = sy * (p.KINGPIN_TRACK / 2.0 - 3.5) + arm_dx * math.sin(rad) + arm_dy * math.cos(rad)
+        arm_tip = b3d.Vector(ax_tip, ay_tip, wheel_r - 2.0)
+        knuckle_arm_pts[side] = arm_tip
+        arm_link = _cylinder_between(b3d.Vector(p.WHEELBASE, sy * (p.KINGPIN_TRACK / 2.0 - 3.5), wheel_r - 2.0), arm_tip, 2.2)
+        refs[f"kingpin_{side}"] = _color_part(
+            b3d.Compound(children=[kp_hub, arm_link]),
+            f"NO16_knuckle_{side}",
+            (0.24, 0.26, 0.29),
+        )
 
-    # 2. Front MG996R servo (NO. 11) + L-brackets (NO. 13) + UPWARD (+Z) horn (NO. 12) + drag link
+        # NO. 14 black fan sector upper arm plate (Z = 44.5..47.5) + 2x NO. 22 brass standoffs
+        for k_idx, sx_st in enumerate((126.0, 137.0)):
+            h_st = p.SECTOR_Z_BOT - p.NO1_Z_TOP
+            st_no22 = b3d.Pos(sx_st, sy * 43.5, p.NO1_Z_TOP + h_st / 2.0) * b3d.Cylinder(radius=2.8, height=h_st)
+            refs[f"sector_standoff_{side}_{k_idx}"] = _color_part(
+                st_no22, f"NO22_sector_standoff_{side}_{k_idx}", (0.82, 0.68, 0.26)
+            )
+        sector_pts = [
+            (122.0, sy * 39.5),
+            (141.0, sy * 39.5),
+            (140.0, sy * 54.0),
+            (132.5, sy * 54.0),
+        ]
+        if sy < 0:
+            sector_pts = list(reversed(sector_pts))
+        with b3d.BuildPart() as bp_sec:
+            with b3d.BuildSketch():
+                b3d.Polygon(sector_pts, align=None)
+                b3d.fillet(b3d.vertices(), radius=2.0)
+            b3d.extrude(amount=p.SECTOR_THICKNESS)
+        sec_part = b3d.Pos(0.0, 0.0, p.SECTOR_Z_BOT) * bp_sec.part
+        refs[f"sector_plate_{side}"] = _color_part(sec_part, f"NO14_sector_plate_{side}", (0.16, 0.17, 0.19))
+
+    # Long Ackermann front tie rod connecting left and right NO. 16 knuckle arms
+    tie_rod = _cylinder_between(knuckle_arm_pts["left"], knuckle_arm_pts["right"], 1.8)
+    refs["front_tie_rod"] = _color_part(tie_rod, "NO15_front_tie_rod_long", (0.76, 0.78, 0.82))
+
+    # 3. MG996R servo (NO. 11) + L-brackets (NO. 13) + UPWARD (+Z) horn (NO. 12) + short drag link
     servo_cx = p.SERVO_X_REAR + p.SERVO_LEN_X / 2.0
     servo_cz = p.SERVO_Z_BOT + p.SERVO_THICK_Z / 2.0
     servo_body = b3d.Pos(servo_cx, 0.0, servo_cz) * b3d.Box(p.SERVO_LEN_X, p.SERVO_WIDTH_Y, p.SERVO_THICK_Z)
     servo_flange = b3d.Pos(p.SERVO_FLANGE_X + 1.25, 0.0, servo_cz) * b3d.Box(2.5, 55.0, p.SERVO_THICK_Z)
-    servo_spline = b3d.Pos(p.SERVO_X_REAR + p.SERVO_LEN_X + 2.25, p.SERVO_SPLINE_Y, p.SERVO_SPLINE_Z) * b3d.Cylinder(
-        radius=3.0, height=4.5, rotation=(0, 90, 0)
+    servo_spline = b3d.Pos(p.SERVO_SPLINE_X, p.SERVO_SPLINE_Y, p.SERVO_SPLINE_Z) * b3d.Cylinder(
+        radius=3.0, height=5.0, rotation=(0, 90, 0)
     )
     refs["servo_body"] = _color_part(
         b3d.Compound(children=[servo_body, servo_flange, servo_spline]),
@@ -168,7 +248,6 @@ def make_stock_hardware_refs(steer_deg: float = 0.0) -> Dict[str, b3d.Shape]:
         (0.15, 0.15, 0.18),
     )
 
-    # 2x NO. 13 L-brackets holding flange vertically at X = SERVO_FLANGE_X - 2..SERVO_FLANGE_X, foot rearward to X = 114.5
     for side, sy in (("left", 1.0), ("right", -1.0)):
         l_vert = b3d.Pos(p.SERVO_FLANGE_X - 1.0, sy * 24.25, p.NO1_Z_TOP + 12.0) * b3d.Box(2.0, 8.0, 24.0)
         l_foot = b3d.Pos(p.SERVO_FLANGE_X - 4.5, sy * 24.25, p.NO1_Z_TOP + 1.0) * b3d.Box(9.0, 8.0, 2.0)
@@ -178,31 +257,23 @@ def make_stock_hardware_refs(steer_deg: float = 0.0) -> Dict[str, b3d.Shape]:
             (0.22, 0.22, 0.25),
         )
 
-    # Plastic horn (NO. 12) pointing UPWARD (+Z) from +X spline
-    horn_x = p.SERVO_X_REAR + p.SERVO_LEN_X + 2.25
     horn = (
-        b3d.Pos(horn_x, p.SERVO_SPLINE_Y, p.SERVO_SPLINE_Z)
+        b3d.Pos(p.SERVO_SPLINE_X, p.SERVO_SPLINE_Y, p.SERVO_SPLINE_Z)
         * b3d.Rot(steer_deg, 0, 0)
         * b3d.Pos(0.0, 0.0, 6.5)
         * b3d.Box(2.5, 6.5, 19.0)
     )
     refs["servo_horn"] = _color_part(horn, "NO12_servo_horn_upward", (0.85, 0.85, 0.88))
 
-    # Drag link from upward horn ball (+Z = 46.0 mm) to right fan plate / steering arm
-    rad = math.radians(steer_deg)
-    hx = horn_x
-    hy = p.SERVO_SPLINE_Y - p.SERVO_HORN_BALL_R * math.sin(rad)
-    hz = p.SERVO_SPLINE_Z + p.SERVO_HORN_BALL_R * math.cos(rad)
-    p1 = b3d.Vector(hx, hy, hz)
-    p2 = b3d.Vector(149.0, -42.0, 32.5)
-    vec = p2 - p1
-    mid = (p1 + p2) * 0.5
-    rod_loc = b3d.Plane(origin=mid, z_dir=vec.normalized()).location
-    drag_link = rod_loc * b3d.Cylinder(radius=1.8, height=vec.length)
-    refs["drag_link"] = _color_part(drag_link, "NO15_drag_link", (0.76, 0.78, 0.82))
+    s_rad = math.radians(steer_deg)
+    hx = p.SERVO_SPLINE_X
+    hy = p.SERVO_SPLINE_Y - p.SERVO_HORN_BALL_R * math.sin(s_rad)
+    hz = p.SERVO_SPLINE_Z + p.SERVO_HORN_BALL_R * math.cos(s_rad)
+    drag_link = _cylinder_between(b3d.Vector(hx, hy, hz), knuckle_arm_pts["right"] + b3d.Vector(0.0, 0.0, 2.0), 1.7)
+    refs["drag_link"] = _color_part(drag_link, "NO15_drag_link_short", (0.76, 0.78, 0.82))
 
-    # 3. Front bumper carrier + NO. 4 foam bumper
-    carrier = b3d.Pos(162.0, 0.0, p.GROUND_CLEARANCE + 1.5) * b3d.Box(44.0, 52.0, 3.0)
+    # 4. Front bumper carrier + NO. 4 foam bumper (carrier bolts atop NO. 1 Z = 21..24)
+    carrier = b3d.Pos(162.0, 0.0, p.NO1_Z_TOP + 1.5) * b3d.Box(44.0, 48.0, 3.0)
     refs["bumper_carrier"] = _color_part(carrier, "bumper_carrier_plate", (0.24, 0.26, 0.28))
 
     bumper_pts = [
@@ -223,7 +294,7 @@ def make_stock_hardware_refs(steer_deg: float = 0.0) -> Dict[str, b3d.Shape]:
     foam = b3d.Pos(0.0, 0.0, p.GROUND_CLEARANCE + 2.0) * bp_foam.part
     refs["foam_bumper"] = _color_part(foam, "NO4_foam_bumper", (0.18, 0.19, 0.21))
 
-    # 4. 3S 18650 Battery Pack sitting flat on NO. 1 plate
+    # 5. 3S 18650 Battery Pack sitting flat on NO. 1 plate behind steering servo
     bat = b3d.Pos(p.BAT_CX, 0.0, p.NO1_Z_TOP + p.BAT_HEIGHT_Z / 2.0) * b3d.Box(
         p.BAT_LEN_X, p.BAT_LEN_Y, p.BAT_HEIGHT_Z
     )
@@ -233,26 +304,34 @@ def make_stock_hardware_refs(steer_deg: float = 0.0) -> Dict[str, b3d.Shape]:
 
 
 def make_rocker_switch_no34(cx: float, cy: float, z_plate_top: float) -> b3d.Shape:
-    """Reference KCD1-11 snap-in rocker switch (NO. 34) mounted flush in a top plate."""
-    bezel = b3d.Pos(cx, cy, z_plate_top + 2.0) * b3d.Box(21.0, 15.0, 4.0)
-    body = b3d.Pos(cx, cy, z_plate_top - 6.0) * b3d.Box(18.6, 12.6, 12.0)
-    return _color_part(b3d.Compound(children=[bezel, body]), "NO34_rocker_switch", (0.85, 0.15, 0.15))
+    """Calibrated KCD11 mini rocker switch (NO. 34: 13.75 x 9.0 mm cutout, 0.0 mm^3 overlap)."""
+    bezel = b3d.Pos(cx, cy, z_plate_top + 1.6) * b3d.Box(15.5, 10.8, 3.2)
+    body = b3d.Pos(cx, cy, z_plate_top - 5.25) * b3d.Box(13.3, 8.6, 10.5)
+    return _color_part(b3d.Compound(children=[bezel, body]), "NO34_rocker_switch_KCD11", (0.85, 0.15, 0.15))
 
 
 def make_stock_kit_assembly(steer_deg: float = 0.0) -> b3d.Compound:
-    """Assemble stock NO. 1-NO. 34 kit reference (flat metal NO. 1 + acrylic NO. 2 + stock hardware)."""
+    """Assemble calibrated stock NO. 1-NO. 34 kit reference (flat metal NO. 1 + acrylic NO. 2)."""
     children: list[b3d.Shape] = [
         make_stock_metal_base_no1(z_offset=p.NO1_Z_BOT),
         make_stock_acrylic_plate_no2(z_offset=p.NO2_Z_BOT),
-        make_rocker_switch_no34(p.NO2_SWITCH_CENTER[0], p.NO2_SWITCH_CENTER[1], p.NO2_Z_BOT + p.NO2_THICKNESS),
+        make_rocker_switch_no34(24.5, -37.0, p.NO2_Z_BOT + p.NO2_THICKNESS),
     ]
-    # 6x stock brass standoffs (NO. 22/23) supporting NO. 2
-    for i, (sx, sy) in enumerate([(35.0, -44.0), (35.0, 44.0), (73.9, -39.35), (73.9, 39.35), (110.0, -29.0), (110.0, 29.0)]):
+    standoff_coords = [
+        (35.0, -42.0),
+        (35.0, 42.0),
+        (59.44, -39.35),
+        (59.44, 39.35),
+        (95.5, -29.0),
+        (95.5, 29.0),
+        (120.5, -29.0),
+        (120.5, 29.0),
+    ]
+    for i, (sx, sy) in enumerate(standoff_coords):
         z0 = p.NO1_Z_TOP + (p.MOTOR_BRACKET_FLANGE_H if abs(sx - 35.0) < 0.1 else 0.0)
         h = p.NO2_Z_BOT - z0
         st = b3d.Pos(sx, sy, z0 + h / 2.0) * b3d.Cylinder(radius=p.STANDOFF_OD / 2.0, height=h)
-        children.append(_color_part(st, f"NO22_brass_standoff_{i}", (0.82, 0.68, 0.26)))
+        children.append(_color_part(st, f"NO23_brass_standoff_{i}", (0.82, 0.68, 0.26)))
 
-    refs = make_stock_hardware_refs(steer_deg=steer_deg)
-    children.extend(refs.values())
+    children.extend(make_stock_hardware_refs(steer_deg=steer_deg).values())
     return b3d.Compound(label="stock_kit_assembly", children=children)

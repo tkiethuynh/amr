@@ -1,69 +1,73 @@
-# CAD — `build123d` + `build123d-mcp` Hardware Design (`NO. 1`–`NO. 34` Stock Base & Upper Stack)
+# CAD — `build123d` + `build123d-mcp` Hardware Design (v2 Low-Profile Sculpted Exo-Cage)
 
-Parametric CAD source for the AMR chassis built in **`build123d` (`v0.13.0`, OpenCASCADE B-Rep kernel)** and packaged with **`build123d-mcp`** inside a `linux/arm64` Docker container (`cad/docker/Dockerfile`).
+Parametric CAD source for the AMR v2 chassis built in **`build123d` (`v0.13.0`, OpenCASCADE B-Rep kernel)** and verified with **`build123d-mcp`** inside a `linux/arm64` Docker container ([`docker/Dockerfile`](docker/Dockerfile)). Exported `.step` and `.stl` models are served live by the local `Online3DViewer` instance at <https://cad.001060.xyz/>.
 
 > **Why `build123d-mcp` over `agentcad` on `oracle` (`linux/arm64`):**
 > `agentcad` `0.8.2` hard-pins `cadquery-ocp <7.9,>=7.8`, which has no `linux-aarch64` wheels on PyPI, whereas `build123d-mcp` (`0.3.91`) runs natively on `cadquery-ocp-novtk 8.x` + `build123d 0.13` + `vtk 9.x` + `resvg-py` with native `manylinux_2_28_aarch64` wheels.
 
 ---
 
-## Coordinate Convention & Physical Baseline
-- **Axes (ROS REP-103 / `urdf/amr_base.urdf.xacro`)**: `+X` forward (`rear axle = 0.0 mm`, `front Ackermann axle = +137.0 mm`), `+Y` left, `+Z` up (`Z = 0` ground in assemblies; `Z = 0` plate bottom in standalone STEP/STL exports).
-- **Stock `NO. 1` Metal Base**: Modeled accurately as the stock **`2.0 mm` flat stamped metal plate with holes only** (`Z_ground = 19.0–21.0 mm`, **no** 3D-printed steps, perimeter ribs, or integrated servo cradle).
-- **Steering & Drivetrain**: Dual inward-facing `RS365` motors (`NO. 5`) with `PA2.0-6P` Dupont plugs clocked upward (`+Z`), plus `MG996R` steering servo (`NO. 11`) mounted horizontally on `2×` L-brackets (`NO. 13`) bolted to `NO. 1` with plastic horn (`NO. 12`) pointing **upward (`+Z`)**.
-- **Zero-Drilling Steel Attachment**: Custom printable `Deck 1` bolts directly onto stock `NO. 1` holes (`(-13, ±44)`, `(+35, ±44)`, `(+73.9, ±39.35)`, `(+110, ±29)`) via **`45.0 mm` M3 standoffs** (`Z_ground = 21 -> 66 mm`), clearing both the `49.0 mm` upward servo horn tip and `61.05 mm` upward `PA2.0-6P` encoder connectors.
-- **Coaxial `4×` Upper Stack Standoffs**: `OUTER_STANDOFF_HOLES` at `X ∈ {-13.0, +103.0}`, `Y = ±44.0 mm` (`Deck 1 -> Deck 2 -> Deck 3`, `40.0 mm` M3 standoffs), placing the rear pair **coaxial** with stock `NO. 1` rear bulkhead holes (`6.4 mm` Y-wall on `140 × 104 mm` PETG plates).
-- **Included `NO. 34` Rocker Power Switch & Deck 1 PCB Layout**:
-  - `NO. 34` snap-in cutout (`19.2 × 13.0 mm`) sits on Deck 1's rear-right `-Y` perimeter (`center = (54.5, -42.0)`), `≥ 6.8 mm` clear of standoffs and `3.5 mm` from the outer edge.
-  - Dedicated Deck 1 mounting interfaces: **Raspberry Pi Pico** (`(-12.0, 0.0)`, `4× M2` `47.0 × 11.4 mm` pitch), **MPU6050 `GY-521`** (`(11.0, -32.5)`, `2× M3` `15.5 mm` pitch), **dual `GYJ-0101` `LMD18200`** (`(46.0, +24.5)` & `(46.0, -18.5)`, `6.0 mm` X-adjustment `M2.5` slots), and **dual `5V` buck converters** (`X = 94.0`, `M3`/zip-tie slots).
-- **Modular Forward Camera Bay on Deck 2 (Pi Cam V2 Today -> RealSense D435i Later)**:
-  - Deck 2 (`162.0 × 104.0 × 3.0 mm`, `X ∈ [-27.0, +135.0]`) adds a universal forward camera bay ahead of `(+103, ±44)` (`CAM_BAY_REAR_M3` at `(103.0, ±22.5)`, `CAM_BAY_FRONT_M3` at `(122.5, ±18.0)`, centered `1/4"-20` tripod hole at `(122.5, 0.0)`, and `CAM_FFC_SLOT` at `(91.0, 0.0)`).
-  - **Current (`Pi Camera V2`)**: Printable [`stl/camera_v2_mount.stl`](stl/camera_v2_mount.stl) L-bracket (`45°` support-free CSI ribbon arch + teardrop lens/M2 bores + `3.0 mm` M2 nylon standoffs clearing the rear CSI connector).
-  - **Future (`Intel RealSense D435i`)**: Unbolt the V2 L-bracket, secure D435i (`90 × 25 × 25 mm`, `+Y` USB-C plug clear of `(+103, +44)` standoff) via bottom `1/4"-20` screw + printable [`stl/realsense_d435i_mount.stl`](stl/realsense_d435i_mount.stl) rear anti-rotation brace (**use `M3 × 5 mm` screws — max `3.0 mm` D435i rear thread insertion**), with **zero Deck 2 reprinting required**.
-- **Deck 2 Side Wi-Fi Cradle (`TP-Link Archer T2U Plus AC600`)**:
-  - Printable [`stl/wifi_t2u_mount.stl`](stl/wifi_t2u_mount.stl) (`46.7 × 33.4 × 15.5 mm`) bolts onto Deck 2's `-Y` flank (`[(91.0, -46.5), (117.0, -46.5)]`) with a clearance notch around `(+103, -44)` standoff, holding the USB dongle facing `-X` (short USB 2.0 pigtail to `J10`).
-  - Folding the `155 mm` `5 dBi` paddle `180°` rearward (`-X`, `Z = 129–134 mm`) keeps it **`58.0 mm` below the `Z = 194 mm` LiDAR scan plane**, clear of both cameras and within the chassis footprint.
-- **Bambu Lab A1 mini Fit (`180 × 180 mm`)**: Verified printable via `build123d` MCP `analyze_printability` (`support_angle=45`, `0.4 mm` nozzle) for `deck1_plate` (`144 × 104 × 3 mm`), `deck2_plate` (`162 × 104 × 3 mm`), `deck3_plate` (`140 × 104 × 3 mm`), `camera_v2_mount` (`32.5 × 56 × 34 mm`), `realsense_d435i_mount` (`12 × 57 × 19.5 mm`), and `wifi_t2u_mount` (`46.7 × 33.4 × 15.5 mm`).
+## Coordinate Convention & v2 Mechanical Architecture
+
+- **Axes (ROS REP-103 / `urdf/amr_base.urdf.xacro`)**: `+X` forward (`rear axle = 0.0 mm`, `front Ackermann kingpin axle = +137.0 mm`), `+Y` left, `+Z` up (`Z = 0` ground in assemblies; `Z = 0` build-plate bottom in standalone STEP/STL exports).
+- **Overall Stance (`-45.5 mm` Lower Profile vs. v1)**:
+  - Drops overall turret top from `204.0 mm` down to **`158.5 mm`** (`RPLIDAR A1M8` 360° scan plane at **`Z = 152.5 mm`**), replacing the 4-tier standoff stack and stock acrylic `NO. 2` plate with an interlocking **3-level sculpted PETG open exo-cage** bolted directly onto the stock `NO. 1` holes (**zero drilling of steel**).
+- **Level 0 — Calibrated Stock `NO. 1` Metal Base (`Z = 19.0–21.0 mm`)**:
+  - Accurate **`2.0 mm` flat stamped metal plate with holes only** (`178.0 × 110.0 × 2.0 mm`, front `NO. 2` datum `X_NO2_FRONT = 124.5 mm`), dual `RS365` motors (`NO. 5`) with upward `PA2.0-6P` plugs on `NO. 6` brackets (`3.0 mm` flange height), `MG996R` steering servo (`NO. 11`) on `NO. 13` L-brackets with upward `NO. 12` horn (`X = 128.0 mm`, ahead of `exo_lower_tub` nose), **`NO. 14` sector arms on `NO. 22` brass standoffs**, `NO. 15` tie rod & drag link, `NO. 16` knuckles, `NO. 4` foam bumper, and flat `3S 18650` battery (`X ∈ [26.5, 82.5 mm]`).
+  - Anchoring to `exo_lower_tub`: `4×` printable **`exo_rear_spacer_27mm`** (`27.0 mm`, `7.6 × 7.6 × 27.0 mm`) atop `3.0 mm` `NO. 6` motor bracket feet (`Z = 24 → 51 mm`) + **`6×` stock `30.0 mm` brass standoffs (`NO. 23`)** on bare `NO. 1` holes (`(59.44, ±39.35)`, `(95.5, ±29.0)`, `(120.5, ±29.0)`).
+- **Level 1 — `exo_lower_tub` (`155.0 × 149.0 × 33.0 mm`, `80.0 g` PETG, `Z = 51.0–84.0 mm`)**:
+  - Replaces stock acrylic `NO. 2` (`stock_acrylic_plate_no2.step` kept for `stock_kit_assembly` reference).
+  - Flared mid-body wings (`±74.5 mm`, strictly between rear `65 mm` tires and full-lock `±25.2°` Ackermann front tires) mount **`2×` green `LM18200` motor drivers** (`59.0 × 34.5 mm`, calibrated from user PCB photos via `LMD18200T` pin span, with `45°` diagonal M3 corner slots covering `50–55 × 26–31 mm` multi-batch pitch on `3.5 mm` standoffs; heatsink top `Z = 82.5 mm < 84.0 mm`).
+  - Also integrates the **`KCD11` `NO. 34` mini rocker switch (`13.75 × 9.0 mm` cutout)** on the right `-Y` wing (`(65.0, -66.5)`), `Raspberry Pi Pico` (`4× M2` at `(-15.5, 0.0)`), dual `5V` buck converters (`X = 46.0`, `±11.0`), `MPU6050` (`(77.0, 0.0)`), central encoder plug & servo wire pass-through slots, and **`4×` `30.0 mm` integral `45°`-buttressed exo-pillars** at `(-2.0, ±48.0)` and `(101.5, ±47.5)`.
+- **Level 2 — `exo_upper_deck` (`171.5 × 159.6 × 38.5 mm`, `91.6 g` PETG, `Z = 84.0–122.5 mm`)**:
+  - Wide over-wheel rover deck carrying **`NVIDIA Jetson Nano 2GB` (`P3542`, `X ∈ [18.0, 98.0 mm]`, heatsink top `Z = 119.5 mm`)** over dual underside cooling vents, plus **`4×` `35.5 mm` roof exo-pillars** (`(4.0, ±55.5)` & `(95.0, ±55.5)`) placed outboard of `Y = ±50.0` so long side windows remain open for `J5` MIPI-CSI2 and `J6` 40-pin GPIO access.
+  - **Flush Rear Transverse Wi-Fi Spoiler (`TP-Link Archer T2U Plus AC600`)**: Pocket at `X ∈ [-32.5, -9.0 mm]` seats the `46 × 18 × 12 mm` USB body (`Y ∈ [+31.5, +77.5 mm]`) with short USB 2.0 pigtail routing forward through the open center trunk (`(7.5, 0.0)`), while the `155 mm` `5 dBi` paddle folds transversely across `Y ∈ [-77.5, +77.5 mm]` (`13.5 mm` inside `±91 mm` tires, **`47.5 mm` below the `Z = 152.5 mm` LiDAR scan plane**) onto a `-Y` tip cradle block with zip-tie slots.
+  - **Universal Forward Camera Nose (`Pi Cam V2` today → `RealSense D435i` later)**: Shared `CAM_BAY_REAR_M3` (`(112.5, ±22.5)`), `CAM_BAY_FRONT_M3` (`(131.0, ±18.0)`), `1/4"-20` tripod hole (`(131.0, 0.0)`), and `CAM_FFC_SLOT` (`(104.5, 0.0)`) accept [`stl/camera_v2_mount.stl`](stl/camera_v2_mount.stl) (`35.64 mm` below scan plane) or [`stl/realsense_d435i_mount.stl`](stl/realsense_d435i_mount.stl) (`40.50 mm` below scan plane, use `M3 × 5 mm` rear screws) without reprinting `exo_upper_deck`.
+- **Level 3 — `exo_lidar_crown` (`124.0 × 120.0 × 6.0 mm`, `50.4 g` PETG, `Z = 122.5–128.5 mm`)**:
+  - Cyber-orange top bridge with outer Jetson heatsink exhaust louvers (`±45.0 mm`), `Ø33.6 mm` motor + connector keyhole centered at `X = 1.0 mm` (motor tail `X ∈ [-15.0, +17.0]`, strictly behind Jetson `X = 18.0` and `2.5 mm` above the rear Wi-Fi paddle), and **`4×` `3.0 mm` integral `M2.5` bosses (`Ø6.6 mm` OD)** mounting the `RPLIDAR A1M8` directly with **0 mm separate metal risers**.
+
+---
+
+## Automated B-Rep & Bambu Lab A1 mini Printability Audit
+
+Verified inside `build123d-mcp` (`validate` + `analyze_printability`, `build_volume="180 180 180"`, `support_angle=45`, `0.4 mm` nozzle) and [`src/build_all.py`](src/build_all.py):
+- **Zero 3D B-Rep Interference (`0.0 mm³`)**: All pairwise checks pass across BOTH camera modes (`pi_cam_v2`, `realsense_d435i`) and `steer_deg ∈ {0.0, +25.2°, -25.2°}`, with all 16 structural wall margins `>= 2.15 mm`.
+- **`Validity gate: PASS`** (`watertight_manifold: true`, `brep_valid: true`) on all 6 printable PETG parts:
+  - `exo_lower_tub.step` (`155.0 × 149.0 × 33.0 mm`): **`0 findings`** — support-free flat print
+  - `exo_upper_deck.step` (`171.5 × 159.6 × 38.5 mm`): **`0 findings`** — support-free flat print
+  - `exo_lidar_crown.step` (`124.0 × 120.0 × 6.0 mm`): **`0 findings`** — support-free flat print
+  - `camera_v2_mount.step` (`27.5 × 56.0 × 31.5 mm`): `1 info` (`3.0 mm` bridge — no support needed)
+  - `realsense_d435i_mount.step` (`10.5 × 57.0 × 19.5 mm`): `2 info` (`2.0 mm` bridge — no support needed)
+  - `exo_rear_spacer_27mm.step` (`7.6 × 7.6 × 27.0 mm`): `1 warning` (enable slicer outer brim for small `37 mm²` bed contact)
 
 ---
 
 ## Pre-Print Caliper Verification Checklist
-Before slicing/printing Decks 1–3 or mounts on real kit hardware, measure with calipers and adjust [`cad/src/params.py`](src/params.py) if needed:
-1. **`NO. 1` mid-chassis outboard holes (`78.7 mm` span)**: Confirm exact `X` coordinate (modeled as `X = 73.9 mm`).
-2. **`NO. 6` rear motor bracket flange thickness**: If mounting `(-13, ±44)` and `(+35, ±44)` standoffs atop `NO. 6` mounting ears rather than washers, reduce those 4 standoff lengths by the measured flange thickness (e.g., `~42 mm` vs `45 mm` so `Deck 1` stays flat at `Z = 66 mm`).
-3. **`NO. 13` servo L-bracket base holes on `NO. 1` + upward horn swing**: Confirm L-bracket base slot positions (`NO1_SERVO_L_HOLES`) and verify horn (`NO. 12`) tip clearance across full servo travel below `Deck 1` (`Z = 66 mm`).
-4. **`NO. 34` rocker switch body dimensions**: Modeled as `19.2 × 13.0 mm` panel cutout; verify caliper width/length and terminal height (also verify switch DC rating vs 3S load and wire inline with a separate `10 A` fuse).
-5. **`GYJ-0101` (`LMD18200`) & `GY-521` (`MPU6050`) board hole pitches**: Verify actual supplier PCB hole spacing (`GYJ-0101` X slots accommodate `36 ± 1.65 mm`; `GY-521` modeled at `15.5 mm` M3 pitch).
-6. **Jetson Nano 2GB (`P3542`) carrier board holes**: `4×` `2.8 mm` Y-slots (`X = 7.0, 65.0`) provide `±3.5 mm` Y travel; confirm exact board hole pitch.
-7. **Intel RealSense D435i fasteners (future upgrade)**: Rear `M3` threaded inserts have `~2.5–3.2 mm` max depth — use **`M3 × 5 mm`** screws (with `3.0 mm` brace wall = `2.0 mm` thread engagement) so screws do not bottom out on the housing.
-8. **TP-Link Archer T2U Plus AC600 cradle pocket**: Cradle channel width is modeled at `18.4 mm` for the `18.0 mm` dongle body (`0.4 mm` slip clearance) with `2×` zip-tie slots in the floor — verify dongle casing thickness (`12.0 mm`) and width (`18.0 mm`) with calipers.
-9. **Stock brass standoffs (`NO. 22` / `NO. 23`)**: Reference `NO. 2` model uses `30.0 mm` (`Z_ground = 51–54 mm`) — measure kit standoffs if building with `NO. 2` first.
+1. **`NO. 1` mid-chassis `78.7 mm` holes**: Modeled as `X = 59.44 mm`; `exo_lower_tub` includes `6.5 × 3.3 mm` X-slots centered at `60.8 mm` covering both `87 mm` and `100 mm` chassis plate batch variations.
+2. **`LM18200` green driver PCB (`59.0 × 34.5 mm`)**: `45°` diagonal corner slots (`52.5 × 28.5 mm` center) accept `50–55 × 26–31 mm` hole pitches on `3.5 mm` M3 standoffs; confirm aluminum heatsink height `<= 23.5 mm` above PCB top (`<= 28.6 mm` total above tub floor) before snapping `exo_upper_deck` onto pillars.
+3. **Flush M3 fasteners under `LM18200` (`(35.0, ±44.0)`, `(59.44, ±39.35)`)**: Use low-profile button-head or pan-head M3 screws (`<= 2.0 mm` head height) so PCB bottoms clear screws by `>= 1.5 mm`.
+4. **`NO. 34` `KCD11` mini switch (`13.75 × 9.0 mm`)**: Confirm switch snaps cleanly and check DC contact current rating before passing full 3S motor current; always pair with inline `10 A` fuse.
+5. **Intel RealSense `D435i` (future upgrade)**: Rear `M3` inserts have shallow `~2.5–3.2 mm` depth — use **`M3 × 5 mm`** screws through the `3.0 mm` brace wall (`2.0 mm` thread engagement).
+6. **TP-Link Archer T2U Plus AC600 tail pocket**: Inner channel is `19.0 mm` wide (`-30.3..-11.3 mm`) for `18.0 mm` body; loop small nylon zip-ties or foam tape through the `-Y` tip cradle & dongle pocket floor slots so the `155 mm` paddle cannot rattle.
 
 ---
 
 ## Directory Layout
 - [`docker/Dockerfile`](docker/Dockerfile) — `linux/arm64` image (`amr-build123d-mcp:latest`) with `build123d 0.13`, `build123d-mcp`, `vtk`, `resvg-py`, and `Xvfb`.
-- [`src/params.py`](src/params.py) — Single source of truth for dimensions, hole patterns, and stack Z elevations.
-- [`src/stock_chassis.py`](src/stock_chassis.py) — Stock `2.0 mm` flat metal base (`NO. 1`), reference acrylic `NO. 2`, and `NO. 3–NO. 34` mechanical envelopes.
-- [`src/electronics.py`](src/electronics.py) — Detailed B-Rep reference models for `LMD18200`, `Pico`, `MPU6050`, `Bucks`, `Jetson Nano 2GB`, `RPLIDAR A1M8`, `RPi Camera V2`, `Intel RealSense D435i`, and `TP-Link Archer T2U Plus`.
+- [`src/params.py`](src/params.py) — Single source of truth for dimensions, calibrated kit holes, and exo-cage Z stack.
+- [`src/stock_chassis.py`](src/stock_chassis.py) — Calibrated stock `2.0 mm` metal base (`NO. 1`), acrylic `NO. 2` reference, spoked `65 mm` wheels, `NO. 14`/`NO. 15`/`NO. 16` Ackermann steering, `MG996R`, and `RS365` motors.
+- [`src/electronics.py`](src/electronics.py) — Calibrated `59 × 34.5 mm` 7-fin `LM18200`, `Pico`, `MPU6050`, `Bucks`, `Jetson Nano 2GB`, `RPLIDAR A1M8`, `RPi Camera V2`, `Intel RealSense D435i`, and `TP-Link Archer T2U Plus`.
+- [`src/exo_chassis.py`](src/exo_chassis.py) — Sculpted PETG `exo_lower_tub`, `exo_upper_deck`, `exo_lidar_crown`, `exo_rear_spacer_27mm`, and full v2 assemblies.
 - [`src/camera_mounts.py`](src/camera_mounts.py) — Support-free PETG camera brackets (`camera_v2_mount`, `realsense_d435i_mount`).
-- [`src/wifi_mount.py`](src/wifi_mount.py) — Support-free PETG Deck 2 side cradle for `TP-Link Archer T2U Plus` (`wifi_t2u_mount`).
-- [`src/upper_decks.py`](src/upper_decks.py) — Custom printable `Deck 1`, `Deck 2`, `Deck 3` B-Rep parts and dual-camera full AMR assemblies.
-- [`src/build_all.py`](src/build_all.py) — Automated B-Rep validation (`is_valid`, bed fit, `±25.2°` steering & dual-camera `0.0 mm³` interference, wall margins), STEP/STL export, and PNG rendering.
-- `step/` — Exact B-Rep `.step` parts (`stock_metal_base_no1.step`, `stock_acrylic_plate_no2.step`, `deck1_plate.step`, `deck2_plate.step`, `deck3_plate.step`, `camera_v2_mount.step`, `realsense_d435i_mount.step`, `wifi_t2u_mount.step`, `stock_kit_assembly.step`, `full_amr_assembly.step`, `full_amr_realsense_assembly.step`).
-- `stl/` — Binary `.stl` meshes ready for Bambu Studio (`deck1_plate.stl`, `deck2_plate.stl`, `deck3_plate.stl`, `camera_v2_mount.stl`, `realsense_d435i_mount.stl`, `wifi_t2u_mount.stl`, `stock_metal_base_no1.stl`).
-- `renders/` — Headless VTK previews ([`stock_kit_iso.png`](renders/stock_kit_iso.png), [`full_amr_iso.png`](renders/full_amr_iso.png), [`full_amr_realsense_iso.png`](renders/full_amr_realsense_iso.png), [`full_amr_side.png`](renders/full_amr_side.png), [`full_amr_top.png`](renders/full_amr_top.png), [`deck1_layout_top.png`](renders/deck1_layout_top.png), [`printable_decks_top.png`](renders/printable_decks_top.png)).
+- [`src/build_all.py`](src/build_all.py) — Automated B-Rep validation, interference & margin checks, STEP/STL export, and VTK rendering.
+- `step/` — Exact B-Rep `.step` models (`exo_lower_tub.step`, `exo_upper_deck.step`, `exo_lidar_crown.step`, `exo_rear_spacer_27mm.step`, `camera_v2_mount.step`, `realsense_d435i_mount.step`, `stock_metal_base_no1.step`, `stock_acrylic_plate_no2.step`, `stock_kit_assembly.step`, `full_amr_assembly.step`, `full_amr_realsense_assembly.step`).
+- `stl/` — Binary `.stl` meshes ready for Bambu Studio (`exo_lower_tub.stl`, `exo_upper_deck.stl`, `exo_lidar_crown.stl`, `exo_rear_spacer_27mm.stl`, `camera_v2_mount.stl`, `realsense_d435i_mount.stl`, `stock_metal_base_no1.stl`).
+- `renders/` — Headless VTK previews ([`full_amr_iso.png`](renders/full_amr_iso.png), [`full_amr_rear_iso.png`](renders/full_amr_rear_iso.png), [`full_amr_realsense_iso.png`](renders/full_amr_realsense_iso.png), [`full_amr_side.png`](renders/full_amr_side.png), [`full_amr_top.png`](renders/full_amr_top.png), [`exo_lower_tub_layout.png`](renders/exo_lower_tub_layout.png), [`stock_kit_iso.png`](renders/stock_kit_iso.png), [`printable_parts_sheet.png`](renders/printable_parts_sheet.png)).
 
 ---
 
 ## Build, Verify & Export (Container-First)
 
-Build the image once:
-```bash
-docker build -t amr-build123d-mcp:latest cad/docker
-```
-
-Run B-Rep verification, STEP/STL export, and PNG rendering (`build123d_mcp` auto-spawns headless `Xvfb` inside the container):
 ```bash
 docker run --rm -u 1001:1001 -e HOME=/tmp \
   -v /home/ubuntu/ws:/home/ubuntu/ws \
@@ -71,19 +75,4 @@ docker run --rm -u 1001:1001 -e HOME=/tmp \
   --entrypoint python3 \
   amr-build123d-mcp:latest \
   -u cad/src/build_all.py
-```
-
-Antigravity global MCP configuration (`~/.gemini/config/mcp_config.json`):
-```json
-"build123d": {
-  "command": "docker",
-  "args": [
-    "run", "-i", "--rm",
-    "-u", "1001:1001", "-e", "HOME=/tmp",
-    "-v", "/home/ubuntu/ws:/home/ubuntu/ws",
-    "-w", "/home/ubuntu/ws/amr",
-    "amr-build123d-mcp:latest"
-  ],
-  "disabled": false
-}
 ```
