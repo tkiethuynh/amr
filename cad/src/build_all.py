@@ -11,7 +11,6 @@ Run inside Docker (`amr-build123d-mcp:latest`):
 from __future__ import annotations
 
 import math
-import os
 import sys
 import tempfile
 from pathlib import Path
@@ -27,6 +26,7 @@ from build123d_mcp.tools.render import _ensure_display
 from PIL import Image, ImageDraw
 
 from cad.src import params as p
+from cad.src.camera_mounts import make_camera_v2_mount, make_realsense_d435i_mount
 from cad.src.stock_chassis import (
     make_stock_acrylic_plate_no2,
     make_stock_hardware_refs,
@@ -78,17 +78,19 @@ def _assert_dist_at_least(desc: str, d_actual: float, d_min: float) -> None:
 
 
 def verify_all_geometry() -> dict[str, b3d.Part]:
-    """Run B-Rep validity, Bambu A1 mini bed-fit, interference, and wall-margin checks."""
-    print("=== 1. Building & validating individual B-Rep plates ===")
-    plates = {
+    """Run B-Rep validity, Bambu A1 mini bed-fit, dual-camera interference, and wall-margin checks."""
+    print("=== 1. Building & validating individual B-Rep parts ===")
+    parts = {
         "stock_metal_base_no1": make_stock_metal_base_no1(z_offset=0.0),
         "stock_acrylic_plate_no2": make_stock_acrylic_plate_no2(z_offset=0.0),
         "deck1_plate": make_deck1_plate(z_offset=0.0),
         "deck2_plate": make_deck2_plate(z_offset=0.0),
         "deck3_plate": make_deck3_plate(z_offset=0.0),
+        "camera_v2_mount": make_camera_v2_mount(z_offset=0.0),
+        "realsense_d435i_mount": make_realsense_d435i_mount(z_offset=0.0),
     }
 
-    for name, part in plates.items():
+    for name, part in parts.items():
         if not part.is_valid:
             raise AssertionError(f"Invalid B-Rep solid: {name}")
         bb = part.bounding_box()
@@ -98,116 +100,109 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
             f"  [OK] {name:<24} vol={part.volume:8.1f} mm^3  est_mass={mass_g:5.1f} g  "
             f"bbox=[{bb.min.X:6.1f}..{bb.max.X:6.1f}] x [{bb.min.Y:6.1f}..{bb.max.Y:6.1f}] x [{bb.min.Z:4.1f}..{bb.max.Z:4.1f}]"
         )
-        if name.startswith("deck"):
-            if bb.size.X > 180.0 or bb.size.Y > 180.0:
-                raise AssertionError(f"{name} exceeds Bambu Lab A1 mini 180x180 bed: {bb.size.X:.1f}x{bb.size.Y:.1f}")
-            if abs(bb.size.Z - p.DECK_T) > 1e-4:
-                raise AssertionError(f"{name} thickness {bb.size.Z:.3f} != {p.DECK_T}")
+        if name.startswith("deck") or name.endswith("_mount"):
+            if bb.size.X > 180.0 or bb.size.Y > 180.0 or bb.size.Z > 180.0:
+                raise AssertionError(f"{name} exceeds Bambu Lab A1 mini 180x180x180 bed: {bb.size}")
+        if name.startswith("deck") and abs(bb.size.Z - p.DECK_T) > 1e-4:
+            raise AssertionError(f"{name} thickness {bb.size.Z:.3f} != {p.DECK_T}")
 
-    # Verify flat NO. 1 plate really is flat 2.0 mm (no steps/ribs)
-    bb_no1 = plates["stock_metal_base_no1"].bounding_box()
+    bb_no1 = parts["stock_metal_base_no1"].bounding_box()
     if abs(bb_no1.size.Z - p.NO1_THICKNESS) > 1e-4:
         raise AssertionError(f"NO. 1 base thickness {bb_no1.size.Z:.3f} != flat {p.NO1_THICKNESS}")
 
-    print("\n=== 2. Running 3D B-Rep interference & clearance checks (steer 0 and +/-25.2 deg) ===")
+    print("\n=== 2. Running 3D B-Rep interference checks (Pi Cam V2 + RealSense D435i, steer 0 / +/-25.2 deg) ===")
     no1_asm = make_stock_metal_base_no1(z_offset=p.NO1_Z_BOT)
     d1_asm = make_deck1_plate(z_offset=p.DECK1_Z_BOT)
     d2_asm = make_deck2_plate(z_offset=p.DECK2_Z_BOT)
     d3_asm = make_deck3_plate(z_offset=p.DECK3_Z_BOT)
-    elec = make_standoffs_and_electronics_refs()
-    standoffs_d0_d1 = {k: v for k, v in elec.items() if k.startswith("standoff_d0_d1_")}
+
+    elec_picam = make_standoffs_and_electronics_refs(camera_mode="pi_cam_v2")
+    elec_d435 = make_standoffs_and_electronics_refs(camera_mode="realsense_d435i")
+    standoffs_d0_d1 = {k: v for k, v in elec_picam.items() if k.startswith("standoff_d0_d1_")}
 
     for steer_deg in (0.0, 25.2, -25.2):
         hw = make_stock_hardware_refs(steer_deg=steer_deg)
-
-        # Deck 0->1 standoffs vs motors, gears, battery, servo, L-brackets, wheels
-        hw_non_bracket = [
-            "motor_can_left", "motor_can_right", "motor_pcb_left", "motor_pcb_right",
-            "motor_jst_left", "motor_jst_right", "gear_left", "gear_right",
-            "battery_3s", "servo_body", "servo_l_bracket_left", "servo_l_bracket_right",
-            "servo_horn", "drag_link", "front_wheel_left", "front_wheel_right",
-            "rear_wheel_left", "rear_wheel_right",
-        ]
         for sk, st in standoffs_d0_d1.items():
-            for hk in hw_non_bracket:
-                _assert_no_overlap(f"{sk}@steer{steer_deg}", st, hk, hw[hk])
-            # Also check clear of motor_bracket (st starts above flange at Z=24 mm)
-            for mb in ("motor_bracket_left", "motor_bracket_right"):
-                _assert_no_overlap(f"{sk}@steer{steer_deg}", st, mb, hw[mb])
+            for hk, h_shape in hw.items():
+                if hk in ("rear_axle", "kingpin_left", "kingpin_right", "bumper_carrier", "foam_bumper", "front_tie_rod"):
+                    continue
+                _assert_no_overlap(f"{sk}@steer{steer_deg}", st, hk, h_shape)
 
-        # Printed decks vs ALL non-mating stock hardware & electronics (especially steered wheels & upward horn!)
         for dk_name, dk_shape in (("Deck1", d1_asm), ("Deck2", d2_asm), ("Deck3", d3_asm)):
             for hk, h_shape in hw.items():
                 _assert_no_overlap(f"{dk_name}@steer{steer_deg}", dk_shape, hk, h_shape)
 
-        # NO. 1 base plate vs electronics/standoffs
         for hk in ("front_wheel_left", "front_wheel_right", "servo_body", "servo_horn", "battery_3s"):
             _assert_no_overlap(f"NO1@steer{steer_deg}", no1_asm, hk, hw[hk])
 
-    # Deck 1/2/3 vs electronics (Jetson, Camera, RPLIDAR, NO. 34 switch, Bucks, LMD18200s, Pico)
-    for dk_name, dk_shape in (("Deck1", d1_asm), ("Deck2", d2_asm), ("Deck3", d3_asm)):
-        for ek, e_shape in elec.items():
-            _assert_no_overlap(dk_name, dk_shape, ek, e_shape)
+    # Pairwise checks across ALL Deck 1/2/3 electronics & standoffs for BOTH camera configurations
+    for mode, elec in (("pi_cam_v2", elec_picam), ("realsense_d435i", elec_d435)):
+        for dk_name, dk_shape in (("Deck1", d1_asm), ("Deck2", d2_asm), ("Deck3", d3_asm)):
+            for ek, e_shape in elec.items():
+                _assert_no_overlap(f"{mode}:{dk_name}", dk_shape, ek, e_shape)
 
-    # Vertical stack gap checks (exact B-Rep Z bounds)
-    jetson_bb = elec["jetson_nano_2gb"].bounding_box()
-    lidar_bb = elec["rplidar_a1m8"].bounding_box()
-    d3_bb = d3_asm.bounding_box()
-    z_gap_lidar_jetson = lidar_bb.min.Z - jetson_bb.max.Z
-    z_gap_d3_jetson = d3_bb.min.Z - jetson_bb.max.Z
-    _assert_dist_at_least("RPLIDAR tail above Jetson heatsink", z_gap_lidar_jetson, 2.5)
-    _assert_dist_at_least("Deck 3 underside above Jetson heatsink", z_gap_d3_jetson, 5.0)
-    print(f"  [OK] Zero 3D B-Rep interference across steer 0 / +/-25.2 deg")
-    print(f"  [OK] Z gap: RPLIDAR tail -> Jetson top = {z_gap_lidar_jetson:.2f} mm; Deck 3 -> Jetson top = {z_gap_d3_jetson:.2f} mm")
+        keys = list(elec.keys())
+        for i, ka in enumerate(keys):
+            for kb in keys[i + 1 :]:
+                _assert_no_overlap(f"{mode}:{ka}", elec[ka], kb, elec[kb])
+
+        jetson_bb = elec["jetson_nano_2gb"].bounding_box()
+        lidar_bb = elec["rplidar_a1m8"].bounding_box()
+        cam_bb = elec["camera"].bounding_box()
+        z_gap_lidar_jetson = lidar_bb.min.Z - jetson_bb.max.Z
+        z_gap_d3_jetson = d3_asm.bounding_box().min.Z - jetson_bb.max.Z
+        z_gap_cam_scan = (p.DECK3_Z_BOT + p.DECK_T + p.LIDAR_RISER_H + 24.0) - cam_bb.max.Z
+        _assert_dist_at_least(f"{mode}: RPLIDAR tail above Jetson heatsink", z_gap_lidar_jetson, 2.5)
+        _assert_dist_at_least(f"{mode}: Deck 3 underside above Jetson heatsink", z_gap_d3_jetson, 5.0)
+        _assert_dist_at_least(f"{mode}: Camera below LiDAR scan plane (Z=194)", z_gap_cam_scan, 45.0)
+
+    print("  [OK] Zero 3D B-Rep interference in BOTH Pi Camera V2 & RealSense D435i builds (steer 0 / +/-25.2 deg)")
+    print(f"  [OK] Pi Cam V2 below scan plane = {(194.0 - elec_picam['camera'].bounding_box().max.Z):.2f} mm")
+    print(f"  [OK] RealSense D435i below scan plane = {(194.0 - elec_d435['camera'].bounding_box().max.Z):.2f} mm")
 
     print("\n=== 3. Checking minimum hole/cutout wall margins (>= 2.0 mm) ===")
-    # Deck 1 margins
-    d1_no34_cx, d1_no34_cy = p.NO34_DECK1_CENTER
-    no34_x_min = d1_no34_cx - p.NO34_CUTOUT_L / 2.0
-    no34_x_max = d1_no34_cx + p.NO34_CUTOUT_L / 2.0
-    no34_y_min = d1_no34_cy - p.NO34_CUTOUT_W / 2.0
-    no34_y_max = d1_no34_cy + p.NO34_CUTOUT_W / 2.0
-    d1_no34_edge_y = (-p.PLATE_HALF_W) * -1.0 - abs(no34_y_min)
-    d1_no34_st_rear = no34_x_min - (35.0 + p.STANDOFF_OD / 2.0)
-    d1_no34_st_front = (73.9 - p.STANDOFF_OD / 2.0) - no34_x_max
-    d1_nose_x_wall = 117.0 - (110.0 + p.M3_HOLE_D / 2.0)
-    d1_nose_y_wall = 36.0 - (29.0 + p.M3_HOLE_D / 2.0)
-    d1_outer_y_wall = p.PLATE_HALF_W - (44.0 + p.M3_HOLE_D / 2.0)
-
-    # Deck 2 Jetson slot min Y wall
-    d2_jetson_y_wall = p.PLATE_HALF_W - (p.JETSON_SLOT_Y_MID + p.JETSON_SLOT_LEN / 2.0)
-    d2_cam_x_wall = p.PLATE_X_MAX - (105.0 + p.M3_HOLE_D / 2.0)
-
-    # Deck 3 RPLIDAR keyhole rear wall & M2.5 web
-    d3_keyhole_rear_wall = (p.LIDAR_MOTOR_CX - p.LIDAR_MOTOR_D / 2.0) - p.PLATE_X_MIN
-    d3_m25_web = math.hypot(1.0 - p.LIDAR_MOTOR_CX, 20.0) - (p.LIDAR_MOTOR_D / 2.0) - (p.M25_HOLE_D / 2.0)
-
+    no34_cx, no34_cy = p.NO34_DECK1_CENTER
+    no34_x_min = no34_cx - p.NO34_CUTOUT_L / 2.0
+    no34_x_max = no34_cx + p.NO34_CUTOUT_L / 2.0
+    no34_y_min = no34_cy - p.NO34_CUTOUT_W / 2.0
     margins = {
-        "Deck1_NO34_to_outer_Y_edge": d1_no34_edge_y,
-        "Deck1_NO34_to_front_gearbox_standoff_OD": d1_no34_st_rear,
-        "Deck1_NO34_to_mid_standoff_OD": d1_no34_st_front,
-        "Deck1_nose_110_hole_X_wall": d1_nose_x_wall,
-        "Deck1_nose_110_hole_Y_wall": d1_nose_y_wall,
-        "Deck1_outer_44_hole_Y_wall": d1_outer_y_wall,
-        "Deck2_Jetson_slot_Y_wall": d2_jetson_y_wall,
-        "Deck2_Cam_hole_X_wall": d2_cam_x_wall,
-        "Deck3_keyhole_rear_X_wall": d3_keyhole_rear_wall,
-        "Deck3_keyhole_to_rear_M25_web": d3_m25_web,
+        "Deck1_NO34_to_outer_Y_edge": p.PLATE_HALF_W - abs(no34_y_min),
+        "Deck1_NO34_to_front_gearbox_standoff_OD": no34_x_min - (35.0 + p.STANDOFF_OD / 2.0),
+        "Deck1_NO34_to_mid_standoff_OD": (73.9 - p.STANDOFF_OD / 2.0) - no34_x_max,
+        "Deck1_NO34_to_LMD_right_Y": (p.LMD_RIGHT_CENTER[1] - p.LMD_WID_Y / 2.0) - (no34_cy + p.NO34_CUTOUT_W / 2.0),
+        "Deck1_Pico_rear_X_wall": min(x for x, _ in p.PICO_MOUNT_HOLES) - p.M2_HOLE_D / 2.0 - p.PLATE_X_MIN,
+        "Deck1_Pico_to_rear_slot": (p.DECK1_REAR_SLOT[0] - p.DECK1_REAR_SLOT[2] / 2.0) - (p.PICO_CENTER[0] + p.PICO_WID_X / 2.0),
+        "Deck1_IMU_to_rear_slot_Y": abs(p.IMU_CENTER[1] + p.IMU_LEN_Y / 2.0) - p.DECK1_REAR_SLOT[3] / 2.0,
+        "Deck1_LMD_slot_to_rear_slot_X": (p.LMD_SLOT_XS[0] - p.LMD_SLOT_LEN / 2.0) - (p.DECK1_REAR_SLOT[0] + p.DECK1_REAR_SLOT[2] / 2.0),
+        "Deck1_LMD_slot_to_front_slot_X": (p.DECK1_FRONT_SLOT[0] - p.DECK1_FRONT_SLOT[2] / 2.0) - (p.LMD_SLOT_XS[1] + p.LMD_SLOT_LEN / 2.0),
+        "Deck1_nose_110_hole_X_wall": 117.0 - (110.0 + p.M3_HOLE_D / 2.0),
+        "Deck1_outer_44_hole_Y_wall": p.PLATE_HALF_W - (44.0 + p.M3_HOLE_D / 2.0),
+        "Deck2_Jetson_slot_Y_wall": p.PLATE_HALF_W - (p.JETSON_SLOT_Y_MID + p.JETSON_SLOT_LEN / 2.0),
+        "Deck2_Cam_tripod_to_front_edge": p.DECK2_X_MAX - (p.CAM_BAY_TRIPOD_HOLE[0] + p.TRIPOD_1_4_20_D / 2.0),
+        "Deck2_Cam_tripod_to_front_M3": (p.CAM_BAY_FRONT_M3[1][1] - p.M3_HOLE_D / 2.0) - p.TRIPOD_1_4_20_D / 2.0,
+        "Deck2_Cam_rear_M3_to_FFC_slot": (p.CAM_BAY_REAR_M3[0][0] - p.M3_HOLE_D / 2.0) - (p.CAM_FFC_SLOT[0] + p.CAM_FFC_SLOT[2] / 2.0),
+        "Deck3_keyhole_rear_X_wall": (p.LIDAR_MOTOR_CX - p.LIDAR_MOTOR_D / 2.0) - p.PLATE_X_MIN,
+        "Deck3_keyhole_to_rear_M25_web": math.hypot(1.0 - p.LIDAR_MOTOR_CX, 20.0) - (p.LIDAR_MOTOR_D / 2.0) - (p.M25_HOLE_D / 2.0),
     }
     for m_name, val in margins.items():
         _assert_dist_at_least(m_name, val, 2.0)
         print(f"  [OK] {m_name:<42} = {val:5.2f} mm (>= 2.00 mm)")
 
-    return plates
+    return parts
 
 
-def export_cad_files(plates: dict[str, b3d.Part], stock_asm: b3d.Compound, full_asm: b3d.Compound) -> None:
+def export_cad_files(
+    parts: dict[str, b3d.Part],
+    stock_asm: b3d.Compound,
+    full_asm_picam: b3d.Compound,
+    full_asm_d435: b3d.Compound,
+) -> None:
     """Export STEP and binary STL deliverables."""
     print("\n=== 4. Exporting STEP and STL files ===")
     STEP_DIR.mkdir(parents=True, exist_ok=True)
     STL_DIR.mkdir(parents=True, exist_ok=True)
 
-    for name, part in plates.items():
+    for name, part in parts.items():
         step_path = STEP_DIR / f"{name}.step"
         b3d.export_step(part, str(step_path))
         print(f"  STEP -> {step_path.relative_to(REPO_ROOT)} ({step_path.stat().st_size // 1024} KB)")
@@ -217,14 +212,18 @@ def export_cad_files(plates: dict[str, b3d.Part], stock_asm: b3d.Compound, full_
             b3d.export_stl(part, str(stl_path), tolerance=0.005, angular_tolerance=0.1, ascii_format=False)
             print(f"  STL  -> {stl_path.relative_to(REPO_ROOT)} ({stl_path.stat().st_size // 1024} KB)")
 
-    for name, asm in (("stock_kit_assembly", stock_asm), ("full_amr_assembly", full_asm)):
+    for name, asm in (
+        ("stock_kit_assembly", stock_asm),
+        ("full_amr_assembly", full_asm_picam),
+        ("full_amr_realsense_assembly", full_asm_d435),
+    ):
         step_path = STEP_DIR / f"{name}.step"
         b3d.export_step(asm, str(step_path))
         print(f"  STEP -> {step_path.relative_to(REPO_ROOT)} ({step_path.stat().st_size // 1024} KB)")
 
 
 def _flatten_colored_shapes(shape: b3d.Shape) -> list[tuple[b3d.Shape, tuple[float, float, float], float]]:
-    """Flatten Compound hierarchy into leaf shapes preserving color and alpha."""
+    """Flatten Compound hierarchy into world-transformed leaf shapes preserving color and alpha."""
     out: list[tuple[b3d.Shape, tuple[float, float, float], float]] = []
     default_rgb = (0.75, 0.78, 0.82)
 
@@ -264,13 +263,12 @@ def _render_vtk_scene(
     parallel: bool = False,
     zoom: float = 1.08,
 ) -> None:
-    """Render B-Rep solids with VTK offscreen renderer + crisp edge overlay."""
+    """Render B-Rep solids with VTK offscreen renderer + crisp feature edges."""
     _ensure_display()
 
     renderer = vtk.vtkRenderer()
     renderer.SetBackground(0.97, 0.97, 0.98)
 
-    # Studio 3-point directional lighting
     key_light = vtk.vtkLight()
     key_light.SetPosition(1.5, -1.2, 2.0)
     key_light.SetIntensity(0.85)
@@ -336,7 +334,6 @@ def _render_vtk_scene(
             prop.SetSpecularPower(20.0)
             renderer.AddActor(actor)
 
-            # Subtle feature edges for clean mechanical readability
             fe = vtk.vtkFeatureEdges()
             fe.SetInputData(poly)
             fe.BoundaryEdgesOn()
@@ -350,8 +347,8 @@ def _render_vtk_scene(
             fe_actor = vtk.vtkActor()
             fe_actor.SetMapper(fe_mapper)
             fe_actor.GetProperty().SetColor(0.12, 0.12, 0.14)
-            fe_actor.GetProperty().SetLineWidth(1.1)
-            fe_actor.GetProperty().SetOpacity(0.55)
+            fe_actor.GetProperty().SetLineWidth(1.0)
+            fe_actor.GetProperty().SetOpacity(0.50)
             renderer.AddActor(fe_actor)
 
     cx = 0.5 * (min_pts[0] + max_pts[0])
@@ -382,12 +379,16 @@ def _render_vtk_scene(
     writer.Write()
 
 
-def render_views(plates: dict[str, b3d.Part], stock_asm: b3d.Compound, full_asm: b3d.Compound) -> None:
-    """Render stock kit, full AMR views, and printable plate sheets to PNG."""
+def render_views(
+    parts: dict[str, b3d.Part],
+    stock_asm: b3d.Compound,
+    full_asm_picam: b3d.Compound,
+    full_asm_d435: b3d.Compound,
+) -> None:
+    """Render stock kit, Pi Cam V2 & RealSense D435i assemblies, Deck 1 layout, and printable sheet."""
     print("\n=== 5. Rendering PNG views ===")
     RENDERS_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 1. Stock NO. 1-NO. 34 kit isometric preview (front-right-top 3/4 view so +X nose faces front-right)
     _render_vtk_scene(
         [(stock_asm, None, 1.0)],
         RENDERS_DIR / "stock_kit_iso.png",
@@ -396,18 +397,24 @@ def render_views(plates: dict[str, b3d.Part], stock_asm: b3d.Compound, full_asm:
         zoom=1.18,
     )
 
-    # 2. Full AMR isometric (showing flat 2mm NO. 1 metal base + custom 4-tier stack)
     _render_vtk_scene(
-        [(full_asm, None, 1.0)],
+        [(full_asm_picam, None, 1.0)],
         RENDERS_DIR / "full_amr_iso.png",
         cam_dir=(1.05, -1.20, 0.78),
         view_up=(0.0, 0.0, 1.0),
         zoom=1.15,
     )
 
-    # 3. Side elevation (-Y looking toward +Y -> +X right, +Z up)
     _render_vtk_scene(
-        [(full_asm, None, 1.0)],
+        [(full_asm_d435, None, 1.0)],
+        RENDERS_DIR / "full_amr_realsense_iso.png",
+        cam_dir=(1.05, -1.20, 0.78),
+        view_up=(0.0, 0.0, 1.0),
+        zoom=1.15,
+    )
+
+    _render_vtk_scene(
+        [(full_asm_picam, None, 1.0)],
         RENDERS_DIR / "full_amr_side.png",
         cam_dir=(0.0, -1.0, 0.08),
         view_up=(0.0, 0.0, 1.0),
@@ -415,9 +422,8 @@ def render_views(plates: dict[str, b3d.Part], stock_asm: b3d.Compound, full_asm:
         zoom=1.08,
     )
 
-    # 4. Top plan view (+Z looking down, +X right, +Y up)
     _render_vtk_scene(
-        [(full_asm, None, 1.0)],
+        [(full_asm_picam, None, 1.0)],
         RENDERS_DIR / "full_amr_top.png",
         cam_dir=(0.0, 0.0, 1.0),
         view_up=(0.0, 1.0, 0.0),
@@ -425,34 +431,57 @@ def render_views(plates: dict[str, b3d.Part], stock_asm: b3d.Compound, full_asm:
         zoom=1.10,
     )
 
-    # 5. Composite top sheet of printable plates (Deck 1, Deck 2, Deck 3)
+    # Close-up Deck 1 electronics layout preview
+    d1_plate = make_deck1_plate(z_offset=p.DECK1_Z_BOT)
+    elec = make_standoffs_and_electronics_refs(camera_mode="pi_cam_v2")
+    d1_items = [
+        d1_plate,
+        elec["pico"],
+        elec["imu_mpu6050"],
+        elec["lmd_left"],
+        elec["lmd_right"],
+        elec["buck1"],
+        elec["buck2"],
+        elec["switch_no34"],
+    ]
+    _render_vtk_scene(
+        [(item, None, 1.0) for item in d1_items],
+        RENDERS_DIR / "deck1_layout_top.png",
+        cam_dir=(0.65, -0.75, 1.15),
+        view_up=(0.0, 0.0, 1.0),
+        zoom=1.20,
+    )
+
+    # Composite printable sheet: Deck 1, Deck 2, Deck 3, Camera V2 mount, RealSense D435i mount
     with tempfile.TemporaryDirectory() as tmp:
+        specs = [
+            ("Deck 1 (Drivers / Pico / IMU / NO.34)", "deck1_plate", (0.0, 0.0, 1.0), (0.0, 1.0, 0.0)),
+            ("Deck 2 (Jetson 2GB / Modular Cam Bay)", "deck2_plate", (0.0, 0.0, 1.0), (0.0, 1.0, 0.0)),
+            ("Deck 3 (RPLIDAR A1 Bridge)", "deck3_plate", (0.0, 0.0, 1.0), (0.0, 1.0, 0.0)),
+            ("Pi Cam V2 Mount", "camera_v2_mount", (1.0, -1.0, 0.9), (0.0, 0.0, 1.0)),
+            ("RealSense D435i Brace", "realsense_d435i_mount", (1.0, -1.0, 0.9), (0.0, 0.0, 1.0)),
+        ]
         panels: list[tuple[str, Path]] = []
-        for idx, (label, part_key) in enumerate([
-            ("Deck 1 (Power / Pico / NO.34)", "deck1_plate"),
-            ("Deck 2 (Jetson 2GB / Cam V2)", "deck2_plate"),
-            ("Deck 3 (RPLIDAR A1 Bridge)", "deck3_plate"),
-        ]):
+        for idx, (label, part_key, cdir, vup) in enumerate(specs):
             p_png = Path(tmp) / f"panel_{idx}.png"
             _render_vtk_scene(
-                [(plates[part_key], None, 1.0)],
+                [(parts[part_key], None, 1.0)],
                 p_png,
-                cam_dir=(0.0, 0.0, 1.0),
-                view_up=(0.0, 1.0, 0.0),
-                size=(600, 480),
-                parallel=True,
-                zoom=1.08,
+                cam_dir=cdir,
+                view_up=vup,
+                size=(500, 440),
+                parallel=(cdir == (0.0, 0.0, 1.0)),
+                zoom=1.10,
             )
             panels.append((label, p_png))
 
-        sheet = Image.new("RGB", (1800, 520), (247, 247, 250))
+        sheet = Image.new("RGB", (2500, 480), (247, 247, 250))
         draw = ImageDraw.Draw(sheet)
         for i, (label, p_png) in enumerate(panels):
             im = Image.open(p_png).convert("RGB")
-            sheet.paste(im, (i * 600, 40))
-            draw.text((i * 600 + 20, 12), label, fill=(25, 25, 30))
-        out_sheet = RENDERS_DIR / "printable_decks_top.png"
-        sheet.save(out_sheet)
+            sheet.paste(im, (i * 500, 40))
+            draw.text((i * 500 + 16, 12), label, fill=(25, 25, 30))
+        sheet.save(RENDERS_DIR / "printable_decks_top.png")
 
     for png in sorted(RENDERS_DIR.glob("*.png")):
         im = Image.open(png)
@@ -460,11 +489,12 @@ def render_views(plates: dict[str, b3d.Part], stock_asm: b3d.Compound, full_asm:
 
 
 def main() -> int:
-    plates = verify_all_geometry()
+    parts = verify_all_geometry()
     stock_asm = make_stock_kit_assembly(steer_deg=0.0)
-    full_asm = make_full_amr_assembly(steer_deg=0.0)
-    export_cad_files(plates, stock_asm, full_asm)
-    render_views(plates, stock_asm, full_asm)
+    full_asm_picam = make_full_amr_assembly(steer_deg=0.0, camera_mode="pi_cam_v2")
+    full_asm_d435 = make_full_amr_assembly(steer_deg=0.0, camera_mode="realsense_d435i")
+    export_cad_files(parts, stock_asm, full_asm_picam, full_asm_d435)
+    render_views(parts, stock_asm, full_asm_picam, full_asm_d435)
     print("\nALL CHECKS, EXPORTS & RENDERS SUCCEEDED.")
     return 0
 
