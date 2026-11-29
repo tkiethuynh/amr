@@ -40,6 +40,7 @@ from cad.src.upper_decks import (
     make_full_amr_assembly,
     make_standoffs_and_electronics_refs,
 )
+from cad.src.wifi_mount import make_wifi_t2u_mount
 
 CAD_DIR = REPO_ROOT / "cad"
 STEP_DIR = CAD_DIR / "step"
@@ -88,6 +89,7 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         "deck3_plate": make_deck3_plate(z_offset=0.0),
         "camera_v2_mount": make_camera_v2_mount(z_offset=0.0),
         "realsense_d435i_mount": make_realsense_d435i_mount(z_offset=0.0),
+        "wifi_t2u_mount": make_wifi_t2u_mount(z_offset=0.0),
     }
 
     for name, part in parts.items():
@@ -156,9 +158,17 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         _assert_dist_at_least(f"{mode}: Deck 3 underside above Jetson heatsink", z_gap_d3_jetson, 5.0)
         _assert_dist_at_least(f"{mode}: Camera below LiDAR scan plane (Z=194)", z_gap_cam_scan, 45.0)
 
+        wifi_bb = elec["wifi_t2u_plus"].bounding_box()
+        _assert_dist_at_least(f"{mode}: Wi-Fi T2U Plus below LiDAR scan plane (Z=194)", 194.0 - wifi_bb.max.Z, 50.0)
+        if wifi_bb.max.X > 132.0:
+            raise AssertionError(f"{mode}: Wi-Fi T2U Plus front {wifi_bb.max.X:.2f} mm > 132.0 mm limit")
+        if abs(wifi_bb.min.Y) > 85.0:
+            raise AssertionError(f"{mode}: Wi-Fi T2U Plus outer Y {wifi_bb.min.Y:.2f} mm exceeds -85.0 mm envelope")
+
     print("  [OK] Zero 3D B-Rep interference in BOTH Pi Camera V2 & RealSense D435i builds (steer 0 / +/-25.2 deg)")
     print(f"  [OK] Pi Cam V2 below scan plane = {(194.0 - elec_picam['camera'].bounding_box().max.Z):.2f} mm")
     print(f"  [OK] RealSense D435i below scan plane = {(194.0 - elec_d435['camera'].bounding_box().max.Z):.2f} mm")
+    print(f"  [OK] Wi-Fi T2U Plus below scan plane = {(194.0 - elec_picam['wifi_t2u_plus'].bounding_box().max.Z):.2f} mm")
 
     print("\n=== 3. Checking minimum hole/cutout wall margins (>= 2.0 mm) ===")
     no34_cx, no34_cy = p.NO34_DECK1_CENTER
@@ -181,6 +191,9 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         "Deck2_Cam_tripod_to_front_edge": p.DECK2_X_MAX - (p.CAM_BAY_TRIPOD_HOLE[0] + p.TRIPOD_1_4_20_D / 2.0),
         "Deck2_Cam_tripod_to_front_M3": (p.CAM_BAY_FRONT_M3[1][1] - p.M3_HOLE_D / 2.0) - p.TRIPOD_1_4_20_D / 2.0,
         "Deck2_Cam_rear_M3_to_FFC_slot": (p.CAM_BAY_REAR_M3[0][0] - p.M3_HOLE_D / 2.0) - (p.CAM_FFC_SLOT[0] + p.CAM_FFC_SLOT[2] / 2.0),
+        "Deck2_WiFi_M3_to_outer_Y_edge": p.PLATE_HALF_W - (abs(p.WIFI_MOUNT_HOLES[0][1]) + p.M3_HOLE_D / 2.0),
+        "Deck2_WiFi_rear_M3_to_standoff_OD": (103.0 - p.STANDOFF_OD / 2.0) - (p.WIFI_MOUNT_HOLES[0][0] + p.M3_HOLE_D / 2.0),
+        "Deck2_WiFi_front_M3_to_standoff_OD": (p.WIFI_MOUNT_HOLES[1][0] - p.M3_HOLE_D / 2.0) - (103.0 + p.STANDOFF_OD / 2.0),
         "Deck3_keyhole_rear_X_wall": (p.LIDAR_MOTOR_CX - p.LIDAR_MOTOR_D / 2.0) - p.PLATE_X_MIN,
         "Deck3_keyhole_to_rear_M25_web": math.hypot(1.0 - p.LIDAR_MOTOR_CX, 20.0) - (p.LIDAR_MOTOR_D / 2.0) - (p.M25_HOLE_D / 2.0),
     }
@@ -452,35 +465,39 @@ def render_views(
         zoom=1.20,
     )
 
-    # Composite printable sheet: Deck 1, Deck 2, Deck 3, Camera V2 mount, RealSense D435i mount
+    # Composite printable 3x2 sheet: Decks 1-3 + Camera/Wi-Fi mounts
     with tempfile.TemporaryDirectory() as tmp:
         specs = [
-            ("Deck 1 (Drivers / Pico / IMU / NO.34)", "deck1_plate", (0.0, 0.0, 1.0), (0.0, 1.0, 0.0)),
-            ("Deck 2 (Jetson 2GB / Modular Cam Bay)", "deck2_plate", (0.0, 0.0, 1.0), (0.0, 1.0, 0.0)),
-            ("Deck 3 (RPLIDAR A1 Bridge)", "deck3_plate", (0.0, 0.0, 1.0), (0.0, 1.0, 0.0)),
-            ("Pi Cam V2 Mount", "camera_v2_mount", (1.0, -1.0, 0.9), (0.0, 0.0, 1.0)),
-            ("RealSense D435i Brace", "realsense_d435i_mount", (1.0, -1.0, 0.9), (0.0, 0.0, 1.0)),
+            ("Deck 1 (Drivers / Pico / IMU / NO.34)", "deck1_plate", (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), 1.08),
+            ("Deck 2 (Jetson 2GB / Cam / Wi-Fi)", "deck2_plate", (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), 1.08),
+            ("Deck 3 (RPLIDAR A1 Bridge)", "deck3_plate", (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), 1.08),
+            ("Pi Cam V2 Mount", "camera_v2_mount", (1.0, -1.0, 0.9), (0.0, 0.0, 1.0), 0.96),
+            ("RealSense D435i Brace", "realsense_d435i_mount", (1.0, -1.0, 0.9), (0.0, 0.0, 1.0), 0.96),
+            ("Wi-Fi T2U Plus Cradle", "wifi_t2u_mount", (1.0, -1.0, 0.9), (0.0, 0.0, 1.0), 0.96),
         ]
         panels: list[tuple[str, Path]] = []
-        for idx, (label, part_key, cdir, vup) in enumerate(specs):
+        for idx, (label, part_key, cdir, vup, zm) in enumerate(specs):
             p_png = Path(tmp) / f"panel_{idx}.png"
             _render_vtk_scene(
                 [(parts[part_key], None, 1.0)],
                 p_png,
                 cam_dir=cdir,
                 view_up=vup,
-                size=(500, 440),
+                size=(600, 420),
                 parallel=(cdir == (0.0, 0.0, 1.0)),
-                zoom=1.10,
+                zoom=zm,
             )
             panels.append((label, p_png))
 
-        sheet = Image.new("RGB", (2500, 480), (247, 247, 250))
+        sheet = Image.new("RGB", (1800, 920), (247, 247, 250))
         draw = ImageDraw.Draw(sheet)
         for i, (label, p_png) in enumerate(panels):
+            col = i % 3
+            row = i // 3
+            x0, y0 = col * 600, row * 460
             im = Image.open(p_png).convert("RGB")
-            sheet.paste(im, (i * 500, 40))
-            draw.text((i * 500 + 16, 12), label, fill=(25, 25, 30))
+            sheet.paste(im, (x0, y0 + 36))
+            draw.text((x0 + 18, y0 + 10), label, fill=(25, 25, 30))
         sheet.save(RENDERS_DIR / "printable_decks_top.png")
 
     for png in sorted(RENDERS_DIR.glob("*.png")):

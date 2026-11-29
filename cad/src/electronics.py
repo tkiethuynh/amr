@@ -263,3 +263,40 @@ def make_realsense_d435i(x_back: float, z_bottom: float) -> b3d.Compound:
     parts.append(_color_part(usbc_plug, "d435i_usbc_plug_keepout", (0.28, 0.30, 0.34), alpha=0.82))
 
     return b3d.Compound(label="Intel_RealSense_D435i", children=parts)
+
+
+def make_wifi_archer_t2u_plus(z_deck2_top: float) -> b3d.Compound:
+    """TP-Link Archer T2U Plus AC600 USB Wi-Fi (RTL8821AU) seated in -Y cradle, antenna folded -X.
+
+    Folded 180-deg rearward (-X), the 155 mm paddle sits at Z = 129..134 mm (60 mm below Z = 194 mm
+    RPLIDAR scan plane) and stays inside the rear tire track (-72.2 vs -91.0 mm) and camera FOV.
+    """
+    parts: list[b3d.Shape] = []
+    cx_body = p.T2U_BODY_X0 + p.T2U_BODY_LEN_X / 2.0   # 105.0 mm
+    cz_body = z_deck2_top + 3.0 + p.T2U_THICK_Z / 2.0  # 121.0 mm (rests on 3 mm cradle floor)
+
+    # Matte-black USB dongle housing (46 x 18 x 12 mm)
+    body = b3d.Pos(cx_body, p.T2U_CY, cz_body) * b3d.Box(p.T2U_BODY_LEN_X, p.T2U_WID_Y, p.T2U_THICK_Z)
+    parts.append(_color_part(body, "t2u_plus_body", (0.12, 0.13, 0.15)))
+
+    # Silver USB-A male plug (-X) + short extension pigtail boot facing Jetson J10
+    plug = b3d.Pos(p.T2U_BODY_X0 - p.T2U_PLUG_LEN_X / 2.0, p.T2U_CY, cz_body) * b3d.Box(
+        p.T2U_PLUG_LEN_X, 12.0, 4.5
+    )
+    boot = b3d.Pos(p.T2U_BODY_X0 - p.T2U_PLUG_LEN_X - 8.0, p.T2U_CY, cz_body) * b3d.Box(16.0, 15.0, 8.5)
+    parts.append(_color_part(plug, "t2u_plus_usb_plug", (0.78, 0.80, 0.84)))
+    parts.append(_color_part(boot, "t2u_plus_pigtail_boot", (0.20, 0.21, 0.24)))
+
+    # Articulating front hinge barrel (X = 127.0) + 155 mm 5 dBi flat paddle folded 180 deg rearward (-X)
+    z_ant_ctr = z_deck2_top + 3.0 + p.T2U_THICK_Z + 2.0 + p.T2U_ANT_THICK / 2.0  # 131.5 mm
+    hinge = b3d.Pos(p.T2U_BODY_X0 + p.T2U_BODY_LEN_X - 1.0, p.T2U_CY, z_ant_ctr) * b3d.Cylinder(
+        radius=4.5, height=p.T2U_ANT_WID, rotation=(90, 0, 0)
+    )
+    ant_x_end = p.T2U_BODY_X0 + p.T2U_BODY_LEN_X         # 128.0 mm
+    paddle = b3d.Pos(ant_x_end - p.T2U_ANT_LEN / 2.0, p.T2U_CY, z_ant_ctr) * b3d.Box(
+        p.T2U_ANT_LEN, p.T2U_ANT_WID, p.T2U_ANT_THICK
+    )
+    parts.append(_color_part(hinge, "t2u_plus_hinge", (0.16, 0.17, 0.20)))
+    parts.append(_color_part(paddle, "t2u_plus_antenna_5dbi", (0.10, 0.11, 0.13)))
+
+    return b3d.Compound(label="TPLink_Archer_T2U_Plus", children=parts)

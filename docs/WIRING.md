@@ -4,11 +4,13 @@
 
 ```text
 3S Li-ion Pack (10.2V - 12.6V)
-  ├──► Main Switch + Fuse (10A)
+  ├──► Main Switch (NO. 34) + Inline Fuse (10A)
   │      ├──► Left LMD18200 (VS, GND)
   │      ├──► Right LMD18200 (VS, GND)
-  │      ├──► 5V Buck Converter #1 (5.10–5.15V / 5A, <30mVpp) ──► Jetson Nano 2GB (USB-C J2) ──► RPLIDAR A1 (USB)
-  │      │                                                                  └──► Raspberry Pi Pico (USB)
+  │      ├──► 5V Buck Converter #1 (5.10–5.15V / 5A, <30mVpp) ──► Jetson Nano 2GB (USB-C J2)
+  │      │                                                          ├──► RPLIDAR A1 (USB J9 or J10)
+  │      │                                                          ├──► TP-Link Archer T2U Plus AC600 (USB J10 via short pigtail)
+  │      │                                                          └──► Raspberry Pi Pico (USB J10 / or J6 UART)
   │      └──► 5V Buck Converter #2 (5V / 2-3A) ──► Front Steering Servo (+5V, GND)
 ```
 
@@ -17,6 +19,7 @@
 > - **Power Switch (`NO. 34` Included) & Inline Fuse:** The `NO. 1–34` kit includes the snap-in **`NO. 34` rocker power switch** (mounts in acrylic deck `NO. 2` or the custom Deck 1 cutout). Verify its DC current rating before routing full 3S motor load through it, and still add a separate inline **`10 A` fuse** on the 3S positive lead.
 > - **LMD18200 Bulk & Bootstrap Decoupling:** Add a **`1000 µF / 25 V` low-ESR electrolytic capacitor** plus a **`1 µF` ceramic bypass capacitor** across `VS` and `GND` at each `LMD18200` terminal block to suppress 3S voltage sag and UVLO dropouts, and verify each `GYJ-0101` carrier populates **`2× 10 nF` bootstrap capacitors** (`Pins 1–2` & `10–11`, mandatory above `1 kHz` PWM per `TI_LMD18200_Datasheet.pdf`).
 > - **RPLIDAR Supply Margin (`≥ 4.90 V`):** Set Buck #1 to **`5.10–5.15 V / 5 A` continuous (`< 30 mVpp` ripple)**—within Jetson `J2` (`4.75–5.25 V`) while guaranteeing `≥ 4.90 V` and `≤ 50 mVpp` at RPLIDAR `VCC_5` under `600–700 mA` spin-up across USB cable voltage drop.
+> - **Jetson Nano 2GB USB Power & Port Budget (`~1.0 A` Shared):** `J9` (USB 3.0) and `J10` (stacked dual USB 2.0) have a strict ~`1.0 A` peripheral current ceiling. Connect the **TP-Link Archer T2U Plus** via a short (`15–20 cm`) low-resistance USB 2.0 pigtail to `J10`; if `RPLIDAR A1` spin-up (`600–700 mA`) + Wi-Fi TX bursts cause USB brownouts, inject `5 V` directly from Buck #1 into the RPLIDAR or use a Buck #1-powered USB hub. When upgrading later to `RealSense D435i` on `J9` USB 3.0 (4th USB device alongside RPLIDAR, T2U Plus, and Pico), move Pico serial to Jetson `J6` UART or connect low-bandwidth USB peripherals through the powered hub.
 > - **Jetson Power:** Power the Jetson Nano 2GB via **USB-C (`J2`)** OR **40-pin header (`J6`)**, **never both at the same time**.
 > - **Servo Power:** Never power the steering servo (`500–800 mA`, `10 kg·cm`) from the Pico `3V3` or Jetson pins.
 > - **Low-Profile Rear Cables (Deck 2):** Use **90° right-angle USB-C (`J2`) and USB Type-A (`J9`/`J10`) cables** so rear Jetson plugs stay within `X ≥ -32.5 mm`.

@@ -21,6 +21,7 @@ from .electronics import (
     make_rplidar_a1m8,
     make_rpi_camera_v2,
     make_rpi_pico,
+    make_wifi_archer_t2u_plus,
 )
 from .stock_chassis import (
     _color_part,
@@ -28,6 +29,7 @@ from .stock_chassis import (
     make_stock_hardware_refs,
     make_stock_metal_base_no1,
 )
+from .wifi_mount import make_wifi_t2u_mount
 
 
 def _rounded_rect_plate_sketch(
@@ -109,6 +111,9 @@ def make_deck2_plate(z_offset: float = 0.0) -> b3d.Part:
             with b3d.Locations(p.CAM_BAY_TRIPOD_HOLE):
                 b3d.Circle(radius=p.TRIPOD_1_4_20_D / 2.0, mode=b3d.Mode.SUBTRACT)
             _subtract_slot(*p.CAM_FFC_SLOT)
+            # TP-Link Archer T2U Plus AC600 Wi-Fi side cradle (-Y flank)
+            with b3d.Locations(*p.WIFI_MOUNT_HOLES):
+                b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
         b3d.extrude(amount=p.DECK_T)
     part = bp.part
     if z_offset != 0.0:
@@ -170,9 +175,11 @@ def make_standoffs_and_electronics_refs(camera_mode: str = "pi_cam_v2") -> Dict[
     refs["buck2"] = make_buck_converter(p.BUCK2_CENTER, p.BUCK2_SIZE, d1_top, "Buck2_Servo_5V")
     refs["switch_no34"] = make_rocker_switch_no34(p.NO34_DECK1_CENTER[0], p.NO34_DECK1_CENTER[1], d1_top)
 
-    # 4. Deck 2 compute & modular forward camera bay
+    # 4. Deck 2 compute, modular forward camera bay & -Y USB Wi-Fi cradle
     d2_top = p.DECK2_Z_BOT + p.DECK_T
     refs["jetson_nano_2gb"] = make_jetson_nano_2gb(d2_top)
+    refs["wifi_mount"] = make_wifi_t2u_mount(z_offset=d2_top)
+    refs["wifi_t2u_plus"] = make_wifi_archer_t2u_plus(d2_top)
 
     if camera_mode == "pi_cam_v2":
         refs["camera_mount"] = make_camera_v2_mount(z_offset=d2_top)

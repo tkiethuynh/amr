@@ -20,7 +20,10 @@ Parametric CAD source for the AMR chassis built in **`build123d` (`v0.13.0`, Ope
   - Deck 2 (`162.0 × 104.0 × 3.0 mm`, `X ∈ [-27.0, +135.0]`) adds a universal forward camera bay ahead of `(+103, ±44)` (`CAM_BAY_REAR_M3` at `(103.0, ±22.5)`, `CAM_BAY_FRONT_M3` at `(122.5, ±18.0)`, centered `1/4"-20` tripod hole at `(122.5, 0.0)`, and `CAM_FFC_SLOT` at `(91.0, 0.0)`).
   - **Current (`Pi Camera V2`)**: Printable [`stl/camera_v2_mount.stl`](stl/camera_v2_mount.stl) L-bracket (`45°` support-free CSI ribbon arch + teardrop lens/M2 bores + `3.0 mm` M2 nylon standoffs clearing the rear CSI connector).
   - **Future (`Intel RealSense D435i`)**: Unbolt the V2 L-bracket, secure D435i (`90 × 25 × 25 mm`, `+Y` USB-C plug clear of `(+103, +44)` standoff) via bottom `1/4"-20` screw + printable [`stl/realsense_d435i_mount.stl`](stl/realsense_d435i_mount.stl) rear anti-rotation brace (**use `M3 × 5 mm` screws — max `3.0 mm` D435i rear thread insertion**), with **zero Deck 2 reprinting required**.
-- **Bambu Lab A1 mini Fit (`180 × 180 mm`)**: Verified printable via `build123d` MCP `analyze_printability` (`support_angle=45`, `0.4 mm` nozzle) for `deck1_plate` (`144 × 104 × 3 mm`), `deck2_plate` (`162 × 104 × 3 mm`), `deck3_plate` (`140 × 104 × 3 mm`), `camera_v2_mount` (`32.5 × 56 × 34 mm`), and `realsense_d435i_mount` (`12 × 57 × 19.5 mm`).
+- **Deck 2 Side Wi-Fi Cradle (`TP-Link Archer T2U Plus AC600`)**:
+  - Printable [`stl/wifi_t2u_mount.stl`](stl/wifi_t2u_mount.stl) (`46.7 × 33.4 × 15.5 mm`) bolts onto Deck 2's `-Y` flank (`[(91.0, -46.5), (117.0, -46.5)]`) with a clearance notch around `(+103, -44)` standoff, holding the USB dongle facing `-X` (short USB 2.0 pigtail to `J10`).
+  - Folding the `155 mm` `5 dBi` paddle `180°` rearward (`-X`, `Z = 129–134 mm`) keeps it **`58.0 mm` below the `Z = 194 mm` LiDAR scan plane**, clear of both cameras and within the chassis footprint.
+- **Bambu Lab A1 mini Fit (`180 × 180 mm`)**: Verified printable via `build123d` MCP `analyze_printability` (`support_angle=45`, `0.4 mm` nozzle) for `deck1_plate` (`144 × 104 × 3 mm`), `deck2_plate` (`162 × 104 × 3 mm`), `deck3_plate` (`140 × 104 × 3 mm`), `camera_v2_mount` (`32.5 × 56 × 34 mm`), `realsense_d435i_mount` (`12 × 57 × 19.5 mm`), and `wifi_t2u_mount` (`46.7 × 33.4 × 15.5 mm`).
 
 ---
 
@@ -33,7 +36,8 @@ Before slicing/printing Decks 1–3 or mounts on real kit hardware, measure with
 5. **`GYJ-0101` (`LMD18200`) & `GY-521` (`MPU6050`) board hole pitches**: Verify actual supplier PCB hole spacing (`GYJ-0101` X slots accommodate `36 ± 1.65 mm`; `GY-521` modeled at `15.5 mm` M3 pitch).
 6. **Jetson Nano 2GB (`P3542`) carrier board holes**: `4×` `2.8 mm` Y-slots (`X = 7.0, 65.0`) provide `±3.5 mm` Y travel; confirm exact board hole pitch.
 7. **Intel RealSense D435i fasteners (future upgrade)**: Rear `M3` threaded inserts have `~2.5–3.2 mm` max depth — use **`M3 × 5 mm`** screws (with `3.0 mm` brace wall = `2.0 mm` thread engagement) so screws do not bottom out on the housing.
-8. **Stock brass standoffs (`NO. 22` / `NO. 23`)**: Reference `NO. 2` model uses `30.0 mm` (`Z_ground = 51–54 mm`) — measure kit standoffs if building with `NO. 2` first.
+8. **TP-Link Archer T2U Plus AC600 cradle pocket**: Cradle channel width is modeled at `18.4 mm` for the `18.0 mm` dongle body (`0.4 mm` slip clearance) with `2×` zip-tie slots in the floor — verify dongle casing thickness (`12.0 mm`) and width (`18.0 mm`) with calipers.
+9. **Stock brass standoffs (`NO. 22` / `NO. 23`)**: Reference `NO. 2` model uses `30.0 mm` (`Z_ground = 51–54 mm`) — measure kit standoffs if building with `NO. 2` first.
 
 ---
 
@@ -41,12 +45,13 @@ Before slicing/printing Decks 1–3 or mounts on real kit hardware, measure with
 - [`docker/Dockerfile`](docker/Dockerfile) — `linux/arm64` image (`amr-build123d-mcp:latest`) with `build123d 0.13`, `build123d-mcp`, `vtk`, `resvg-py`, and `Xvfb`.
 - [`src/params.py`](src/params.py) — Single source of truth for dimensions, hole patterns, and stack Z elevations.
 - [`src/stock_chassis.py`](src/stock_chassis.py) — Stock `2.0 mm` flat metal base (`NO. 1`), reference acrylic `NO. 2`, and `NO. 3–NO. 34` mechanical envelopes.
-- [`src/electronics.py`](src/electronics.py) — Detailed B-Rep reference models for `LMD18200`, `Pico`, `MPU6050`, `Bucks`, `Jetson Nano 2GB`, `RPLIDAR A1M8`, `RPi Camera V2`, and `Intel RealSense D435i`.
+- [`src/electronics.py`](src/electronics.py) — Detailed B-Rep reference models for `LMD18200`, `Pico`, `MPU6050`, `Bucks`, `Jetson Nano 2GB`, `RPLIDAR A1M8`, `RPi Camera V2`, `Intel RealSense D435i`, and `TP-Link Archer T2U Plus`.
 - [`src/camera_mounts.py`](src/camera_mounts.py) — Support-free PETG camera brackets (`camera_v2_mount`, `realsense_d435i_mount`).
+- [`src/wifi_mount.py`](src/wifi_mount.py) — Support-free PETG Deck 2 side cradle for `TP-Link Archer T2U Plus` (`wifi_t2u_mount`).
 - [`src/upper_decks.py`](src/upper_decks.py) — Custom printable `Deck 1`, `Deck 2`, `Deck 3` B-Rep parts and dual-camera full AMR assemblies.
 - [`src/build_all.py`](src/build_all.py) — Automated B-Rep validation (`is_valid`, bed fit, `±25.2°` steering & dual-camera `0.0 mm³` interference, wall margins), STEP/STL export, and PNG rendering.
-- `step/` — Exact B-Rep `.step` parts (`stock_metal_base_no1.step`, `stock_acrylic_plate_no2.step`, `deck1_plate.step`, `deck2_plate.step`, `deck3_plate.step`, `camera_v2_mount.step`, `realsense_d435i_mount.step`, `stock_kit_assembly.step`, `full_amr_assembly.step`, `full_amr_realsense_assembly.step`).
-- `stl/` — Binary `.stl` meshes ready for Bambu Studio (`deck1_plate.stl`, `deck2_plate.stl`, `deck3_plate.stl`, `camera_v2_mount.stl`, `realsense_d435i_mount.stl`, `stock_metal_base_no1.stl`).
+- `step/` — Exact B-Rep `.step` parts (`stock_metal_base_no1.step`, `stock_acrylic_plate_no2.step`, `deck1_plate.step`, `deck2_plate.step`, `deck3_plate.step`, `camera_v2_mount.step`, `realsense_d435i_mount.step`, `wifi_t2u_mount.step`, `stock_kit_assembly.step`, `full_amr_assembly.step`, `full_amr_realsense_assembly.step`).
+- `stl/` — Binary `.stl` meshes ready for Bambu Studio (`deck1_plate.stl`, `deck2_plate.stl`, `deck3_plate.stl`, `camera_v2_mount.stl`, `realsense_d435i_mount.stl`, `wifi_t2u_mount.stl`, `stock_metal_base_no1.stl`).
 - `renders/` — Headless VTK previews ([`stock_kit_iso.png`](renders/stock_kit_iso.png), [`full_amr_iso.png`](renders/full_amr_iso.png), [`full_amr_realsense_iso.png`](renders/full_amr_realsense_iso.png), [`full_amr_side.png`](renders/full_amr_side.png), [`full_amr_top.png`](renders/full_amr_top.png), [`deck1_layout_top.png`](renders/deck1_layout_top.png), [`printable_decks_top.png`](renders/printable_decks_top.png)).
 
 ---

@@ -7,6 +7,7 @@ Ackermann-steering Autonomous Mobile Robot built with an NVIDIA Jetson Nano 2GB,
 | Subsystem | Component | Key Specs |
 | :--- | :--- | :--- |
 | **Compute** | NVIDIA Jetson Nano 2GB Developer Kit | `5V⎓3A` USB-C, 40-pin `3.3V` GPIO/I2C/UART, MIPI-CSI2 (`J5`) |
+| **Wi-Fi** | TP-Link Archer T2U Plus AC600 | Dual-band `2.4/5 GHz` USB 2.0 (`Realtek RTL8821AU`), `5 dBi` paddle antenna on Deck 2 `-Y` cradle |
 | **Low-Level MCU** | Raspberry Pi Pico (`RP2040`) | `20 kHz` motor PWM, `50 Hz` servo PWM, `2×` encoder ISRs, USB-CDC to Jetson |
 | **IMU** | MPU6050 (`I2C0`) | 6-axis accel/gyro on Pico `GP16`/`GP17` (`100–200 Hz`) |
 | **Camera** | Raspberry Pi Camera V2 (`IMX219`) | Connected directly to Jetson Nano 2GB `J5` (MIPI-CSI2) |

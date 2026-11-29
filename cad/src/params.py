@@ -260,6 +260,18 @@ D435_DEPTH_X = 25.0                           # X in [110.0, 135.0] -> +4.0 mm a
 D435_HEIGHT_Z = 25.0                          # Z in [112.0, 137.0] (15.0 mm below Deck 3, 57.0 mm below scan plane)
 D435_X_BACK = 110.0                           # Rear face at X = 110.0 (flange brace at X in [107.0, 110.0])
 
+# TP-Link Archer T2U Plus AC600 (57.8 x 18.0 x 173.4 mm upright; RTL8821AU USB 2.0 on Deck 2 -Y flank)
+WIFI_MOUNT_HOLES = [(91.0, -46.5), (117.0, -46.5)]  # 2x M3 clear of (+103, -44) standoff & D435i (Y=-45)
+T2U_BODY_X0 = 82.0                            # USB dongle body X in [82.0, 128.0] (USB plug faces -X rearward)
+T2U_BODY_LEN_X = 46.0
+T2U_PLUG_LEN_X = 12.0                         # Silver USB-A plug X in [70.0, 82.0]
+T2U_WID_Y = 18.0
+T2U_THICK_Z = 12.0
+T2U_CY = -64.2                                # Y in [-73.2, -55.2] (outboard of Deck 2 -52.0 & inside tires)
+T2U_ANT_LEN = 155.0                           # 5 dBi paddle folded 180-deg rearward (-X: X in [-27.0, +128.0])
+T2U_ANT_WID = 16.0
+T2U_ANT_THICK = 5.0
+
 # Deck 3: RPLIDAR A1M8 on 15 mm M2.5 risers -> Z_motor_bot = 149 mm (> 146 mm Jetson), Z_scan = 194 mm
 LIDAR_CX = 43.0
 LIDAR_RISER_H = 15.0
