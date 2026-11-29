@@ -17,11 +17,11 @@ Ackermann-steering Autonomous Mobile Robot built with an NVIDIA Jetson Nano 2GB,
 | **Battery** | 3S 18650 Li-ion Pack + 40A BMS | `10.2–12.6V` (`11.1V` nominal), `2.6Ah` |
 
 ## System Design & Wiring
-- [ARCHITECTURE.md](docs/ARCHITECTURE.md) — Mechanical configuration (stock `2.0 mm` flat metal base `NO. 1` + `NO. 1–32` BOM), compute/MCU split, ROS strategy, and hardware gotchas
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md) — Mechanical configuration (stock `2.0 mm` flat metal base `NO. 1` + `NO. 1–34` BOM), compute/MCU split, ROS strategy, and hardware gotchas
 - [WIRING.md](docs/WIRING.md) — Power distribution, Raspberry Pi Pico + MPU6050 pinout, and MIPI-CSI2 camera notes
 
 ## CAD & URDF (`cad/`, `urdf/`)
-- [cad/base_chassis.scad](cad/base_chassis.scad), [cad/upper_decks.scad](cad/upper_decks.scad), & [cad/README.md](cad/README.md) — **Optional** 3D-printed Deck 0 replacement plate & upper decks (`Decks 1–3`) if replacing the stock `2.0 mm` flat stamped metal base (`NO. 1`) / acrylic plate (`NO. 2`)
+- [cad/src/stock_chassis.py](cad/src/stock_chassis.py), [cad/src/upper_decks.py](cad/src/upper_decks.py), [cad/src/build_all.py](cad/src/build_all.py), & [cad/README.md](cad/README.md) — Parametric `build123d` (+ `build123d-mcp`) CAD workflow modeling the stock `2.0 mm` flat stamped metal base (`NO. 1`), stock acrylic plate (`NO. 2`), and custom printable PETG upper stack (`Decks 1–3`), exporting STEP, STL, and multi-view renders
 - [urdf/amr_base.urdf.xacro](urdf/amr_base.urdf.xacro), [urdf/amr_base.urdf](urdf/amr_base.urdf), & [urdf/config/amr_controllers.yaml](urdf/config/amr_controllers.yaml) — ROS 2 `amr_description` Ackermann URDF/Xacro package (`0.137 m` wheelbase, `0.116 m` kingpin track, `±0.44 rad` steering, `1.520 kg` default 4-tier `loaded_stack`, Gazebo & `ros2_control` ready; see [urdf/README.md](urdf/README.md))
 
 ## Official Documentation (`docs/`)

@@ -1,27 +1,27 @@
 # AMR System Architecture & Redesign Plan
 
 ## 1. Mechanical Configuration (Stock `2 mm` Flat Metal Base + Upper Stack)
-Built on the stock Taobao Ackermann frame-and-motors kit (**`NO. 1` to `NO. 32`**, `251 × 182 × 65 mm`, `605 g`, `300 g` stock rated payload) with standard **`40 mm` M3 standoffs** (or stock brass standoffs `NO. 22`/`NO. 23`) and upper plates sized for a **Bambu Lab A1 mini (`180 × 180 × 180 mm`)** bed:
+Built on the complete stock Taobao Ackermann frame-and-motors kit (**`NO. 1` to `NO. 34`**, `251 × 182 × 65 mm`, `605 g`, `300 g` stock rated payload) with standard **`45 mm` M3 standoffs** (Deck 0 -> Deck 1) and **`40 mm` M3 standoffs** (Deck 1 -> Deck 2 -> Deck 3), plus upper plates sized for a **Bambu Lab A1 mini (`180 × 180 × 180 mm`)** bed:
 
 - **Deck 0 (Stock `2.0 mm` Flat Metal Base — `NO. 1`, [`docs/chassis/README.md`](chassis/README.md)):**
-  - Stock **`2.0 mm` flat stamped metal plate (`NO. 1`)** with mounting holes only (**no** 3D-printed `4 mm` steps, perimeter ribs, or integrated servo cradle; [`cad/base_chassis.scad`](../cad/base_chassis.scad) is kept only as an optional 3D-printed replacement reference)
+  - Stock **`2.0 mm` flat stamped metal plate (`NO. 1`)** with mounting holes only (**no** 3D-printed steps, ribs, or integrated servo cradle; see [`cad/src/stock_chassis.py`](../cad/src/stock_chassis.py) & [`cad/README.md`](../cad/README.md))
   - Dual rear `RS365` DC geared motors (`NO. 5`, `6–14.4 V`, `1:4.5` gearbox, `54T` gears `NO. 7`, `0.5 A` rated, `3000 RPM @ 12 V`, `1.6 m/s` ref, `PA2.0-6P` Dupont harnesses) on brackets (`NO. 6`)
-  - Dual single-channel Hall encoders (`3.3–5 V`, `24 CPR` motor shaft = `108 counts/wheel rev`, `~1.89 mm/tick` on `65 mm` wheels `NO. 3`; **`NO. 33` pull-up resistors not included in `NO. 1–32`**)
+  - Dual single-channel Hall encoders (`3.3–5 V`, `24 CPR` motor shaft = `108 counts/wheel rev`, `~1.89 mm/tick` on `65 mm` wheels `NO. 3`; **`2×` `NO. 33` pull-up resistors included in kit** — verify value with multimeter)
   - Front Ackermann steering (`MG996R` servo `NO. 11`, `4.5–6 V`, `500–800 mA`, `10 kg·cm`) mounted horizontally on `2×` L-brackets (`NO. 13`) with upward (`+Z`) plastic horn (`NO. 12`), ball-joint tie rods (`NO. 15`), and foam bumper (`NO. 4`)
-- **Deck 1 (Power & Real-Time Control — Stock Acrylic Plate `NO. 2` or Custom `140 × 104 × 3 mm` PETG Plate):**
-  - `140 × 104 × 3 mm` PETG plate clearing `65 mm` tires and widening the rear cable slot (`18 × 36 mm` at `X = +13 mm`) for upward motor/encoder JST plugs
-  - 3S 18650 Li-ion pack (`10.2–12.6 V`, `2.6 Ah`, `40 A` BMS) seated low in the Deck 0 battery bay (`Z = 22.2–41.2 mm`)
-  - Main power switch + `10 A` fuse
+- **Deck 1 (Power & Real-Time Control — Stock Acrylic Plate `NO. 2` or Custom `140 × 104 × 3 mm` PETG Plate, `Z = 66–69 mm`):**
+  - Bolts directly onto stock `NO. 1` flat metal base holes via **`45 mm` M3 standoffs** (`(-13, ±44)`, `(+35, ±44)`, `(+73.9, ±39.35)`, `(+110, ±29)`) with **zero drilling of steel**, clears `65 mm` tires, includes a rear cable slot (`18 × 36 mm` at `X = +13 mm`) for upward motor/encoder JST plugs, and adds a snap-in cutout for the included **`NO. 34` rocker power switch**
+  - 3S 18650 Li-ion pack (`10.2–12.6 V`, `2.6 Ah`, `40 A` BMS) seated low on the flat metal Deck 0 between the rear gearbox and front steering (`X ∈ [+28, +88]`)
+  - Included **`NO. 34` main rocker switch** + external inline **`10 A` fuse** (verify switch DC rating before full motor load)
   - `5.10–5.15V / 5A` low-ripple (`< 30 mVpp`) Buck Converter #1 (Jetson Nano 2GB + RPLIDAR A1 `≥ 4.90V` margin + Pico)
   - `5V / 2–3A` Buck Converter #2 (dedicated to front steering servo)
   - `2×` GYJ-0101 (`TI LMD18200`) H-bridge motor drivers
   - `Raspberry Pi Pico` (`RP2040`) + `MPU6050` (`I2C0`)
-- **Deck 2 (Compute & Forward Vision — `4× M3 × 40 mm` standoffs, `Z = 109–112 mm`, [`cad/upper_decks.scad`](../cad/upper_decks.scad)):**
-  - `140 × 104 × 3 mm` PETG plate with coaxial `4×` outer M3 standoff holes (`Deck 1 -> Deck 2` and `Deck 2 -> Deck 3` both at `X ∈ {-17, +103}`, `Y = ±46 mm`)
+- **Deck 2 (Compute & Forward Vision — `4× M3 × 40 mm` standoffs, `Z = 109–112 mm`, [`cad/src/upper_decks.py`](../cad/src/upper_decks.py)):**
+  - `140 × 104 × 3 mm` PETG plate with coaxial `4×` outer M3 standoff holes (`Deck 1 -> Deck 2` and `Deck 2 -> Deck 3` at `X ∈ {-13, +103}`, `Y = ±44 mm`, coaxial with stock `NO. 1` rear bulkhead holes `(-13, ±44)` and `6.4 mm` Y-wall)
   - `NVIDIA Jetson Nano 2GB` Developer Kit (`80 × 100 × 29 mm` on `5 mm` M2.5 standoffs, `100 mm` I/O edge facing `-X` rear at `X = +3 mm`, `J5` MIPI-CSI2 on `+Y` left edge at `Y = +50 mm` routing forward to `(125, 0)`, `J6` 40-pin on `-Y` right edge at `Y = -50 mm`, heatsink back edge at `X = +83 mm`, `Z = 117–146 mm`)
   - `Raspberry Pi Camera V2` (`IMX219`) mounted at the front edge (`X = +125 mm`, `Z = 124 mm`) below the LiDAR scan plane
-- **Deck 3 (360° LiDAR Bridge — `4× M3 × 40 mm` standoffs, `Z = 152–155 mm`, [`cad/upper_decks.scad`](../cad/upper_decks.scad)):**
-  - `140 × 104 × 3 mm` PETG bridge plate (`8.40 mm` X-wall and `4.40 mm` Y-wall at standoffs; `7.70 mm` rear margin and `2.15 mm` rear M2.5 web around `Ø33.6 mm` motor/connector keyhole; `+6 mm` clearance above Jetson heatsink)
+- **Deck 3 (360° LiDAR Bridge — `4× M3 × 40 mm` standoffs, `Z = 152–155 mm`, [`cad/src/upper_decks.py`](../cad/src/upper_decks.py)):**
+  - `140 × 104 × 3 mm` PETG bridge plate (`12.40 mm` rear / `8.40 mm` front X-wall and `6.40 mm` Y-wall at standoffs; `7.70 mm` rear margin and `2.15 mm` rear M2.5 web around `Ø33.6 mm` motor/connector keyhole; `+6 mm` clearance above Jetson heatsink)
   - `SLAMTEC RPLIDAR A1` (`96.74 × 70.28 mm`, `21.0 mm` underside motor protrusion) mounted on **`15 mm` M2.5 risers** over a **`Ø33.6 mm` Deck 3 motor/connector keyhole** (`Z_motor_bot = 149 mm > 146 mm` Jetson top, `Z_scan = 194 mm`; cutout centered at `X = -2.5 mm` for `lidar_yaw = 0`, or flip Deck 3 `180°` / `X = +88.5 mm` for `lidar_yaw = π`) for an unobstructed 360° field of view
 
 ---

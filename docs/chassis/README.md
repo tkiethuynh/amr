@@ -20,7 +20,7 @@
 
 ## Wheel Encoders (×2)
 - **Operating Voltage**: `3.3 – 5 V`
-- **Type**: Hall-effect, **single-channel without internal pull-up** (requires external `4.7kΩ–10kΩ` pull-up resistors — `NO. 33` is **not** included in the `NO. 1–32` kit)
+- **Type**: Hall-effect, **single-channel without internal pull-up** (requires external `4.7kΩ–10kΩ` pull-up resistors — `2×` resistors `NO. 33` are **included** in the `NO. 1–34` kit; verify resistance with a multimeter before wiring to `3.3V`)
 - **Resolution**: `24 CPR`
 
 ## Front Steering Servo (`NO. 11`–`NO. 15`)
@@ -29,8 +29,8 @@
 - **Drive Current**: `500 – 800 mA`
 - **Torque**: `10 kg/cm`
 
-## Included Hardware BOM (`NO. 1` to `NO. 32` — Frame + Motors Kit)
-- **Excluded from this build (`NO. 33–34`)**: Pull-up resistors (`NO. 33`) and main rocker power switch (`NO. 34`) are **not** included and must be sourced separately.
+## Included Hardware BOM (`NO. 1` to `NO. 34` — Complete Chassis Kit)
+- **Additional External Passives Required**: An inline **`10 A` fuse** on the 3S positive lead and **`1000 µF / 25 V`** + `1 µF` decoupling capacitors at each `LMD18200` driver (`VS–GND`) must still be sourced separately.
 
 | Item | Component | Qty | Notes |
 | :--- | :--- | :---: | :--- |
@@ -50,6 +50,8 @@
 | `NO. 14` | Fan-shaped plates | 2 | Front linkage / bracket hardware |
 | `NO. 15` | Ball-joint tie rods | 2 | One long + one short set |
 | `NO. 16`–`NO. 32` | Steering knuckles, kingpins, bearings, nuts, brass standoffs, screws, locknuts, E-clips, cross wrench | — | Complete mechanical assembly & fastener hardware |
+| `NO. 33` | Encoder pull-up resistors | 2 | External Hall encoder pull-ups (verify resistance with multimeter; wire to Pico `3V3(OUT)`) |
+| `NO. 34` | Main rocker power switch | 1 | Snap-in panel rocker switch (mounts in rear-right `-Y` cutout of acrylic deck `NO. 2` or custom Deck 1; verify DC current rating before passing full 3S motor load and still pair with an inline `10 A` fuse) |
 
 ## Diagrams
 - [chassis_dimensions_and_specs.jpg](chassis_dimensions_and_specs.jpg)
