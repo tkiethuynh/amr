@@ -10,8 +10,8 @@ Parametric CAD source for the AMR v2 chassis built in **`build123d` (`v0.13.0`, 
 ## Coordinate Convention & v2 Mechanical Architecture
 
 - **Axes (ROS REP-103 / `urdf/amr_base.urdf.xacro`)**: `+X` forward (`rear axle = 0.0 mm`, `front Ackermann kingpin axle = +137.0 mm`), `+Y` left, `+Z` up (`Z = 0` ground in assemblies; `Z = 0` build-plate bottom in standalone STEP/STL exports).
-- **Overall Stance (`-45.5 mm` Lower Profile vs. v1)**:
-  - Drops overall turret top from `204.0 mm` down to **`158.5 mm`** (`RPLIDAR A1M8` 360° scan plane at **`Z = 152.5 mm`**), replacing the 4-tier standoff stack and stock acrylic `NO. 2` plate with an interlocking **3-level sculpted PETG open exo-cage** bolted directly onto the stock `NO. 1` holes (**zero drilling of steel**).
+- **Overall Stance (`-23.5 mm` Lower Profile vs. v1)**:
+  - Drops overall turret top from `204.0 mm` down to **`180.5 mm`** (`RPLIDAR A1M8-R5` 360° scan plane at **`Z = 174.5 mm`**), replacing the 4-tier standoff stack and stock acrylic `NO. 2` plate with an interlocking **3-level sculpted PETG open exo-cage** bolted directly onto the stock `NO. 1` holes (**zero drilling of steel**).
 - **Level 0 — Calibrated Stock `NO. 1` Metal Base (`Z = 19.0–21.0 mm`)**:
   - Accurate **`2.0 mm` flat stamped metal plate with holes only** (`178.0 × 110.0 × 2.0 mm`, front `NO. 2` datum `X_NO2_FRONT = 124.5 mm`), dual `RS365` motors (`NO. 5`) with upward `PA2.0-6P` plugs on `NO. 6` brackets (`3.0 mm` flange height), `MG996R` steering servo (`NO. 11`) on `NO. 13` L-brackets with upward `NO. 12` horn (`X = 128.0 mm`, ahead of `exo_lower_tub` nose), **`NO. 14` sector arms on `NO. 22` brass standoffs**, `NO. 15` tie rod & drag link, `NO. 16` knuckles, `NO. 4` foam bumper, and flat `3S 18650` battery (`X ∈ [26.5, 82.5 mm]`).
   - Anchoring to `exo_lower_tub`: `4×` printable **`exo_rear_spacer_27mm`** (`27.0 mm`, `7.6 × 7.6 × 27.0 mm`) atop `3.0 mm` `NO. 6` motor bracket feet (`Z = 24 → 51 mm`) + **`6×` stock `30.0 mm` brass standoffs (`NO. 23`)** on bare `NO. 1` holes (`(59.44, ±39.35)`, `(95.5, ±29.0)`, `(120.5, ±29.0)`).
@@ -21,21 +21,22 @@ Parametric CAD source for the AMR v2 chassis built in **`build123d` (`v0.13.0`, 
   - Also integrates the **`KCD11` `NO. 34` mini rocker switch (`13.75 × 9.0 mm` cutout)** on the right `-Y` wing (`(65.0, -66.5)`), `Raspberry Pi Pico` (`4× M2` at `(-15.5, 0.0)`), dual `5V` buck converters (`X = 46.0`, `±11.0`), `MPU6050` (`(77.0, 0.0)`), central encoder plug & servo wire pass-through slots, and **`4×` `30.0 mm` integral `45°`-buttressed exo-pillars** at `(-2.0, ±48.0)` and `(101.5, ±47.5)`.
 - **Level 2 — `exo_upper_deck` (`171.5 × 159.6 × 38.5 mm`, `91.6 g` PETG, `Z = 84.0–122.5 mm`)**:
   - Wide over-wheel rover deck carrying **`NVIDIA Jetson Nano 2GB` (`P3542`, `X ∈ [18.0, 98.0 mm]`, heatsink top `Z = 119.5 mm`)** over dual underside cooling vents, plus **`4×` `35.5 mm` roof exo-pillars** (`(4.0, ±55.5)` & `(95.0, ±55.5)`) placed outboard of `Y = ±50.0` so long side windows remain open for `J5` MIPI-CSI2 and `J6` 40-pin GPIO access.
-  - **Flush Rear Transverse Wi-Fi Spoiler (`TP-Link Archer T2U Plus AC600`)**: Pocket at `X ∈ [-32.5, -9.0 mm]` seats the `46 × 18 × 12 mm` USB body (`Y ∈ [+31.5, +77.5 mm]`) with short USB 2.0 pigtail routing forward through the open center trunk (`(7.5, 0.0)`), while the `155 mm` `5 dBi` paddle folds transversely across `Y ∈ [-77.5, +77.5 mm]` (`13.5 mm` inside `±91 mm` tires, **`47.5 mm` below the `Z = 152.5 mm` LiDAR scan plane**) onto a `-Y` tip cradle block with zip-tie slots.
-  - **Universal Forward Camera Nose (`Pi Cam V2` today → `RealSense D435i` later)**: Shared `CAM_BAY_REAR_M3` (`(112.5, ±22.5)`), `CAM_BAY_FRONT_M3` (`(131.0, ±18.0)`), `1/4"-20` tripod hole (`(131.0, 0.0)`), and `CAM_FFC_SLOT` (`(104.5, 0.0)`) accept [`stl/camera_v2_mount.stl`](stl/camera_v2_mount.stl) (`35.64 mm` below scan plane) or [`stl/realsense_d435i_mount.stl`](stl/realsense_d435i_mount.stl) (`40.50 mm` below scan plane, use `M3 × 5 mm` rear screws) without reprinting `exo_upper_deck`.
-- **Level 3 — `exo_lidar_crown` (`124.0 × 120.0 × 6.0 mm`, `50.4 g` PETG, `Z = 122.5–128.5 mm`)**:
-  - Cyber-orange top bridge with outer Jetson heatsink exhaust louvers (`±45.0 mm`), `Ø33.6 mm` motor + connector keyhole centered at `X = 1.0 mm` (motor tail `X ∈ [-15.0, +17.0]`, strictly behind Jetson `X = 18.0` and `2.5 mm` above the rear Wi-Fi paddle), and **`4×` `3.0 mm` integral `M2.5` bosses (`Ø6.6 mm` OD)** mounting the `RPLIDAR A1M8` directly with **0 mm separate metal risers**.
+  - **Flush Rear Transverse Wi-Fi Spoiler (`TP-Link Archer T2U Plus AC600`)**: Pocket at `X ∈ [-32.5, -9.0 mm]` seats the `46 × 18 × 12 mm` USB body (`Y ∈ [+31.5, +77.5 mm]`) with short USB 2.0 pigtail routing forward through the open center trunk (`(7.5, 0.0)`), while the `155 mm` `5 dBi` paddle folds transversely across `Y ∈ [-77.5, +77.5 mm]` (`13.5 mm` inside `±91 mm` tires, **`69.50 mm` below the `Z = 174.5 mm` LiDAR scan plane**) onto a `-Y` tip cradle block with zip-tie slots.
+  - **Universal Forward Camera Nose (`Pi Cam V2` today → `RealSense D435i` later)**: Shared `CAM_BAY_REAR_M3` (`(112.5, ±22.5)`), `CAM_BAY_FRONT_M3` (`(131.0, ±18.0)`), `1/4"-20` tripod hole (`(131.0, 0.0)`), and `CAM_FFC_SLOT` (`(104.5, 0.0)`) accept [`stl/camera_v2_mount.stl`](stl/camera_v2_mount.stl) (`57.64 mm` below scan plane) or [`stl/realsense_d435i_mount.stl`](stl/realsense_d435i_mount.stl) (`62.50 mm` below scan plane, use `M3 × 5 mm` rear screws) without reprinting `exo_upper_deck`.
+- **Level 3 — `exo_lidar_crown` (`114.0 × 120.0 × 5.0 mm`, `48.6 g` PETG, `Z = 122.5–125.5 mm` flat floor)**:
+  - Cyber-orange solid insulating top deck with outer Jetson heatsink exhaust louvers (`±45.0 mm`), compact rear cable slot (`(6.0, 0.0)`, `12 × 18 mm` behind Jetson `X = 18.0 mm`), and **`4× M2.5` mounting holes** (`(86.0, ±28.0)` & `(16.0, ±20.0)`).
+  - The **`RPLIDAR A1M8-R5`** (`96.74 × 70.28 × 55.0 mm` teardrop) stands directly on its **`4×` factory `24.5 mm` integral legs** on the flat `Z = 125.5 mm` deck so its underside motor (`Z = 129.0 mm`) and exposed green PCB stay completely above the crown—keeping the Jetson rear I/O bay 100% open for cables and the `CP2102` USB adapter.
 
 ---
 
 ## Automated B-Rep & Bambu Lab A1 mini Printability Audit
 
 Verified inside `build123d-mcp` (`validate` + `analyze_printability`, `build_volume="180 180 180"`, `support_angle=45`, `0.4 mm` nozzle) and [`src/build_all.py`](src/build_all.py):
-- **Zero 3D B-Rep Interference (`0.0 mm³`)**: All pairwise checks pass across BOTH camera modes (`pi_cam_v2`, `realsense_d435i`) and `steer_deg ∈ {0.0, +25.2°, -25.2°}`, with all 16 structural wall margins `>= 2.15 mm`.
+- **Zero 3D B-Rep Interference (`0.0 mm³`)**: All pairwise checks pass across BOTH camera modes (`pi_cam_v2`, `realsense_d435i`) and `steer_deg ∈ {0.0, +25.2°, -25.2°}`, with all 17 structural wall margins `>= 2.29 mm`.
 - **`Validity gate: PASS`** (`watertight_manifold: true`, `brep_valid: true`) on all 6 printable PETG parts:
   - `exo_lower_tub.step` (`155.0 × 149.0 × 33.0 mm`): **`0 findings`** — support-free flat print
   - `exo_upper_deck.step` (`171.5 × 159.6 × 38.5 mm`): **`0 findings`** — support-free flat print
-  - `exo_lidar_crown.step` (`124.0 × 120.0 × 6.0 mm`): **`0 findings`** — support-free flat print
+  - `exo_lidar_crown.step` (`114.0 × 120.0 × 5.0 mm`): **`0 findings`** — support-free flat print
   - `camera_v2_mount.step` (`27.5 × 56.0 × 31.5 mm`): `1 info` (`3.0 mm` bridge — no support needed)
   - `realsense_d435i_mount.step` (`10.5 × 57.0 × 19.5 mm`): `2 info` (`2.0 mm` bridge — no support needed)
   - `exo_rear_spacer_27mm.step` (`7.6 × 7.6 × 27.0 mm`): `1 warning` (enable slicer outer brim for small `37 mm²` bed contact)

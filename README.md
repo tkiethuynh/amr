@@ -1,17 +1,17 @@
 # AMR (Autonomous Mobile Robot)
 
-Ackermann-steering Autonomous Mobile Robot built with an NVIDIA Jetson Nano 2GB, SLAMTEC RPLIDAR A1, dual rear drive motors with Hall encoders, and dual TI `LMD18200` (`LM18200`) H-bridge motor drivers inside a **Low-Profile Sculpted Open Exo-Cage (`158.5 mm` total height)**.
+Ackermann-steering Autonomous Mobile Robot built with an NVIDIA Jetson Nano 2GB, SLAMTEC RPLIDAR A1M8-R5, dual rear drive motors with Hall encoders, and dual TI `LMD18200` (`LM18200`) H-bridge motor drivers inside a **Low-Profile Sculpted Open Exo-Cage (`180.5 mm` total height)**.
 
 ## Hardware Stack
 
 | Subsystem | Component | Key Specs |
 | :--- | :--- | :--- |
 | **Compute** | NVIDIA Jetson Nano 2GB Developer Kit | `5V⎓3A` USB-C, 40-pin `3.3V` GPIO/I2C/UART, MIPI-CSI2 (`J5`), `exo_upper_deck` (`Z = 91–119.5 mm`) |
-| **Wi-Fi** | TP-Link Archer T2U Plus AC600 | Dual-band `2.4/5 GHz` USB 2.0 (`Realtek RTL8821AU`), `5 dBi` paddle tucked in flush rear transverse tail spoiler (`Y ∈ [-77.5, +77.5 mm]`, `47.5 mm` below LiDAR scan) |
+| **Wi-Fi** | TP-Link Archer T2U Plus AC600 | Dual-band `2.4/5 GHz` USB 2.0 (`Realtek RTL8821AU`), `5 dBi` paddle tucked in flush rear transverse tail spoiler (`Y ∈ [-77.5, +77.5 mm]`, `69.5 mm` below LiDAR scan) |
 | **Low-Level MCU** | Raspberry Pi Pico (`RP2040`) | `20 kHz` motor PWM, `50 Hz` servo PWM, `2×` encoder ISRs, USB-CDC to Jetson (`exo_lower_tub`) |
 | **IMU** | MPU6050 (`I2C0`) | 6-axis accel/gyro on Pico `GP16`/`GP17` (`100–200 Hz`, `exo_lower_tub` centerline) |
-| **Camera** | Raspberry Pi Camera V2 (`IMX219`) / future RealSense `D435i` | Modular forward camera bay on `exo_upper_deck` (`camera_v2_mount.stl` today → `realsense_d435i_mount.stl` later, `35.6–40.5 mm` below LiDAR scan) |
-| **LiDAR** | SLAMTEC RPLIDAR A1 (`A1M8`) | 360° 2D laser scanner mounted directly on `exo_lidar_crown` integral `3 mm` bosses (`scan Z = 152.5 mm`, turret top `Z = 158.5 mm`) |
+| **Camera** | Raspberry Pi Camera V2 (`IMX219`) / future RealSense `D435i` | Modular forward camera bay on `exo_upper_deck` (`camera_v2_mount.stl` today → `realsense_d435i_mount.stl` later, `57.6–62.5 mm` below LiDAR scan) |
+| **LiDAR** | SLAMTEC RPLIDAR A1 (`A1M8-R5`) | `96.74 × 70.28 × 55.0 mm` teardrop with `4×` factory `24.5 mm` legs mounted flat on insulating `exo_lidar_crown` (`scan Z = 174.5 mm`, turret top `Z = 180.5 mm`) |
 | **Motor Drivers (×2)** | `LM18200` / `TI LMD18200T` Green PCB Modules | `59.0 × 34.5 mm` PCB with dual 4-pin `5.08 mm` screw terminals & 7-fin heatsink (`12–55V`, `3A` cont. / `6A` peak, mounted on `exo_lower_tub` `45°` diagonal M3 slots) |
 | **Drive Motors (×2)** | `RS365` DC Geared Motors + Hall Encoders (`NO. 5`) | `6–14.4V`, `1:4.5` gearbox (`54T` `NO. 7`), `24 CPR` single-channel Hall (`108/wheel rev`, `PA2.0-6P` cable, needs external pull-up `NO. 33`) |
 | **Steering** | Front Ackermann `MG996R` Servo (`NO. 11`) | `4.5–6V`, `500–800mA`, `10 kg/cm`, horizontal on `NO. 13` L-brackets on flat `2 mm` metal base (`NO. 1`), upward horn (`NO. 12`), `NO. 14` sector arms on `NO. 22` standoffs |

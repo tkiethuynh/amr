@@ -175,13 +175,14 @@ EXO_UPPER_Z_BOT = EXO_LOWER_Z_TOP + EXO_LOWER_PILLAR_H  # 84.0 mm
 EXO_UPPER_Z_TOP = EXO_UPPER_Z_BOT + EXO_FLOOR_T         # 87.0 mm
 EXO_UPPER_PILLAR_H = 35.5                           # Clear vertical space 87..122.5 mm (Jetson top = 119.5 mm)
 
-# Level 3: exo_lidar_crown (Plate Z = 122.5..125.5 mm, Bosses to 128.5 mm -> 6.0 mm print height)
+# Level 3: exo_lidar_crown (Solid 3.0 mm insulating bridge Z = 122.5..125.5 mm + 2.0 mm outer ribs)
 EXO_CROWN_Z_BOT = EXO_UPPER_Z_TOP + EXO_UPPER_PILLAR_H  # 122.5 mm
 EXO_CROWN_T = 3.0
-LIDAR_BOSS_H = 3.0
-LIDAR_BASE_Z = EXO_CROWN_Z_BOT + EXO_CROWN_T + LIDAR_BOSS_H  # 128.5 mm
-LIDAR_SCAN_Z = LIDAR_BASE_Z + 24.0                  # 152.5 mm (-41.5 mm vs v1)
-LIDAR_TOP_Z = LIDAR_BASE_Z + 30.0                   # 158.5 mm (-45.5 mm vs v1)
+LIDAR_BOSS_H = 0.0                                  # RPLIDAR A1M8-R5 stands directly on its 4 integral legs
+LIDAR_BASE_Z = EXO_CROWN_Z_BOT + EXO_CROWN_T + LIDAR_BOSS_H  # 125.5 mm (A1M8-R5 leg feet on flat crown top)
+LIDAR_LEG_H = 24.5                                  # 4x factory integral legs Z = 125.5..150.0 mm
+LIDAR_SCAN_Z = LIDAR_BASE_Z + 49.0                  # 174.5 mm (-19.5 mm vs v1)
+LIDAR_TOP_Z = LIDAR_BASE_Z + 55.0                   # 180.5 mm (-23.5 mm vs v1)
 
 # ---------------------------------------------------------------------------
 # Level 1: exo_lower_tub Footprint, Mounting Slots & Electronics (Z_top = 54.0 mm)
@@ -349,22 +350,19 @@ D435_HEIGHT_Z = 25.0                                # Z_world = 87.0..112.0 mm (
 D435_X_BACK = 118.5                                 # Rear brace wall at X in [115.5, 118.5]
 
 # ---------------------------------------------------------------------------
-# Level 3: exo_lidar_crown (124.0 x 120.0 x 6.0 mm direct-mount bridge)
+# Level 3: exo_lidar_crown (114.0 x 120.0 x 5.0 mm flat insulating deck for RPLIDAR A1M8-R5)
 # ---------------------------------------------------------------------------
-EXO_CROWN_X_MIN = -20.0
-EXO_CROWN_X_MAX = 104.0                             # 124.0 mm length (<= 180 mm)
+EXO_CROWN_X_MIN = -10.0
+EXO_CROWN_X_MAX = 104.0                             # 114.0 mm length (<= 180 mm)
 EXO_CROWN_HALF_Y = 60.0                             # 120.0 mm width (<= 180 mm)
 
-LIDAR_CX = 46.5                                     # Scan turret center
-LIDAR_RISER_H = 0.0                                 # Mounted directly on 3 mm integral crown bosses!
+LIDAR_CX = 58.0                                     # Scan turret center (teardrop X in [-3.6, +93.14])
+LIDAR_RISER_H = 0.0                                 # Factory A1M8-R5 legs sit directly on flat crown Z = 125.5
 LIDAR_RISER_HOLES = [
-    (LIDAR_CX + 28.0, -28.0),                       # (74.5, +/-28.0)
+    (LIDAR_CX + 28.0, -28.0),                       # (86.0, +/-28.0) front leg pair (56.0 mm span)
     (LIDAR_CX + 28.0, 28.0),
-    (LIDAR_CX - 42.0, -20.0),                       # (4.5, +/-20.0)
+    (LIDAR_CX - 42.0, -20.0),                       # (16.0, +/-20.0) rear leg pair (40.0 mm span)
     (LIDAR_CX - 42.0, 20.0),
 ]
-LIDAR_MOTOR_CX = LIDAR_CX - 45.5                    # +1.0 mm -> X_motor in [-15.0, +17.0] (behind Jetson X=18!)
-LIDAR_MOTOR_D = 33.6                                # Keyhole clearance for Phi32 mm motor
-LIDAR_CABLE_CX = LIDAR_CX - 23.7                    # +22.8 mm
-LIDAR_KEYHOLE_X_MAX = LIDAR_CABLE_CX + 8.2          # +31.0 mm (21 mm wide neck)
-LIDAR_KEYHOLE_W = 21.0
+LIDAR_MOTOR_CX = LIDAR_CX - 45.5                    # +12.5 mm -> motor bottom at Z = 129.0 mm (above crown!)
+LIDAR_CABLE_SLOT = (6.0, 0.0, 12.0, 18.0, 3.0)      # Compact rear slot (X in [0..12], behind Jetson X = 18!)

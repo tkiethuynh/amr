@@ -57,10 +57,10 @@
 
 - **Port:** Connect the **Raspberry Pi Camera Module V2 (`IMX219`)** directly to **`J5`** on the Jetson Nano 2GB (`exo_upper_deck`, routing the FFC ribbon under the `camera_v2_mount` `45°` arch and down through `CAM_FFC_SLOT` at `(104.5, 0.0)`).
 - **Ribbon Orientation:** Insert the CSI flex cable with the **metal contacts facing toward the center of the Jetson board**.
-- **Placement:** Mount at the front camera bay of `exo_upper_deck` (`Z_max = 116.86 mm` for Pi Cam V2 or `112.0 mm` for D435i — `35.6–40.5 mm` below the `Z = 152.5 mm` RPLIDAR scan plane).
+- **Placement:** Mount at the front camera bay of `exo_upper_deck` (`Z_max = 116.86 mm` for Pi Cam V2 or `112.0 mm` for D435i — `57.6–62.5 mm` below the `Z = 174.5 mm` RPLIDAR `A1M8-R5` scan plane).
 
 ---
 
 ## 4. Sensor & Servo Orientation Notes (`URDF` Alignment)
-- **RPLIDAR A1M8 (`laser_frame`):** Mounted directly on `exo_lidar_crown` `3.0 mm` integral bosses with its motor tail oriented rearward (`X = 1.0 mm`, behind Jetson `X = 18.0`). Per `SLAMTEC_RPLIDAR_SDK_Manual_v1.0.pdf` Fig. 2-3, raw CW `0°` points out the **round scanner nose** (`+X` forward, `180°` at the motor tail), which `sllidar_ros2`/`rplidar_ros` mirrors CW→CCW; verify forward `angle = 0 rad` in `rviz2` before locking `lidar_yaw`.
+- **RPLIDAR A1M8-R5 (`laser_frame`):** Stands flat on its `4×` factory `24.5 mm` legs atop `exo_lidar_crown` (`Z = 125.5 mm`); route the 7-pin cable down through the rear crown slot (`(6.0, 0.0)`) to the `CP2102` USB adapter in the open rear bay behind Jetson `J10`. Per `SLAMTEC_RPLIDAR_SDK_Manual_v1.0.pdf` Fig. 2-3, raw CW `0°` points out the **round scanner nose** (`+X` forward, `180°` at the motor tail), which `sllidar_ros2`/`rplidar_ros` mirrors CW→CCW; verify forward `angle = 0 rad` in `rviz2` before locking `lidar_yaw`.
 - **Steering Servo (`GP14`):** Mount `MG996R` (`NO. 11`) horizontally on `2×` L-brackets (`NO. 13`) bolted to the flat `2 mm` metal base (`NO. 1`), with the plastic horn (`NO. 12`) pointing upward (`+Z`, ahead of `exo_lower_tub` front nose `124.5 mm`) and ball-joint tie rods (`NO. 15`) driving the steering knuckles (`NO. 16`). `PicoBridgeSystem` maps `ackermann_steering_controller` $(\delta_L, \delta_R)$ commands to centerline $\delta_c$ on `GP14` (`±0.373 rad` centerline for `0.35 m` turning radius).

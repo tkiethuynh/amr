@@ -236,12 +236,12 @@ def make_exo_upper_deck(z_offset: float = 0.0) -> b3d.Part:
 
 
 def make_exo_lidar_crown(z_offset: float = 0.0) -> b3d.Part:
-    """Level 3 cyber-orange RPLIDAR A1M8 Exo-Crown with 3.0 mm integral bosses & motor keyhole."""
+    """Level 3 cyber-orange solid insulating Exo-Crown for RPLIDAR A1M8-R5 (114.0 x 120.0 x 5.0 mm)."""
     t = p.EXO_CROWN_T
     cx = (p.EXO_CROWN_X_MIN + p.EXO_CROWN_X_MAX) / 2.0
     len_x = p.EXO_CROWN_X_MAX - p.EXO_CROWN_X_MIN
     with b3d.BuildPart() as bp:
-        # 1. Flat 3.0 mm crown plate
+        # 1. Flat 3.0 mm solid insulating crown plate (no bottom motor cutout needed for A1M8-R5!)
         with b3d.BuildSketch():
             with b3d.Locations((cx, 0.0)):
                 b3d.RectangleRounded(len_x, 2.0 * p.EXO_CROWN_HALF_Y, 4.5)
@@ -250,32 +250,24 @@ def make_exo_lidar_crown(z_offset: float = 0.0) -> b3d.Part:
             with b3d.Locations(*p.EXO_UPPER_TO_CROWN_BOLTS):
                 b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
 
-            # RPLIDAR A1M8 motor & connector keyhole (motor CX = 2.5 -> strictly behind Jetson X = 20!)
-            with b3d.Locations((p.LIDAR_MOTOR_CX, 0.0)):
-                b3d.Circle(radius=p.LIDAR_MOTOR_D / 2.0, mode=b3d.Mode.SUBTRACT)
-            neck_len = p.LIDAR_KEYHOLE_X_MAX - p.LIDAR_MOTOR_CX
-            neck_cx = (p.LIDAR_MOTOR_CX + p.LIDAR_KEYHOLE_X_MAX) / 2.0
-            _subtract_slot(neck_cx, 0.0, neck_len, p.LIDAR_KEYHOLE_W, 3.0)
+            # 4x M2.5 RPLIDAR A1M8-R5 factory leg mounting holes ((86, +/-28) & (16, +/-20))
+            with b3d.Locations(*p.LIDAR_RISER_HOLES):
+                b3d.Circle(radius=p.M25_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
 
-            # Outer Jetson heatsink convection louvers (outside RPLIDAR 70.3 mm base)
+            # Compact rear cable slot for 7-pin A1M8-R5 harness down to CP2102 USB adapter
+            _subtract_slot(*p.LIDAR_CABLE_SLOT)
+
+            # Outer Jetson heatsink convection louvers (outside A1M8-R5 70.3 mm teardrop)
             for sy in (-1.0, 1.0):
                 _subtract_slot(49.5, sy * 45.0, 54.0, 8.5, 2.5)
         b3d.extrude(amount=t)
 
-        # 2. Longitudinal top stiffening ribs + 4x integral 3.0 mm M2.5 mounting bosses (0 mm metal risers!)
+        # 2. Longitudinal top stiffening ribs (Z = 3.0..5.0 mm, strictly outside A1M8-R5 teardrop)
         with b3d.BuildSketch(b3d.Plane.XY.offset(t)):
             for sy in (-1.0, 1.0):
                 with b3d.Locations((49.5, sy * 53.0)):
                     b3d.RectangleRounded(68.0, 3.0, 1.0)
-            with b3d.Locations(*p.LIDAR_RISER_HOLES):
-                b3d.Circle(radius=3.3)
-        b3d.extrude(amount=p.LIDAR_BOSS_H)
-
-        # 3. Drill 4x M2.5 RPLIDAR mounting through-holes
-        with b3d.BuildSketch():
-            with b3d.Locations(*p.LIDAR_RISER_HOLES):
-                b3d.Circle(radius=p.M25_HOLE_D / 2.0)
-        b3d.extrude(amount=t + p.LIDAR_BOSS_H + 1.0, mode=b3d.Mode.SUBTRACT)
+        b3d.extrude(amount=2.0)
 
     part = bp.part
     if z_offset != 0.0:
@@ -320,7 +312,7 @@ def make_exo_electronics_refs(camera_mode: str = "pi_cam_v2") -> Dict[str, b3d.S
         refs["camera_mount"] = make_realsense_d435i_mount(z_offset=l2_top)
         refs["camera"] = make_realsense_d435i(p.D435_X_BACK, l2_top)
 
-    # 4. Level-3 RPLIDAR A1M8 directly atop exo_lidar_crown bosses (Z_base = 128.5, scan Z = 152.5, top = 158.5 mm)
+    # 4. Level-3 RPLIDAR A1M8-R5 standing on its 4 integral legs on flat exo_lidar_crown (Z_base = 125.5, scan = 174.5, top = 180.5 mm)
     refs["rplidar_a1m8"] = make_rplidar_a1m8(p.LIDAR_BASE_Z)
 
     return refs
