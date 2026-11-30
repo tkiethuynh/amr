@@ -328,35 +328,96 @@ def make_realsense_d435i(x_back: float, z_bottom: float) -> b3d.Compound:
 
 
 def make_wifi_archer_t2u_plus(z_deck_top: float) -> b3d.Compound:
-    """TP-Link Archer T2U Plus AC600 seated flush transversely in rear spoiler pocket of exo_upper_deck.
+    """TP-Link Archer T2U Plus AC600 (57.8 x 18.0 x 173.4 mm) plugged directly into Jetson J10 upper USB 2.0.
 
-    Dongle body occupies Y in [+31.5, +77.5], X in [-29.8, -11.8], Z in [87.0, 99.0].
-    The 155 mm 5 dBi paddle folds across -Y (Y in [-77.5, +77.5], Z in [100.0, 105.0]), staying
-    13.5 mm inside the rear tires (+/-91 mm) and 47.5 mm below the Z = 152.5 mm LiDAR scan plane.
+    Pointing rearward (-X) from J10 (Z_port = 103.0 mm) with its 5 dBi whip tilted 90 deg vertically (+Z):
+    hinge sits at X = -22.5 mm (7.5 mm behind exo_lidar_crown, 5.0 mm inside -32.5 mm rear tires).
     """
     parts: list[b3d.Shape] = []
-    cy_body = p.T2U_BODY_Y0 + p.T2U_BODY_LEN / 2.0      # +54.5 mm
-    cz_body = z_deck_top + p.T2U_THICK_Z / 2.0          # 93.0 mm
+    z_port = z_deck_top + p.JETSON_STANDOFF_H + p.T2U_PORT_Z_OFFSET   # 103.0 mm
+    x_front = p.JETSON_X_MIN - p.T2U_PORT_GAP_X                       # 17.8 mm (0.2 mm off J10)
+    x_body_rear = x_front - p.T2U_BODY_LEN_X                          # -17.0 mm
 
-    body = b3d.Pos(p.T2U_CX, cy_body, cz_body) * b3d.Box(p.T2U_WID_X, p.T2U_BODY_LEN, p.T2U_THICK_Z)
-    parts.append(_color_part(body, "t2u_plus_body", (0.12, 0.13, 0.15)))
+    # 1. Faceted black dongle housing extruded +X from x_body_rear to x_front
+    yz_plane = b3d.Plane(origin=(x_body_rear, p.T2U_PORT_Y, z_port), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
+    hw = p.T2U_BODY_WID_Y / 2.0
+    ht = p.T2U_BODY_THICK_Z / 2.0
+    bev = 2.5
+    with b3d.BuildPart() as bp_body:
+        with b3d.BuildSketch(yz_plane):
+            b3d.Polygon(
+                [
+                    (-hw, -(ht - bev)),
+                    (-(hw - bev), -ht),
+                    (hw - bev, -ht),
+                    (hw, -(ht - bev)),
+                    (hw, ht - bev),
+                    (hw - bev, ht),
+                    (-(hw - bev), ht),
+                    (-hw, ht - bev),
+                ],
+                align=None,
+            )
+        b3d.extrude(amount=p.T2U_BODY_LEN_X)
+    parts.append(_color_part(bp_body.part, "t2u_plus_body", (0.12, 0.13, 0.15)))
 
-    plug = b3d.Pos(p.T2U_CX, p.T2U_BODY_Y0 - p.T2U_PLUG_LEN / 2.0, cz_body) * b3d.Box(
-        12.0, p.T2U_PLUG_LEN, 4.5
+    # 2. 180-deg swivel collar + 90-deg hinge knuckle
+    collar = b3d.Pos(x_body_rear - 1.25, p.T2U_PORT_Y, z_port) * b3d.Cylinder(
+        radius=4.8, height=2.5, rotation=(0, 90, 0)
     )
-    boot = b3d.Pos(p.T2U_CX + 6.5, p.T2U_BODY_Y0 - p.T2U_PLUG_LEN - 6.0, cz_body) * b3d.Box(
-        14.0, 12.0, 8.5
-    )
-    parts.append(_color_part(plug, "t2u_plus_usb_plug", (0.78, 0.80, 0.84)))
-    parts.append(_color_part(boot, "t2u_plus_pigtail_boot", (0.20, 0.21, 0.24)))
+    hinge = b3d.Pos(p.T2U_HINGE_CX, p.T2U_PORT_Y, z_port) * b3d.Sphere(radius=p.T2U_ANT_BASE_D / 2.0)
+    parts.append(_color_part(collar, "t2u_plus_swivel_collar", (0.16, 0.17, 0.20)))
+    parts.append(_color_part(hinge, "t2u_plus_hinge", (0.15, 0.16, 0.19)))
 
-    # Articulating hinge barrel at +Y end + 155 mm 5 dBi flat paddle spanning Y in [-77.5, +77.5]
-    z_ant_ctr = z_deck_top + p.T2U_THICK_Z + 1.0 + p.T2U_ANT_THICK_Z / 2.0   # 102.5 mm
-    hinge = b3d.Pos(p.T2U_CX, p.T2U_BODY_Y0 + p.T2U_BODY_LEN - 2.0, z_ant_ctr - 1.0) * b3d.Cylinder(
-        radius=3.0, height=p.T2U_ANT_WID_X, rotation=(0, 90, 0)
+    # 3. Tapered vertical 5 dBi antenna whip + rounded cap (top at Z = 270.4 mm)
+    z_tip = (z_port - ht) + p.T2U_ANT_TOTAL_H
+    r_base = p.T2U_ANT_BASE_D / 2.0
+    r_tip = p.T2U_ANT_TIP_D / 2.0
+    h_cone = (z_tip - r_tip) - z_port
+    cone = b3d.Pos(p.T2U_HINGE_CX, p.T2U_PORT_Y, z_port) * b3d.Cone(
+        bottom_radius=r_base,
+        top_radius=r_tip,
+        height=h_cone,
+        align=(b3d.Align.CENTER, b3d.Align.CENTER, b3d.Align.MIN),
     )
-    paddle = b3d.Pos(p.T2U_CX, 0.0, z_ant_ctr) * b3d.Box(p.T2U_ANT_WID_X, p.T2U_ANT_LEN, p.T2U_ANT_THICK_Z)
-    parts.append(_color_part(hinge, "t2u_plus_hinge", (0.16, 0.17, 0.20)))
-    parts.append(_color_part(paddle, "t2u_plus_antenna_5dbi", (0.10, 0.11, 0.13)))
+    cap = b3d.Pos(p.T2U_HINGE_CX, p.T2U_PORT_Y, z_tip - r_tip) * b3d.Sphere(radius=r_tip)
+    parts.append(_color_part(cone, "t2u_plus_antenna_5dbi", (0.10, 0.11, 0.13)))
+    parts.append(_color_part(cap, "t2u_plus_antenna_tip", (0.10, 0.11, 0.13)))
 
     return b3d.Compound(label="TPLink_Archer_T2U_Plus", children=parts)
+
+
+def make_slamtec_usb_adapter(z_crown_top: float) -> b3d.Compound:
+    """Slamtec STC-A0317-R01 (CP2102N RPLIDAR A1M8 USB-UART bridge): 32.0 x 18.0 x 1.6 mm PCB on 1.5 mm rails.
+
+    7-pin 1.25 mm Molex PicoBlade socket faces +X toward RPLIDAR; Micro-USB faces -X toward Jetson J10.
+    """
+    cx, cy = p.STC_ADAPTER_CX, p.STC_ADAPTER_CY
+    z_pcb = z_crown_top + p.STC_ADAPTER_STANDOFF_H       # 127.0 mm
+    z_pcb_top = z_pcb + p.STC_ADAPTER_PCB_T              # 128.6 mm
+    parts: list[b3d.Shape] = []
+
+    with b3d.BuildPart() as bp_pcb:
+        with b3d.BuildSketch(b3d.Plane.XY.offset(z_pcb)):
+            with b3d.Locations((cx, cy)):
+                b3d.RectangleRounded(p.STC_ADAPTER_LEN_X, p.STC_ADAPTER_WID_Y, 1.5)
+            with b3d.Locations(
+                (cx - 11.4, cy - 6.0),
+                (cx - 11.4, cy + 6.0),
+                (cx + 4.6, cy - 6.0),
+                (cx + 4.6, cy + 6.0),
+            ):
+                b3d.Circle(radius=0.9, mode=b3d.Mode.SUBTRACT)
+        b3d.extrude(amount=p.STC_ADAPTER_PCB_T)
+    parts.append(_color_part(bp_pcb.part, "stc_a0317_pcb", (0.09, 0.56, 0.25)))
+
+    cp2102 = b3d.Pos(cx + 2.5, cy, z_pcb_top + 0.45) * b3d.Box(4.0, 4.0, 0.9)
+    jst7 = b3d.Pos(cx + 13.5, cy, z_pcb_top + 2.1) * b3d.Box(4.5, 11.75, 4.2)
+    microusb = b3d.Pos(cx - 13.5, cy, z_pcb_top + 1.4) * b3d.Box(5.5, 7.5, 2.8)
+    led1 = b3d.Pos(cx + 3.5, cy + 5.5, z_pcb_top + 0.4) * b3d.Box(2.0, 1.2, 0.8)
+    parts.append(_color_part(cp2102, "stc_a0317_cp2102", (0.14, 0.14, 0.16)))
+    parts.append(_color_part(jst7, "stc_a0317_jst7", (0.93, 0.92, 0.88)))
+    parts.append(_color_part(microusb, "stc_a0317_microusb", (0.80, 0.82, 0.85)))
+    parts.append(_color_part(led1, "stc_a0317_led", (0.95, 0.65, 0.10)))
+
+    return b3d.Compound(label="Slamtec_STC_A0317_R01", children=parts)

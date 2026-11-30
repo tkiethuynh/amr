@@ -8,8 +8,8 @@ Coordinate convention (ROS REP-103):
 Hardware baseline (calibrated from user's NO. 1-NO. 34 kit, 2D drawings, and PCB photos):
   - NO. 1: Stock 2.0 mm flat stamped metal lower base plate (holes only; zero steel drilling)
   - exo_lower_tub: Replaces stock acrylic NO. 2 (Z = 51..54 mm floor + 30 mm sculpted corner pillars)
-  - exo_upper_deck: Wide rover compute/camera/Wi-Fi deck (Z = 84..87 mm floor + 35.5 mm roof pillars)
-  - exo_lidar_crown: Direct-mount RPLIDAR A1M8 bridge (Z = 122.5..128.5 mm; scan plane Z = 152.5 mm, top = 158.5 mm)
+  - exo_upper_deck: Compact rover compute/camera deck (Z = 84..87 mm floor + 35.5 mm roof pillars)
+  - exo_lidar_crown: Flat insulating RPLIDAR A1M8-R5 + STC-A0317-R01 bridge (Z = 122.5..125.5 mm; scan Z = 174.5 mm, top = 180.5 mm)
   - All 6 printable PETG parts print flat at Z = 0 without supports on a Bambu Lab A1 mini (<= 180 x 180 mm)
 """
 
@@ -160,7 +160,7 @@ NO2_Z_BOT = NO1_Z_TOP + NO2_STANDOFF_H        # 51.0 mm
 
 # ---------------------------------------------------------------------------
 # v2 Low-Profile Sculpted Exo-Cage Stack Heights (Ground = 0)
-# Total height = 158.5 mm (45.5 mm lower than v1 204.0 mm!)
+# Total height = 180.5 mm (RPLIDAR A1M8-R5 scan plane = 174.5 mm, -23.5 mm vs v1)
 # ---------------------------------------------------------------------------
 EXO_FLOOR_T = 3.0
 
@@ -215,7 +215,7 @@ EXO_TUB_MID_SLOT_X = 60.8                           # Covers both 87 mm (59.44) 
 EXO_TUB_MID_SLOT_LEN = 6.5
 EXO_TUB_MID_SLOT_W = 3.3
 
-# Exo-pillars Deck 1 -> Deck 2 (bolts cleanly outside Jetson X in [18, 98] and Wi-Fi tail X <= -9.0)
+# Exo-pillars Deck 1 -> Deck 2 (bolts cleanly outside Jetson X in [18, 98])
 EXO_LOWER_TO_UPPER_BOLTS = [
     (-2.0, -48.0),
     (-2.0, 48.0),
@@ -273,27 +273,22 @@ IMU_MOUNT_HOLES = [
 ]
 
 # ---------------------------------------------------------------------------
-# Level 2: exo_upper_deck (171.5 x 159.6 mm wide rover deck, Z_top = 87.0 mm)
+# Level 2: exo_upper_deck (149.0 x 121.0 mm compact Jetson & camera deck, Z_top = 87.0 mm)
 # ---------------------------------------------------------------------------
-EXO_UPPER_X_MIN = -32.5
-EXO_UPPER_X_MAX = 139.0                             # 171.5 mm length (<= 180 mm A1 mini bed)
-EXO_UPPER_TAIL_HALF_Y = 79.8                        # 159.6 mm transverse Wi-Fi spoiler width (<= 180 mm)
-EXO_UPPER_MID_HALF_Y = 60.5
+EXO_UPPER_X_MIN = -10.0                             # Aligned with exo_lidar_crown X_min; exposes Pico behind -10 mm
+EXO_UPPER_X_MAX = 139.0                             # 149.0 mm length (<= 180 mm A1 mini bed)
+EXO_UPPER_MID_HALF_Y = 60.5                         # 121.0 mm width (<= 180 mm A1 mini bed)
 EXO_UPPER_NOSE_HALF_Y = 46.0
 
 EXO_UPPER_OUTLINE_PTS = [
-    (EXO_UPPER_X_MIN, -EXO_UPPER_TAIL_HALF_Y),
-    (-9.0, -EXO_UPPER_TAIL_HALF_Y),
-    (0.0, -EXO_UPPER_MID_HALF_Y),
+    (EXO_UPPER_X_MIN, -EXO_UPPER_MID_HALF_Y),
     (103.5, -EXO_UPPER_MID_HALF_Y),
     (115.0, -EXO_UPPER_NOSE_HALF_Y),
     (EXO_UPPER_X_MAX, -EXO_UPPER_NOSE_HALF_Y),
     (EXO_UPPER_X_MAX, EXO_UPPER_NOSE_HALF_Y),
     (115.0, EXO_UPPER_NOSE_HALF_Y),
     (103.5, EXO_UPPER_MID_HALF_Y),
-    (0.0, EXO_UPPER_MID_HALF_Y),
-    (-9.0, EXO_UPPER_TAIL_HALF_Y),
-    (EXO_UPPER_X_MIN, EXO_UPPER_TAIL_HALF_Y),
+    (EXO_UPPER_X_MIN, EXO_UPPER_MID_HALF_Y),
 ]
 
 # Roof pillars exo_upper_deck -> exo_lidar_crown (strictly outboard of Jetson Y = +/-50.0)
@@ -317,17 +312,18 @@ EXO_UPPER_COOLING_SLOTS = [
 ]
 EXO_UPPER_REAR_SLOT = (7.5, 0.0, 11.0, 34.0, 3.0)   # Clean cable trunk up to Jetson/Pico
 
-# Flush Rear Transverse TP-Link Archer T2U Plus AC600 Tail Pocket
-# Dongle body in Y = [+31.5, +77.5], folded 155 mm paddle symmetrically across Y in [-77.5, +77.5]
-T2U_CX = -20.8                                      # Centered in [-30.3, -11.3] pocket channel
-T2U_BODY_Y0 = 31.5                                  # Y in [+31.5, +77.5] (46 mm)
-T2U_BODY_LEN = 46.0
-T2U_PLUG_LEN = 12.0                                 # USB-A plug Y in [+19.5, +31.5]
-T2U_WID_X = 18.0                                    # X in [-29.8, -11.8]
-T2U_THICK_Z = 12.0                                  # Z in [87.0, 99.0]
-T2U_ANT_LEN = 155.0                                 # 5 dBi paddle Y in [-77.5, +77.5] (13.5 mm inside tires!)
-T2U_ANT_WID_X = 16.0                                # X in [-28.8, -12.8]
-T2U_ANT_THICK_Z = 5.0                               # Z in [100.0, 105.0] (47.5 mm below 152.5 scan plane!)
+# Direct Plug-In TP-Link Archer T2U Plus AC600 (57.8 x 18.0 x 173.4 mm official)
+# Plugged into Jetson J10 upper USB 2.0 pointing rearward (-X) with 5 dBi antenna tilted 90 deg vertical (+Z)
+T2U_PORT_Y = 8.0                                    # J10 dual USB 2.0 centerline (leaves J9 USB 3.0 free for D435i)
+T2U_PORT_Z_OFFSET = 12.0                            # Upper J10 port center above Jetson PCB -> Z_world = 103.0 mm
+T2U_PORT_GAP_X = 0.2                                # 0.2 mm B-Rep gap off J10 face (X = 18.0 mm)
+T2U_BODY_LEN_X = 34.8                               # Exposed faceted body X in [-17.0, +17.8 mm]
+T2U_BODY_WID_Y = 18.0                               # Y in [-1.0, +17.0 mm] (clear of J9 USB3 & J3 Ethernet)
+T2U_BODY_THICK_Z = 12.0                             # Z in [97.0, 109.0 mm]
+T2U_HINGE_CX = JETSON_X_MIN - T2U_PORT_GAP_X - T2U_BODY_LEN_X - 5.5   # -22.5 mm (7.5 mm behind crown -10.0)
+T2U_ANT_TOTAL_H = 173.4                             # Official height from body bottom (97.0) to tip (270.4 mm)
+T2U_ANT_BASE_D = 10.0
+T2U_ANT_TIP_D = 7.6
 
 # Universal Forward Camera Nose on exo_upper_deck (Pi Cam V2 today -> RealSense D435i later)
 CAM_FFC_SLOT = (104.5, 0.0, 4.5, 22.0, 1.5)
@@ -350,7 +346,7 @@ D435_HEIGHT_Z = 25.0                                # Z_world = 87.0..112.0 mm (
 D435_X_BACK = 118.5                                 # Rear brace wall at X in [115.5, 118.5]
 
 # ---------------------------------------------------------------------------
-# Level 3: exo_lidar_crown (114.0 x 120.0 x 5.0 mm flat insulating deck for RPLIDAR A1M8-R5)
+# Level 3: exo_lidar_crown (114.0 x 120.0 mm flat insulating deck for RPLIDAR A1M8-R5 + STC-A0317-R01)
 # ---------------------------------------------------------------------------
 EXO_CROWN_X_MIN = -10.0
 EXO_CROWN_X_MAX = 104.0                             # 114.0 mm length (<= 180 mm)
@@ -366,3 +362,18 @@ LIDAR_RISER_HOLES = [
 ]
 LIDAR_MOTOR_CX = LIDAR_CX - 45.5                    # +12.5 mm -> motor bottom at Z = 129.0 mm (above crown!)
 LIDAR_CABLE_SLOT = (6.0, 0.0, 12.0, 18.0, 3.0)      # Compact rear slot (X in [0..12], behind Jetson X = 18!)
+
+# Slamtec STC-A0317-R01 (CP2102N RPLIDAR A1M8 USB-UART Adapter) on +Y rear shoulder of exo_lidar_crown
+STC_ADAPTER_CX = 12.0                               # X in [-4.0, +28.0 mm] (+X 7-pin JST -> RPLIDAR, -X Micro-USB -> Jetson J10)
+STC_ADAPTER_CY = 37.0                               # Y in [+28.0, +46.0 mm] (+Y rear shoulder)
+STC_ADAPTER_LEN_X = 32.0
+STC_ADAPTER_WID_Y = 18.0
+STC_ADAPTER_PCB_T = 1.6
+STC_ADAPTER_STANDOFF_H = 1.5                        # 1.5 mm standoff rails -> Z_pcb = 127.0 mm
+STC_TRAY_INNER_X = 33.0                             # 0.5 mm clearance per end (X in [-4.5, +28.5])
+STC_TRAY_INNER_Y = 19.0                             # 0.5 mm clearance per side (Y in [+27.5, +46.5])
+STC_TRAY_WALL_T = 1.8                               # Outer walls X in [-6.3, +30.3], Y in [+25.7, +48.3]
+STC_TRAY_WALL_H = 5.0                               # Vertical L-corner retention walls (Z_local = 3.0..8.0)
+STC_ZIP_SLOTS = [(12.0, 26.4), (12.0, 47.6)]        # 4.5 x 2.2 mm zip-tie slots centered in 8.0 mm mid-wall gap
+EXO_CROWN_LOUVER_CX = 58.0                          # X in [36.0, 80.0] directly above Jetson heatsink [38..96]
+EXO_CROWN_LOUVER_LEN_X = 44.0                       # 5.7 mm ahead of STC outer wall (+30.3)

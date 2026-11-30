@@ -19,24 +19,25 @@ Parametric CAD source for the AMR v2 chassis built in **`build123d` (`v0.13.0`, 
   - Replaces stock acrylic `NO. 2` (`stock_acrylic_plate_no2.step` kept for `stock_kit_assembly` reference).
   - Flared mid-body wings (`±74.5 mm`, strictly between rear `65 mm` tires and full-lock `±25.2°` Ackermann front tires) mount **`2×` green `LM18200` motor drivers** (`59.0 × 34.5 mm`, calibrated from user PCB photos via `LMD18200T` pin span, with `45°` diagonal M3 corner slots covering `50–55 × 26–31 mm` multi-batch pitch on `3.5 mm` standoffs; heatsink top `Z = 82.5 mm < 84.0 mm`).
   - Also integrates the **`KCD11` `NO. 34` mini rocker switch (`13.75 × 9.0 mm` cutout)** on the right `-Y` wing (`(65.0, -66.5)`), `Raspberry Pi Pico` (`4× M2` at `(-15.5, 0.0)`), dual `5V` buck converters (`X = 46.0`, `±11.0`), `MPU6050` (`(77.0, 0.0)`), central encoder plug & servo wire pass-through slots, and **`4×` `30.0 mm` integral `45°`-buttressed exo-pillars** at `(-2.0, ±48.0)` and `(101.5, ±47.5)`.
-- **Level 2 — `exo_upper_deck` (`171.5 × 159.6 × 38.5 mm`, `91.6 g` PETG, `Z = 84.0–122.5 mm`)**:
-  - Wide over-wheel rover deck carrying **`NVIDIA Jetson Nano 2GB` (`P3542`, `X ∈ [18.0, 98.0 mm]`, heatsink top `Z = 119.5 mm`)** over dual underside cooling vents, plus **`4×` `35.5 mm` roof exo-pillars** (`(4.0, ±55.5)` & `(95.0, ±55.5)`) placed outboard of `Y = ±50.0` so long side windows remain open for `J5` MIPI-CSI2 and `J6` 40-pin GPIO access.
-  - **Flush Rear Transverse Wi-Fi Spoiler (`TP-Link Archer T2U Plus AC600`)**: Pocket at `X ∈ [-32.5, -9.0 mm]` seats the `46 × 18 × 12 mm` USB body (`Y ∈ [+31.5, +77.5 mm]`) with short USB 2.0 pigtail routing forward through the open center trunk (`(7.5, 0.0)`), while the `155 mm` `5 dBi` paddle folds transversely across `Y ∈ [-77.5, +77.5 mm]` (`13.5 mm` inside `±91 mm` tires, **`69.50 mm` below the `Z = 174.5 mm` LiDAR scan plane**) onto a `-Y` tip cradle block with zip-tie slots.
+- **Level 2 — `exo_upper_deck` (`149.0 × 121.0 × 38.5 mm`, `67.2 g` PETG, `Z = 84.0–122.5 mm`)**:
+  - Compact rover deck aligned rear-flush with `exo_lidar_crown` (`X_min = -10.0 mm`, leaving the `Raspberry Pi Pico` behind `-10 mm` exposed from above for `BOOTSEL`/Micro-USB access), carrying **`NVIDIA Jetson Nano 2GB` (`P3542`, `X ∈ [18.0, 98.0 mm]`, heatsink top `Z = 119.5 mm`)** over dual underside cooling vents, plus **`4×` `35.5 mm` roof exo-pillars** (`(4.0, ±55.5)` & `(95.0, ±55.5)`) outboard of `Y = ±50.0` so long side windows remain open for `J5` MIPI-CSI2 and `J6` 40-pin GPIO access.
+  - **Direct Plug-In Wi-Fi (`TP-Link Archer T2U Plus AC600`, `57.8 × 18.0 × 173.4 mm`)**: Plugs directly into Jetson `J10` upper USB 2.0 (`Y = +8.0 mm`, `Z = 103.0 mm`, keeping `J9` USB 3.0 free for future `RealSense D435i`) with zero USB pigtail, and tilts its `5 dBi` whip `90°` vertically (`+Z`) at `X = -22.5 mm` (`7.50 mm` behind `exo_lidar_crown`, `5.0 mm` inside `-32.5 mm` rear tires, tip `Z = 270.4 mm`, `~6.4°` rear LiDAR shadow).
   - **Universal Forward Camera Nose (`Pi Cam V2` today → `RealSense D435i` later)**: Shared `CAM_BAY_REAR_M3` (`(112.5, ±22.5)`), `CAM_BAY_FRONT_M3` (`(131.0, ±18.0)`), `1/4"-20` tripod hole (`(131.0, 0.0)`), and `CAM_FFC_SLOT` (`(104.5, 0.0)`) accept [`stl/camera_v2_mount.stl`](stl/camera_v2_mount.stl) (`57.64 mm` below scan plane) or [`stl/realsense_d435i_mount.stl`](stl/realsense_d435i_mount.stl) (`62.50 mm` below scan plane, use `M3 × 5 mm` rear screws) without reprinting `exo_upper_deck`.
-- **Level 3 — `exo_lidar_crown` (`114.0 × 120.0 × 5.0 mm`, `48.6 g` PETG, `Z = 122.5–125.5 mm` flat floor)**:
-  - Cyber-orange solid insulating top deck with outer Jetson heatsink exhaust louvers (`±45.0 mm`), compact rear cable slot (`(6.0, 0.0)`, `12 × 18 mm` behind Jetson `X = 18.0 mm`), and **`4× M2.5` mounting holes** (`(86.0, ±28.0)` & `(16.0, ±20.0)`).
-  - The **`RPLIDAR A1M8-R5`** (`96.74 × 70.28 × 55.0 mm` teardrop) stands directly on its **`4×` factory `24.5 mm` integral legs** on the flat `Z = 125.5 mm` deck so its underside motor (`Z = 129.0 mm`) and exposed green PCB stay completely above the crown—keeping the Jetson rear I/O bay 100% open for cables and the `CP2102` USB adapter.
+- **Level 3 — `exo_lidar_crown` (`114.0 × 120.0 × 8.0 mm`, `50.1 g` PETG, `Z = 122.5–125.5 mm` flat floor)**:
+  - Cyber-orange solid insulating top deck with outer Jetson heatsink exhaust louvers (`X ∈ [36.0, 80.0 mm]`, `±45.0 mm`), compact rear cable slot (`(6.0, 0.0)`, `12 × 18 mm` behind Jetson `X = 18.0 mm`), and **`4× M2.5` mounting holes** (`(86.0, ±28.0)` & `(16.0, ±20.0)`).
+  - The **`RPLIDAR A1M8-R5`** (`96.74 × 70.28 × 55.0 mm` teardrop) stands directly on its **`4×` factory `24.5 mm` integral legs** on the flat `Z = 125.5 mm` deck so its underside motor (`Z = 129.0 mm`) and exposed green PCB stay completely above the crown.
+  - **Integrated `Slamtec STC-A0317-R01` USB Adapter Cradle (`(12.0, +37.0)`)**: `4× 1.5 mm` standoff rails (`Z_pcb = 127.0 mm`, `41.70 mm` below LiDAR scan plane) + `4×` support-free corner L-walls (`5.0 mm` tall) and twin zip-tie slots (`(12.0, 26.4)` / `(12.0, 47.6)`) cradle the `32.0 × 18.0 × 1.6 mm` `CP2102N` board with open `+X` `7-pin 1.25 mm` access to the RPLIDAR and open `-X` `Micro-USB` routing down through the `(6.0, 0.0)` rear slot to Jetson `J10` lower USB 2.0.
 
 ---
 
 ## Automated B-Rep & Bambu Lab A1 mini Printability Audit
 
 Verified inside `build123d-mcp` (`validate` + `analyze_printability`, `build_volume="180 180 180"`, `support_angle=45`, `0.4 mm` nozzle) and [`src/build_all.py`](src/build_all.py):
-- **Zero 3D B-Rep Interference (`0.0 mm³`)**: All pairwise checks pass across BOTH camera modes (`pi_cam_v2`, `realsense_d435i`) and `steer_deg ∈ {0.0, +25.2°, -25.2°}`, with all 17 structural wall margins `>= 2.29 mm`.
+- **Zero 3D B-Rep Interference (`0.0 mm³`)**: All pairwise checks pass across BOTH camera modes (`pi_cam_v2`, `realsense_d435i`) and `steer_deg ∈ {0.0, +25.2°, -25.2°}`, with all 20 structural wall margins `>= 2.29 mm`.
 - **`Validity gate: PASS`** (`watertight_manifold: true`, `brep_valid: true`) on all 6 printable PETG parts:
   - `exo_lower_tub.step` (`155.0 × 149.0 × 33.0 mm`): **`0 findings`** — support-free flat print
-  - `exo_upper_deck.step` (`171.5 × 159.6 × 38.5 mm`): **`0 findings`** — support-free flat print
-  - `exo_lidar_crown.step` (`114.0 × 120.0 × 5.0 mm`): **`0 findings`** — support-free flat print
+  - `exo_upper_deck.step` (`149.0 × 121.0 × 38.5 mm`): **`0 findings`** — support-free flat print
+  - `exo_lidar_crown.step` (`114.0 × 120.0 × 8.0 mm`): **`0 findings`** — support-free flat print
   - `camera_v2_mount.step` (`27.5 × 56.0 × 31.5 mm`): `1 info` (`3.0 mm` bridge — no support needed)
   - `realsense_d435i_mount.step` (`10.5 × 57.0 × 19.5 mm`): `2 info` (`2.0 mm` bridge — no support needed)
   - `exo_rear_spacer_27mm.step` (`7.6 × 7.6 × 27.0 mm`): `1 warning` (enable slicer outer brim for small `37 mm²` bed contact)
@@ -49,7 +50,7 @@ Verified inside `build123d-mcp` (`validate` + `analyze_printability`, `build_vol
 3. **Flush M3 fasteners under `LM18200` (`(35.0, ±44.0)`, `(59.44, ±39.35)`)**: Use low-profile button-head or pan-head M3 screws (`<= 2.0 mm` head height) so PCB bottoms clear screws by `>= 1.5 mm`.
 4. **`NO. 34` `KCD11` mini switch (`13.75 × 9.0 mm`)**: Confirm switch snaps cleanly and check DC contact current rating before passing full 3S motor current; always pair with inline `10 A` fuse.
 5. **Intel RealSense `D435i` (future upgrade)**: Rear `M3` inserts have shallow `~2.5–3.2 mm` depth — use **`M3 × 5 mm`** screws through the `3.0 mm` brace wall (`2.0 mm` thread engagement).
-6. **TP-Link Archer T2U Plus AC600 tail pocket**: Inner channel is `19.0 mm` wide (`-30.3..-11.3 mm`) for `18.0 mm` body; loop small nylon zip-ties or foam tape through the `-Y` tip cradle & dongle pocket floor slots so the `155 mm` paddle cannot rattle.
+6. **Slamtec `STC-A0317-R01` USB adapter cradle**: Inner pocket is `33.0 × 19.0 mm` (`32.0 × 18.0 mm` PCB calibrated from `RPLIDAR A1M8 UserManual v2.0`); secure with a small nylon zip-tie through the `(12.0, 26.4)` / `(12.0, 47.6)` slots and use a right-angle or flexible Micro-USB cable down through `(6.0, 0.0)` to Jetson `J10` lower USB 2.0 (right below the `Archer T2U Plus`).
 
 ---
 

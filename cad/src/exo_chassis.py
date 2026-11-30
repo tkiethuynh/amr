@@ -2,7 +2,7 @@
 
 All printable parts sit flat at Z = 0.0 for zero-support PETG printing on a Bambu Lab A1 mini
 (180 x 180 x 180 mm), bolt onto the stock 2.0 mm flat stamped metal base (NO. 1) without drilling steel,
-and drop overall AMR turret height from 204.0 mm to 158.5 mm (-45.5 mm).
+and drop overall AMR turret height from 204.0 mm to 180.5 mm (-23.5 mm).
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ from .electronics import (
     make_rplidar_a1m8,
     make_rpi_camera_v2,
     make_rpi_pico,
+    make_slamtec_usb_adapter,
     make_wifi_archer_t2u_plus,
 )
 from .stock_chassis import (
@@ -150,11 +151,11 @@ def make_exo_lower_tub(z_offset: float = 0.0) -> b3d.Part:
 
 
 def make_exo_upper_deck(z_offset: float = 0.0) -> b3d.Part:
-    """Level 2 wide-body exo-deck: Jetson Nano 2GB, flush transverse Wi-Fi spoiler & camera nose."""
+    """Level 2 compact exo-deck (149.0 x 121.0 x 38.5 mm): Jetson Nano 2GB, camera nose & Pico top access."""
     t = p.EXO_FLOOR_T
     h_pillar = p.EXO_UPPER_PILLAR_H
     with b3d.BuildPart() as bp:
-        # 1. Flat 3.0 mm wide rover base deck
+        # 1. Flat 3.0 mm compact Jetson & camera base deck
         with b3d.BuildSketch():
             b3d.Polygon(p.EXO_UPPER_OUTLINE_PTS, align=None)
             b3d.fillet(b3d.vertices(), radius=3.0)
@@ -179,54 +180,24 @@ def make_exo_upper_deck(z_offset: float = 0.0) -> b3d.Part:
             with b3d.Locations(p.CAM_BAY_TRIPOD_HOLE):
                 b3d.Circle(radius=p.TRIPOD_1_4_20_D / 2.0, mode=b3d.Mode.SUBTRACT)
             _subtract_slot(*p.CAM_FFC_SLOT)
-
-            # Floor zip-tie slots in rear transverse Wi-Fi spoiler pocket (dongle & -Y paddle tip)
-            for zx in (-25.5, -16.1):
-                for zy in (54.5, -69.5):
-                    _subtract_slot(zx, zy, 2.5, 4.5, 0.5)
         b3d.extrude(amount=t)
 
-        # 2. Integrated Flush Rear Transverse TP-Link Archer T2U Plus Spoiler Pocket (Z = 3..12.5 mm)
-        # Share exact 3.0 mm filleted tail perimeter so walls never overhang corners at Z = 3.0
-        with b3d.BuildSketch(b3d.Plane.XY.offset(t)):
-            b3d.Polygon(p.EXO_UPPER_OUTLINE_PTS, align=None)
-            b3d.fillet(b3d.vertices(), radius=3.0)
-            # Keep strictly tail zone X in [-32.5, -9.0]
-            with b3d.Locations((70.0, 0.0)):
-                b3d.Rectangle(158.0, 170.0, mode=b3d.Mode.SUBTRACT)
-            # Subtract inner channel [-30.3, -11.3], leaving rear wall & +/-77.8 end caps
-            with b3d.Locations((-20.8, 0.0)):
-                b3d.Rectangle(19.0, 155.6, mode=b3d.Mode.SUBTRACT)
-            # Subtract open front clearance across Y in [-62.0, +31.5] (Plug + pigtail zone)
-            with b3d.Locations((-10.15, (-62.0 + 31.5) / 2.0)):
-                b3d.Rectangle(3.0, 31.5 - (-62.0), mode=b3d.Mode.SUBTRACT)
-        b3d.extrude(amount=9.5)
-
-        # -Y Paddle-tip support block matching wall height 9.5 mm (Z_world 99.5 -> 0.5 mm below paddle)
-        with b3d.BuildSketch(b3d.Plane.XY.offset(t)):
-            with b3d.Locations((p.T2U_CX, -70.0)):
-                b3d.Rectangle(18.6, 15.0)
-        b3d.extrude(amount=9.5)
-
-        # 3. 4x Sculpted Roof Exo-Pillars (Z = 3.0..38.5 mm -> Z_world = 122.5 mm)
+        # 2. 4x Sculpted Roof Exo-Pillars (Z = 3.0..38.5 mm -> Z_world = 122.5 mm)
         with b3d.BuildSketch(b3d.Plane.XY.offset(t)):
             for rx, ry in p.EXO_UPPER_TO_CROWN_BOLTS:
                 with b3d.Locations((rx, ry)):
                     b3d.RectangleRounded(8.0, 8.0, 1.5)
         b3d.extrude(amount=h_pillar)
 
-        # 4. 45-deg longitudinal exo-roof gussets outboard of Jetson (|Y| = 55.5, open side bay X = 22..77)
+        # 3. 45-deg longitudinal exo-roof gussets outboard of Jetson (|Y| = 55.5, open side bay X = 22..77)
         for sy in (-1.0, 1.0):
             b3d.add(_x_gusset(sy * 55.5, 3.6, 22.0, 8.0, t, 14.0))
             b3d.add(_x_gusset(sy * 55.5, 3.6, 77.0, 91.0, t, 14.0))
 
-        # 5. Re-cut roof pillar M3 bolt bores and -Y Wi-Fi zip-tie slots cleanly
+        # 4. Re-cut roof pillar M3 bolt bores cleanly
         with b3d.BuildSketch():
             with b3d.Locations(*p.EXO_UPPER_TO_CROWN_BOLTS):
                 b3d.Circle(radius=p.M3_HOLE_D / 2.0)
-            for zx in (-25.5, -16.1):
-                with b3d.Locations((zx, -69.5)):
-                    b3d.RectangleRounded(2.5, 4.5, 0.5)
         b3d.extrude(amount=t + h_pillar + 1.0, mode=b3d.Mode.SUBTRACT)
 
     part = bp.part
@@ -236,12 +207,13 @@ def make_exo_upper_deck(z_offset: float = 0.0) -> b3d.Part:
 
 
 def make_exo_lidar_crown(z_offset: float = 0.0) -> b3d.Part:
-    """Level 3 cyber-orange solid insulating Exo-Crown for RPLIDAR A1M8-R5 (114.0 x 120.0 x 5.0 mm)."""
+    """Level 3 cyber-orange insulating Exo-Crown for RPLIDAR A1M8-R5 + Slamtec STC-A0317-R01 USB adapter."""
     t = p.EXO_CROWN_T
     cx = (p.EXO_CROWN_X_MIN + p.EXO_CROWN_X_MAX) / 2.0
     len_x = p.EXO_CROWN_X_MAX - p.EXO_CROWN_X_MIN
+    stc_cx, stc_cy = p.STC_ADAPTER_CX, p.STC_ADAPTER_CY
     with b3d.BuildPart() as bp:
-        # 1. Flat 3.0 mm solid insulating crown plate (no bottom motor cutout needed for A1M8-R5!)
+        # 1. Flat 3.0 mm solid insulating crown plate
         with b3d.BuildSketch():
             with b3d.Locations((cx, 0.0)):
                 b3d.RectangleRounded(len_x, 2.0 * p.EXO_CROWN_HALF_Y, 4.5)
@@ -254,20 +226,44 @@ def make_exo_lidar_crown(z_offset: float = 0.0) -> b3d.Part:
             with b3d.Locations(*p.LIDAR_RISER_HOLES):
                 b3d.Circle(radius=p.M25_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
 
-            # Compact rear cable slot for 7-pin A1M8-R5 harness down to CP2102 USB adapter
+            # Compact rear cable slot for Micro-USB harness down from STC-A0317-R01 to Jetson J10
             _subtract_slot(*p.LIDAR_CABLE_SLOT)
 
-            # Outer Jetson heatsink convection louvers (outside A1M8-R5 70.3 mm teardrop)
+            # Outer Jetson heatsink convection louvers (X in [36..80], strictly ahead of STC cradle)
             for sy in (-1.0, 1.0):
-                _subtract_slot(49.5, sy * 45.0, 54.0, 8.5, 2.5)
+                _subtract_slot(p.EXO_CROWN_LOUVER_CX, sy * 45.0, p.EXO_CROWN_LOUVER_LEN_X, 8.5, 2.5)
+
+            # Zip-tie retention slots flanking Slamtec STC-A0317-R01 (+Y rear shoulder)
+            for zx, zy in p.STC_ZIP_SLOTS:
+                _subtract_slot(zx, zy, 4.5, 2.2, 0.8)
         b3d.extrude(amount=t)
 
-        # 2. Longitudinal top stiffening ribs (Z = 3.0..5.0 mm, strictly outside A1M8-R5 teardrop)
+        # 2. Longitudinal top stiffening ribs (Z = 3.0..5.0 mm, strictly outside A1M8-R5 & STC cradle)
         with b3d.BuildSketch(b3d.Plane.XY.offset(t)):
             for sy in (-1.0, 1.0):
                 with b3d.Locations((49.5, sy * 53.0)):
                     b3d.RectangleRounded(68.0, 3.0, 1.0)
         b3d.extrude(amount=2.0)
+
+        # 3a. 4x PCB standoff rails for Slamtec STC-A0317-R01 (1.5 mm high -> Z_pcb = 127.0 mm)
+        with b3d.BuildSketch(b3d.Plane.XY.offset(t)):
+            for sx in (-1.0, 1.0):
+                for sy in (-1.0, 1.0):
+                    with b3d.Locations((stc_cx + sx * 10.25, stc_cy + sy * 7.5)):
+                        b3d.Rectangle(11.5, 2.0)
+        b3d.extrude(amount=p.STC_ADAPTER_STANDOFF_H)
+
+        # 3b. 4x Corner L-shaped retention walls around STC-A0317-R01 (open connector ends & central zip-tie gap)
+        with b3d.BuildSketch(b3d.Plane.XY.offset(t)):
+            with b3d.Locations((stc_cx, stc_cy)):
+                b3d.Rectangle(
+                    p.STC_TRAY_INNER_X + 2.0 * p.STC_TRAY_WALL_T,
+                    p.STC_TRAY_INNER_Y + 2.0 * p.STC_TRAY_WALL_T,
+                )
+                b3d.Rectangle(p.STC_TRAY_INNER_X, p.STC_TRAY_INNER_Y, mode=b3d.Mode.SUBTRACT)
+                b3d.Rectangle(40.0, 14.0, mode=b3d.Mode.SUBTRACT)
+                b3d.Rectangle(8.0, 26.0, mode=b3d.Mode.SUBTRACT)
+        b3d.extrude(amount=p.STC_TRAY_WALL_H)
 
     part = bp.part
     if z_offset != 0.0:
@@ -312,8 +308,9 @@ def make_exo_electronics_refs(camera_mode: str = "pi_cam_v2") -> Dict[str, b3d.S
         refs["camera_mount"] = make_realsense_d435i_mount(z_offset=l2_top)
         refs["camera"] = make_realsense_d435i(p.D435_X_BACK, l2_top)
 
-    # 4. Level-3 RPLIDAR A1M8-R5 standing on its 4 integral legs on flat exo_lidar_crown (Z_base = 125.5, scan = 174.5, top = 180.5 mm)
+    # 4. Level-3 RPLIDAR A1M8-R5 & Slamtec STC-A0317-R01 USB adapter on flat exo_lidar_crown (Z_base = 125.5)
     refs["rplidar_a1m8"] = make_rplidar_a1m8(p.LIDAR_BASE_Z)
+    refs["lidar_usb_adapter"] = make_slamtec_usb_adapter(p.LIDAR_BASE_Z)
 
     return refs
 

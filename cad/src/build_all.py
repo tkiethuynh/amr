@@ -185,6 +185,7 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         lidar_bb = elec["rplidar_a1m8"].bounding_box()
         cam_bb = elec["camera"].bounding_box()
         wifi_bb = elec["wifi_t2u_plus"].bounding_box()
+        stc_bb = elec["lidar_usb_adapter"].bounding_box()
         lmd_bb = elec["lmd_left"].bounding_box()
 
         _assert_dist_at_least(f"{mode}: LM18200 top below exo_upper_deck", p.EXO_UPPER_Z_BOT - lmd_bb.max.Z, 1.0)
@@ -193,18 +194,46 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
             f"{mode}: Camera below LiDAR scan plane ({p.LIDAR_SCAN_Z:.1f})", p.LIDAR_SCAN_Z - cam_bb.max.Z, 30.0
         )
         _assert_dist_at_least(
-            f"{mode}: Wi-Fi T2U below LiDAR scan plane ({p.LIDAR_SCAN_Z:.1f})", p.LIDAR_SCAN_Z - wifi_bb.max.Z, 40.0
+            f"{mode}: Wi-Fi T2U rear inside tires (-32.5)", wifi_bb.min.X - (-p.WHEEL_D / 2.0), 3.0
         )
-        if max(abs(wifi_bb.min.Y), abs(wifi_bb.max.Y)) > 80.0:
-            raise AssertionError(f"{mode}: Wi-Fi T2U Y span [{wifi_bb.min.Y:.1f}..{wifi_bb.max.Y:.1f}] > +/-80 mm")
+        _assert_dist_at_least(
+            f"{mode}: Wi-Fi T2U antenna behind exo_lidar_crown",
+            p.EXO_CROWN_X_MIN - (p.T2U_HINGE_CX + p.T2U_ANT_BASE_D / 2.0),
+            5.0,
+        )
+        _assert_dist_at_least(f"{mode}: Wi-Fi T2U above exo_upper_deck", wifi_bb.min.Z - p.EXO_UPPER_Z_TOP, 5.0)
+        if wifi_bb.min.Y < -3.0 or wifi_bb.max.Y > 18.5:
+            raise AssertionError(f"{mode}: Wi-Fi T2U Y span [{wifi_bb.min.Y:.1f}..{wifi_bb.max.Y:.1f}] outside J10 clear lane")
+        _assert_dist_at_least(
+            f"{mode}: STC-A0317-R01 below RPLIDAR teardrop (150.0)",
+            (p.LIDAR_BASE_Z + p.LIDAR_LEG_H) - stc_bb.max.Z,
+            12.0,
+        )
+        _assert_dist_at_least(
+            f"{mode}: STC-A0317-R01 below LiDAR scan plane ({p.LIDAR_SCAN_Z:.1f})",
+            p.LIDAR_SCAN_Z - stc_bb.max.Z,
+            35.0,
+        )
         if lidar_bb.max.Z > 185.0:
             raise AssertionError(f"{mode}: Overall turret top Z = {lidar_bb.max.Z:.2f} mm > 185.0 mm")
+
+    wifi_bb0 = elec_picam["wifi_t2u_plus"].bounding_box()
+    stc_bb0 = elec_picam["lidar_usb_adapter"].bounding_box()
+    ant_r_at_scan = p.T2U_ANT_BASE_D / 2.0 - (
+        (p.T2U_ANT_BASE_D - p.T2U_ANT_TIP_D) / 2.0
+    ) * ((p.LIDAR_SCAN_Z - (p.EXO_UPPER_Z_TOP + p.JETSON_STANDOFF_H + p.T2U_PORT_Z_OFFSET)) / p.T2U_ANT_TOTAL_H)
+    ant_dist = math.hypot(p.LIDAR_CX - p.T2U_HINGE_CX, 0.0 - p.T2U_PORT_Y)
+    ant_shadow_deg = math.degrees(2.0 * math.asin(ant_r_at_scan / ant_dist))
 
     print("  [OK] Zero 3D B-Rep interference in BOTH Pi Camera V2 & RealSense D435i builds (steer 0 / +/-25.2 deg)")
     print(f"  [OK] Overall turret top Z = {elec_picam['rplidar_a1m8'].bounding_box().max.Z:.2f} mm (scan Z = {p.LIDAR_SCAN_Z:.1f} mm)")
     print(f"  [OK] Pi Cam V2 below scan plane   = {(p.LIDAR_SCAN_Z - elec_picam['camera'].bounding_box().max.Z):.2f} mm")
     print(f"  [OK] RealSense D435i below scan   = {(p.LIDAR_SCAN_Z - elec_d435['camera'].bounding_box().max.Z):.2f} mm")
-    print(f"  [OK] Wi-Fi T2U Plus below scan    = {(p.LIDAR_SCAN_Z - elec_picam['wifi_t2u_plus'].bounding_box().max.Z):.2f} mm")
+    print(
+        f"  [OK] Wi-Fi T2U Plus behind crown  = {(p.EXO_CROWN_X_MIN - (p.T2U_HINGE_CX + p.T2U_ANT_BASE_D / 2.0)):.2f} mm "
+        f"(tip Z = {wifi_bb0.max.Z:.1f} mm, rear shadow ~{ant_shadow_deg:.1f} deg)"
+    )
+    print(f"  [OK] STC-A0317-R01 below scan     = {(p.LIDAR_SCAN_Z - stc_bb0.max.Z):.2f} mm (top Z = {stc_bb0.max.Z:.1f} mm)")
 
     print("\n=== 3. Checking minimum hole/cutout wall margins (>= 2.0 mm) ===")
     no34_cx, no34_cy = p.NO34_TUB_CENTER
@@ -234,7 +263,7 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         - p.M3_HOLE_D / 2.0,
         "Tub_front_120_hole_X_wall": p.EXO_LOWER_X_MAX - (120.5 + p.M3_HOLE_D / 2.0),
         "Upper_front_pillar_to_nose_slant": crown_mid_y_slope_d,
-        "Upper_rear_pillar_to_tail_wall": (-2.0 - p.M3_HOLE_D / 2.0) - (-9.0),
+        "Upper_rear_bolt_to_X_min": (-2.0 - p.M3_HOLE_D / 2.0) - p.EXO_UPPER_X_MIN,
         "Upper_Jetson_slot_to_mid_Y": p.EXO_UPPER_MID_HALF_Y - (p.JETSON_SLOT_Y_MID + p.JETSON_SLOT_LEN / 2.0),
         "Upper_Cam_tripod_to_front": p.EXO_UPPER_X_MAX - (p.CAM_BAY_TRIPOD_HOLE[0] + p.TRIPOD_1_4_20_D / 2.0),
         "Upper_Cam_rear_M3_to_FFC": (p.CAM_BAY_REAR_M3[0][0] - p.M3_HOLE_D / 2.0)
@@ -248,6 +277,20 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         - p.M25_HOLE_D / 2.0,
         "Crown_cable_slot_to_X_min": (p.LIDAR_CABLE_SLOT[0] - p.LIDAR_CABLE_SLOT[2] / 2.0) - p.EXO_CROWN_X_MIN,
         "Crown_front_M25_to_X_max": p.EXO_CROWN_X_MAX - (p.LIDAR_RISER_HOLES[0][0] + p.M25_HOLE_D / 2.0),
+        "Crown_STC_slot_to_rear_M25": math.hypot(
+            p.LIDAR_RISER_HOLES[3][0] - (p.STC_ZIP_SLOTS[0][0] + 2.25 - 0.8),
+            (p.STC_ZIP_SLOTS[0][1] - 1.1 + 0.8) - p.LIDAR_RISER_HOLES[3][1],
+        )
+        - 0.8
+        - p.M25_HOLE_D / 2.0,
+        "Crown_STC_slot_to_pillar_M3": math.hypot(
+            (p.STC_ZIP_SLOTS[1][0] - 2.25 + 0.8) - p.EXO_UPPER_TO_CROWN_BOLTS[1][0],
+            p.EXO_UPPER_TO_CROWN_BOLTS[1][1] - (p.STC_ZIP_SLOTS[1][1] + 1.1 - 0.8),
+        )
+        - 0.8
+        - p.M3_HOLE_D / 2.0,
+        "Crown_STC_wall_to_louver": (p.EXO_CROWN_LOUVER_CX - p.EXO_CROWN_LOUVER_LEN_X / 2.0)
+        - (p.STC_ADAPTER_CX + p.STC_TRAY_INNER_X / 2.0 + p.STC_TRAY_WALL_T),
     }
     for m_name, val in margins.items():
         _assert_dist_at_least(m_name, val, 2.0)
@@ -541,8 +584,8 @@ def render_views(
     with tempfile.TemporaryDirectory() as tmp:
         specs = [
             ("exo_lower_tub (Level 1 + 4 Pillars)", "exo_lower_tub", (0.8, -1.0, 0.9), (0.0, 0.0, 1.0), 1.05),
-            ("exo_upper_deck (Wi-Fi Tail + Nose)", "exo_upper_deck", (-0.85, -1.0, 0.9), (0.0, 0.0, 1.0), 1.05),
-            ("exo_lidar_crown (A1M8-R5 Flat)", "exo_lidar_crown", (0.7, -0.9, 1.0), (0.0, 0.0, 1.0), 1.02),
+            ("exo_upper_deck (Compact + Nose)", "exo_upper_deck", (-0.85, -1.0, 0.9), (0.0, 0.0, 1.0), 1.05),
+            ("exo_lidar_crown (A1M8-R5 + STC)", "exo_lidar_crown", (0.7, -0.9, 1.0), (0.0, 0.0, 1.0), 1.02),
             ("camera_v2_mount (45-deg Arch)", "camera_v2_mount", (1.0, -1.0, 0.9), (0.0, 0.0, 1.0), 0.98),
             ("realsense_d435i_mount (D435i)", "realsense_d435i_mount", (1.0, -1.0, 0.9), (0.0, 0.0, 1.0), 0.98),
             ("exo_rear_spacer_27mm (Print 4x)", "exo_rear_spacer_27mm", (1.0, -1.0, 0.7), (0.0, 0.0, 1.0), 0.90),
