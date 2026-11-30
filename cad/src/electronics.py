@@ -507,3 +507,26 @@ def make_slamtec_usb_adapter(z_crown_top: float) -> b3d.Compound:
     parts.append(_color_part(led1, "stc_a0317_led", (0.95, 0.65, 0.10)))
 
     return b3d.Compound(label="Slamtec_STC_A0317_R01", children=parts)
+
+
+def make_dc5521_charge_jack(z_tub_bot: float) -> b3d.Compound:
+    """Outward-facing female DC5521 charging barrel jack zip-tied under exo_lower_tub -Y wing."""
+    z_ctr = z_tub_bot - p.DC5521_JACK_D / 2.0       # 45.75 mm (top flush at 51.0 mm)
+    cx = p.DC5521_JACK_CX                           # 83.0 mm
+    y0 = p.DC5521_JACK_Y_OUTER                      # -74.0 mm
+    parts: list[b3d.Shape] = []
+
+    body = b3d.Pos(cx, y0 + 10.0, z_ctr) * b3d.Cylinder(
+        radius=p.DC5521_JACK_D / 2.0, height=20.0, rotation=(90, 0, 0)
+    )
+    boot = b3d.Pos(cx, y0 + 25.0, z_ctr) * b3d.Cylinder(
+        radius=3.6, height=10.0, rotation=(90, 0, 0)
+    )
+    ring = b3d.Pos(cx, y0 - 0.3, z_ctr) * b3d.Cylinder(
+        radius=3.2, height=0.6, rotation=(90, 0, 0)
+    )
+    parts.append(_color_part(body, "dc5521_body", (0.14, 0.15, 0.18)))
+    parts.append(_color_part(boot, "dc5521_boot", (0.18, 0.19, 0.22)))
+    parts.append(_color_part(ring, "dc5521_ring", (0.80, 0.82, 0.85)))
+
+    return b3d.Compound(label="DC5521_Charge_Jack", children=parts)

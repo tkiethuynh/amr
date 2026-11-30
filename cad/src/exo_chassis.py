@@ -15,6 +15,7 @@ from . import params as p
 from .camera_mounts import make_camera_v2_mount, make_realsense_d435i_mount
 from .electronics import (
     make_buck_converter,
+    make_dc5521_charge_jack,
     make_jetson_nano_2gb,
     make_lmd18200_driver,
     make_mpu6050_gy521,
@@ -90,6 +91,9 @@ def make_exo_lower_tub(z_offset: float = 0.0) -> b3d.Part:
             # Included KCD11 mini rocker switch NO. 34 cutout (13.75 x 9.0 mm) on right (-Y) wing
             with b3d.Locations(p.NO34_TUB_CENTER):
                 b3d.RectangleRounded(p.NO34_CUTOUT_L, p.NO34_CUTOUT_W, p.NO34_CUTOUT_R, mode=b3d.Mode.SUBTRACT)
+            # External female DC5521 charging-jack zip-tie slots ahead of NO. 34 on -Y wing
+            for zx, zy in p.DC5521_ZIP_SLOTS:
+                _subtract_slot(zx, zy, 2.2, 4.5, 0.8)
             # Matching symmetric left (+Y) wing ventilation / wiring slot
             _subtract_slot(p.NO34_TUB_CENTER[0], -p.NO34_TUB_CENTER[1], 24.0, 7.0, 2.0)
 
@@ -298,6 +302,7 @@ def make_exo_electronics_refs(camera_mode: str = "pi_cam_v2") -> Dict[str, b3d.S
     refs["buck1"] = make_buck_converter(p.BUCK1_CENTER, p.BUCK1_SIZE, l1_top, "Buck1_5V_5A")
     refs["buck2"] = make_buck_converter(p.BUCK2_CENTER, p.BUCK2_SIZE, l1_top, "Buck2_Servo_5V")
     refs["switch_no34"] = make_rocker_switch_no34(p.NO34_TUB_CENTER[0], p.NO34_TUB_CENTER[1], l1_top)
+    refs["dc5521_charge_jack"] = make_dc5521_charge_jack(p.EXO_LOWER_Z_BOT)
 
     # 3. Level-2 Compute, Rear Wi-Fi Spoiler & Forward Camera Nose on exo_upper_deck (Z_top = 87.0 mm)
     l2_top = p.EXO_UPPER_Z_TOP

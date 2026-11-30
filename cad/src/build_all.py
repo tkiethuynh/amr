@@ -143,6 +143,7 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
             ("exo_lower_tub", tub_asm),
             ("exo_upper_deck", upper_asm),
             ("exo_lidar_crown", crown_asm),
+            ("dc5521_charge_jack", elec_picam["dc5521_charge_jack"]),
         ):
             for hk, h_shape in hw.items():
                 _assert_no_overlap(f"{shell_name}@steer{steer_deg}", shell_shape, hk, h_shape)
@@ -244,6 +245,8 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
     margins = {
         "Tub_NO34_to_outer_Y_edge": p.EXO_LOWER_WING_HALF_Y - abs(no34_cy - p.NO34_CUTOUT_W / 2.0),
         "Tub_NO34_to_LM18200_right": (p.LMD_RIGHT_CENTER[1] - p.LMD_WID_Y / 2.0) - (no34_cy + p.NO34_CUTOUT_W / 2.0),
+        "Tub_DC5521_slot_to_NO34": (p.DC5521_ZIP_SLOTS[0][0] - 1.1) - (no34_cx + p.NO34_CUTOUT_L / 2.0),
+        "Tub_DC5521_slot_to_guard_rail": (p.EXO_LOWER_WING_HALF_Y - 2.2) - abs(p.DC5521_ZIP_SLOTS[0][1] - 2.25),
         "Tub_Pico_rear_to_X_min": min(x for x, _ in p.PICO_MOUNT_HOLES) - p.M2_HOLE_D / 2.0 - p.EXO_LOWER_X_MIN,
         "Tub_Pico_to_encoder_slot": (p.EXO_TUB_ENCODER_SLOT[0] - p.EXO_TUB_ENCODER_SLOT[2] / 2.0)
         - (p.PICO_CENTER[0] + p.PICO_WID_X / 2.0),
@@ -578,6 +581,7 @@ def render_views(
         elec["buck1"],
         elec["buck2"],
         elec["switch_no34"],
+        elec["dc5521_charge_jack"],
     ]
     _render_vtk_scene(
         [(item, None, 1.0) for item in tub_items],

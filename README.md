@@ -15,7 +15,7 @@ Ackermann-steering Autonomous Mobile Robot built with an NVIDIA Jetson Nano 2GB,
 | **Motor Drivers (×2)** | `LM18200` / `TI LMD18200T` Green PCB Modules | `59.0 × 34.5 mm` PCB with dual 4-pin `5.08 mm` screw terminals & 7-fin heatsink (`12–55V`, `3A` cont. / `6A` peak, mounted on `exo_lower_tub` `45°` diagonal M3 slots) |
 | **Drive Motors (×2)** | `RS365` DC Geared Motors + Hall Encoders (`NO. 5`) | `6–14.4V`, `1:4.5` gearbox (`54T` `NO. 7`), `24 CPR` single-channel Hall (`108/wheel rev`, `PA2.0-6P` cable, needs external pull-up `NO. 33`) |
 | **Steering** | Front Ackermann `MG996R` Servo (`NO. 11`) | `4.5–6V`, `500–800mA`, `10 kg/cm`, horizontal on `NO. 13` L-brackets on flat `2 mm` metal base (`NO. 1`), upward horn (`NO. 12`), `NO. 14` sector arms on `NO. 22` standoffs |
-| **Battery & Switch** | 3S 18650 Li-ion Pack (`40A` BMS) + `NO. 34` `KCD11` Switch | `10.2–12.6V`, `2.6Ah` flat on `NO. 1`; `13.75 × 9.0 mm` mini rocker switch on `exo_lower_tub` `-Y` flared wing |
+| **Battery & Switch** | 3S 18650 Li-ion Pack (`12V 2.6Ah`) + `NO. 34` `KCD11` Switch | `57.0 × 70.0 × 20.0 mm` (`10.2–12.6V`, verify internal BMS amp rating, `10 cm` `DC5521` leads) flat on `NO. 1`; `13.75 × 9.0 mm` switch + `DC5521` external charge-jack mount on `exo_lower_tub` `-Y` wing |
 
 ## System Design & Wiring
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md) — Mechanical configuration (v2 Low-Profile Sculpted Exo-Cage atop stock `2.0 mm` flat metal base `NO. 1`), compute/MCU split, ROS strategy, and hardware gotchas

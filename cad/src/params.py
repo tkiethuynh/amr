@@ -140,11 +140,11 @@ SERVO_HORN_BALL_R = 13.0                      # Ball joint at Z = 45.5 mm, horn 
 SECTOR_THICKNESS = 3.0
 SECTOR_Z_BOT = 44.5                           # Z = 44.5..47.5 mm
 
-# 3S 18650 + 40A BMS Battery pack flat on NO. 1 behind steering servo
-BAT_CX = 54.5                                 # X in [26.5, 82.5] -> 2.0 mm behind servo & 1.75 mm ahead of motors
-BAT_LEN_X = 56.0
+# 3S 18650 Battery Pack (57.0 x 70.0 x 20.0 mm flat on NO. 1 behind steering servo; cable exit -Y)
+BAT_CX = 54.6                                 # X in [26.1, 83.1] -> 1.35 mm ahead of motors & 1.40 mm behind servo
+BAT_LEN_X = 57.0
 BAT_LEN_Y = 70.0                              # Y in [-35.0, +35.0]
-BAT_HEIGHT_Z = 19.0                           # Z in [21.0, 40.0]
+BAT_HEIGHT_Z = 20.0                           # Z in [21.0, 41.0]
 
 # Included NO. 34 Mini Snap-in Rocker Switch (KCD11: exact 13.75 x 9.0 mm cutout per user 2D CAD)
 NO34_CUTOUT_L = 13.75                         # Along X
@@ -152,6 +152,13 @@ NO34_CUTOUT_W = 9.0                           # Along Y
 NO34_CUTOUT_R = 0.4
 NO34_TUB_CENTER = (65.0, -66.5)               # Right (-Y) flared wing of exo_lower_tub
 NO2_SWITCH_CENTER = (10.5, -36.5)             # Stock acrylic plate NO. 2 reference switch cutout
+
+# External DC5521 Female Charging Jack Zip-Tie Mount on -Y Wing ahead of NO. 34 Switch
+DC5521_JACK_CX = 83.0                         # X in [77.75, 88.25 mm] (ahead of NO. 34 X_max = 71.9)
+DC5521_JACK_D = 10.5                          # Z in [40.5, 51.0 mm] tucked snug against exo_lower_tub underside
+DC5521_JACK_Y_OUTER = -74.0                   # Barrel mouth flush at -Y wing edge (-74.5 mm)
+DC5521_JACK_LEN_Y = 30.0                      # Y in [-74.0, -44.0 mm] (9.0 mm clear of battery -35.0 mm)
+DC5521_ZIP_SLOTS = [(77.5, -66.5), (88.5, -66.5)]  # 2.2 x 4.5 mm zip-tie slots on -Y wing
 
 # Stock Acrylic Plate NO. 2 (reference only in stock_kit_assembly; replaced by exo_lower_tub in v2)
 NO2_THICKNESS = 3.0
