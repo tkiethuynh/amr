@@ -2,7 +2,7 @@
 
 All printable parts sit flat at Z = 0.0 for zero-support PETG printing on a Bambu Lab A1 mini
 (180 x 180 x 180 mm), bolt onto the stock 2.0 mm flat stamped metal base (NO. 1) without drilling steel,
-and drop overall AMR turret height from 204.0 mm to 180.5 mm (-23.5 mm).
+and drop overall AMR turret height from 204.0 mm to 188.5 mm (-15.5 mm).
 """
 
 from __future__ import annotations
@@ -245,19 +245,19 @@ def make_exo_lidar_crown(z_offset: float = 0.0) -> b3d.Part:
                 _subtract_slot(zx, zy, 4.5, 2.2, 0.8)
         b3d.extrude(amount=t)
 
-        # 2. Longitudinal top stiffening ribs (Z = 3.0..5.0 mm, strictly outside A1M8-R5 & STC cradle)
+        # 2. Longitudinal top stiffening ribs (Z = 3.0..5.0 mm, strictly outside A1M8-R5 & 20 mm STC cradle)
         with b3d.BuildSketch(b3d.Plane.XY.offset(t)):
             for sy in (-1.0, 1.0):
-                with b3d.Locations((49.5, sy * 53.0)):
-                    b3d.RectangleRounded(68.0, 3.0, 1.0)
+                with b3d.Locations((50.0, sy * 55.5)):
+                    b3d.RectangleRounded(67.0, 3.0, 1.0)
         b3d.extrude(amount=2.0)
 
-        # 3a. 4x PCB standoff rails for Slamtec STC-A0317-R01 (1.5 mm high -> Z_pcb = 127.0 mm)
+        # 3a. 4x PCB standoff rails for Slamtec STC-A0317-R01 (1.5 mm high -> Z_pcb = 135.0 mm)
         with b3d.BuildSketch(b3d.Plane.XY.offset(t)):
             for sx in (-1.0, 1.0):
                 for sy in (-1.0, 1.0):
-                    with b3d.Locations((stc_cx + sx * 10.25, stc_cy + sy * 7.5)):
-                        b3d.Rectangle(11.5, 2.0)
+                    with b3d.Locations((stc_cx + sx * 11.5, stc_cy + sy * 8.5)):
+                        b3d.Rectangle(13.5, 2.0)
         b3d.extrude(amount=p.STC_ADAPTER_STANDOFF_H)
 
         # 3b. 4x Corner L-shaped retention walls around STC-A0317-R01 (open connector ends & central zip-tie gap)
@@ -268,8 +268,8 @@ def make_exo_lidar_crown(z_offset: float = 0.0) -> b3d.Part:
                     p.STC_TRAY_INNER_Y + 2.0 * p.STC_TRAY_WALL_T,
                 )
                 b3d.Rectangle(p.STC_TRAY_INNER_X, p.STC_TRAY_INNER_Y, mode=b3d.Mode.SUBTRACT)
-                b3d.Rectangle(40.0, 14.0, mode=b3d.Mode.SUBTRACT)
-                b3d.Rectangle(8.0, 26.0, mode=b3d.Mode.SUBTRACT)
+                b3d.Rectangle(45.0, 15.0, mode=b3d.Mode.SUBTRACT)
+                b3d.Rectangle(8.0, 28.0, mode=b3d.Mode.SUBTRACT)
         b3d.extrude(amount=p.STC_TRAY_WALL_H)
 
     part = bp.part

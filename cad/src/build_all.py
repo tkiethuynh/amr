@@ -206,7 +206,7 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         if wifi_bb.min.Y < -3.0 or wifi_bb.max.Y > 18.5:
             raise AssertionError(f"{mode}: Wi-Fi T2U Y span [{wifi_bb.min.Y:.1f}..{wifi_bb.max.Y:.1f}] outside J10 clear lane")
         _assert_dist_at_least(
-            f"{mode}: STC-A0317-R01 below RPLIDAR teardrop (150.0)",
+            f"{mode}: STC-A0317-R01 below RPLIDAR teardrop ({p.LIDAR_BASE_Z + p.LIDAR_LEG_H:.1f})",
             (p.LIDAR_BASE_Z + p.LIDAR_LEG_H) - stc_bb.max.Z,
             12.0,
         )
@@ -215,8 +215,8 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
             p.LIDAR_SCAN_Z - stc_bb.max.Z,
             35.0,
         )
-        if lidar_bb.max.Z > 185.0:
-            raise AssertionError(f"{mode}: Overall turret top Z = {lidar_bb.max.Z:.2f} mm > 185.0 mm")
+        if lidar_bb.max.Z > 195.0:
+            raise AssertionError(f"{mode}: Overall turret top Z = {lidar_bb.max.Z:.2f} mm > 195.0 mm")
 
     wifi_bb0 = elec_picam["wifi_t2u_plus"].bounding_box()
     stc_bb0 = elec_picam["lidar_usb_adapter"].bounding_box()

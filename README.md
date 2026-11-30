@@ -1,21 +1,21 @@
 # AMR (Autonomous Mobile Robot)
 
-Ackermann-steering Autonomous Mobile Robot built with an NVIDIA Jetson Nano 2GB, SLAMTEC RPLIDAR A1M8-R5, dual rear drive motors with Hall encoders, and dual TI `LMD18200` (`LM18200`) H-bridge motor drivers inside a **Low-Profile Sculpted Open Exo-Cage (`180.5 mm` total height)**.
+Ackermann-steering Autonomous Mobile Robot built with an NVIDIA Jetson Nano 2GB, SLAMTEC RPLIDAR A1M8-R5, dual rear drive motors with Hall encoders, and dual TI `LMD18200` (`LM18200`) H-bridge motor drivers inside a **Low-Profile Sculpted Open Exo-Cage (`188.5 mm` total height)**.
 
 ## Hardware Stack
 
 | Subsystem | Component | Key Specs |
 | :--- | :--- | :--- |
-| **Compute** | NVIDIA Jetson Nano 2GB Developer Kit | `5V⎓3A` USB-C, 40-pin `3.3V` GPIO/I2C/UART, MIPI-CSI2 (`J5`), `exo_upper_deck` (`Z = 91–119.5 mm`) |
-| **Wi-Fi** | TP-Link Archer T2U Plus AC600 | Dual-band `2.4/5 GHz` USB 2.0 (`Realtek RTL8821AU`, `57.8 × 18.0 × 173.4 mm`), plugged directly into Jetson `J10` upper USB 2.0 with `5 dBi` whip vertical (`7.50 mm` behind `exo_lidar_crown`, `5.0 mm` inside rear tires, tip `Z = 270.4 mm`, `~6.4°` rear LiDAR shadow) |
+| **Compute** | NVIDIA Jetson Nano 2GB Developer Kit | `5V⎓3A` USB-C, 40-pin `3.3V` GPIO/I2C/UART, MIPI-CSI2 (`J5`), `exo_upper_deck` (`Z = 99.0–127.5 mm`) |
+| **Wi-Fi** | TP-Link Archer T2U Plus AC600 | Dual-band `2.4/5 GHz` USB 2.0 (`Realtek RTL8821AU`, `57.8 × 18.0 × 173.4 mm`), plugged directly into Jetson `J10` upper USB 2.0 with `5 dBi` whip vertical (`7.50 mm` behind `exo_lidar_crown`, `5.0 mm` inside rear tires, tip `Z = 278.4 mm`, `~6.4°` rear LiDAR shadow) |
 | **Low-Level MCU** | Raspberry Pi Pico (`RP2040`) | `20 kHz` motor PWM, `50 Hz` servo PWM, `2×` encoder ISRs, USB-CDC to Jetson (`exo_lower_tub`, top-accessible behind compact `exo_upper_deck`) |
 | **IMU** | MPU6050 (`I2C0`) | 6-axis accel/gyro on Pico `GP16`/`GP17` (`100–200 Hz`, `exo_lower_tub` centerline) |
 | **Camera** | Raspberry Pi Camera V2 (`IMX219`) / future RealSense `D435i` | Modular forward camera bay on `exo_upper_deck` (`camera_v2_mount.stl` today → `realsense_d435i_mount.stl` later, `57.6–62.5 mm` below LiDAR scan) |
-| **LiDAR** | SLAMTEC RPLIDAR A1 (`A1M8-R5`) + `STC-A0317-R01` | Open-frame `96.74 × 70.28 × 55.0 mm` teardrop (`Ø70 mm` dual-window turret, belt-drive silver motor, `RoboPeak` bottom PCB + downward `7-pin` header) on `4×` `25.0 mm` hex standoffs atop insulating `exo_lidar_crown` (`scan Z = 174.5 mm`, turret top `Z = 180.5 mm`); **`STC-A0317-R01`** `CP2102N` USB-UART adapter cradled at `(11.0, +38.5)` |
-| **Motor Drivers (×2)** | `LM18200` / `TI LMD18200T` Green PCB Modules | `59.0 × 34.5 mm` PCB with dual 4-pin `5.08 mm` screw terminals & 7-fin heatsink (`12–55V`, `3A` cont. / `6A` peak, mounted on `exo_lower_tub` `45°` diagonal M3 slots) |
+| **LiDAR** | SLAMTEC RPLIDAR A1 (`A1M8-R5`) + `STC-A0317-R01` | Open-frame `96.74 × 70.28 × 55.0 mm` teardrop (`Ø70 mm` dual-window turret, belt-drive silver motor, `RoboPeak` bottom PCB + downward `7-pin` header) on `4×` `25.0 mm` hex standoffs atop insulating `exo_lidar_crown` (`scan Z = 182.5 mm`, turret top `Z = 188.5 mm`); **`STC-A0317-R01`** (`36.5 × 20.0 mm` `CP2102` PCB) cradled at `(13.0, +39.2)` |
+| **Motor Drivers (×2)** | `LM18200` / `TI LMD18200T` Green PCB Modules | `59.0 × 34.5 mm` PCB with dual 4-pin `5.08 mm` screw terminals & **`30.4 mm`** 7-fin heatsink (`12–55V`, `3A` cont. / `6A` peak, mounted on `exo_lower_tub` `45°` diagonal M3 slots) |
 | **Drive Motors (×2)** | `RS365` DC Geared Motors + Hall Encoders (`NO. 5`) | `6–14.4V`, `1:4.5` gearbox (`54T` `NO. 7`), `24 CPR` single-channel Hall (`108/wheel rev`, `PA2.0-6P` cable, needs external pull-up `NO. 33`) |
 | **Steering** | Front Ackermann `MG996R` Servo (`NO. 11`) | `4.5–6V`, `500–800mA`, `10 kg/cm`, horizontal on `NO. 13` L-brackets on flat `2 mm` metal base (`NO. 1`), upward horn (`NO. 12`), `NO. 14` sector arms on `NO. 22` standoffs |
-| **Battery & Switch** | 3S 18650 Li-ion Pack (`12V 2.6Ah`) + `NO. 34` `KCD11` Switch | `57.0 × 70.0 × 20.0 mm` (`10.2–12.6V`, verify internal BMS amp rating, `10 cm` `DC5521` leads) flat on `NO. 1`; `13.75 × 9.0 mm` switch + `DC5521` external charge-jack mount on `exo_lower_tub` `-Y` wing |
+| **Battery & Switch** | 3S 18650 Li-ion Pack (`12V 2.6Ah`, Internal BMS) + `NO. 34` `KCD11` Switch | `55.0 × 68.0 × 20.0 mm` (`10.2–12.6V`, internal BMS, `10 cm` leads — swap male discharge to `XT30`) flat on `NO. 1`; unfused `13.75 × 9.0 mm` switch + `DC5521` external charge-jack mount on `exo_lower_tub` `-Y` wing |
 
 ## System Design & Wiring
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md) — Mechanical configuration (v2 Low-Profile Sculpted Exo-Cage atop stock `2.0 mm` flat metal base `NO. 1`), compute/MCU split, ROS strategy, and hardware gotchas

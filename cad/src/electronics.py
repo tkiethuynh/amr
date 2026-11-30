@@ -35,13 +35,14 @@ def make_lmd18200_driver(center_xy: tuple[float, float], z_deck_top: float, labe
             screw = b3d.Pos(tx, cy + sy_off, z_pcb_top + 10.65) * b3d.Cylinder(radius=1.8, height=0.4)
             parts.append(_color_part(screw, f"{label}_{t_side}_s{idx_s}", (0.84, 0.66, 0.22)))
 
-    # Upright TI LMD18200T IC + black 7-fin extruded aluminum heatsink (top at z_pcb_top + 23.4 = 82.5 mm)
+    # Upright TI LMD18200T IC + black 7-fin extruded aluminum heatsink (top at z_pcb_top + 30.4 = 89.5 mm)
     ic_body = b3d.Pos(cx, cy + 2.0, z_pcb_top + 6.5) * b3d.Box(20.0, 5.0, 13.0)
     parts.append(_color_part(ic_body, f"{label}_lmd18200t", (0.12, 0.12, 0.14)))
 
-    hs_base = b3d.Pos(cx, cy + 6.5, z_pcb_top + 11.7) * b3d.Box(35.0, 3.0, 23.4)
+    hs_h = p.LMD_HEATSINK_H
+    hs_base = b3d.Pos(cx, cy + 6.5, z_pcb_top + hs_h / 2.0) * b3d.Box(35.0, 3.0, hs_h)
     hs_fins = [
-        b3d.Pos(cx + fx, cy + 10.5, z_pcb_top + 11.7) * b3d.Box(1.8, 7.0, 23.4)
+        b3d.Pos(cx + fx, cy + 10.5, z_pcb_top + hs_h / 2.0) * b3d.Box(1.8, 7.0, hs_h)
         for fx in (-16.6, -11.0, -5.5, 0.0, 5.5, 11.0, 16.6)
     ]
     hs = hs_base.fuse(*hs_fins)
@@ -474,13 +475,13 @@ def make_wifi_archer_t2u_plus(z_deck_top: float) -> b3d.Compound:
 
 
 def make_slamtec_usb_adapter(z_crown_top: float) -> b3d.Compound:
-    """Slamtec STC-A0317-R01 (CP2102N RPLIDAR A1M8 USB-UART bridge): 32.0 x 18.0 x 1.6 mm PCB on 1.5 mm rails.
+    """Slamtec STC-A0317-R01 (CP2102 RPLIDAR A1M8 USB-UART bridge): 36.5 x 20.0 x 1.6 mm PCB on 1.5 mm rails.
 
     7-pin 1.25 mm Molex PicoBlade socket faces +X toward RPLIDAR; Micro-USB faces -X toward Jetson J10.
     """
     cx, cy = p.STC_ADAPTER_CX, p.STC_ADAPTER_CY
-    z_pcb = z_crown_top + p.STC_ADAPTER_STANDOFF_H       # 127.0 mm
-    z_pcb_top = z_pcb + p.STC_ADAPTER_PCB_T              # 128.6 mm
+    z_pcb = z_crown_top + p.STC_ADAPTER_STANDOFF_H       # 135.0 mm
+    z_pcb_top = z_pcb + p.STC_ADAPTER_PCB_T              # 136.6 mm
     parts: list[b3d.Shape] = []
 
     with b3d.BuildPart() as bp_pcb:
@@ -488,19 +489,19 @@ def make_slamtec_usb_adapter(z_crown_top: float) -> b3d.Compound:
             with b3d.Locations((cx, cy)):
                 b3d.RectangleRounded(p.STC_ADAPTER_LEN_X, p.STC_ADAPTER_WID_Y, 1.5)
             with b3d.Locations(
-                (cx - 11.4, cy - 6.0),
-                (cx - 11.4, cy + 6.0),
-                (cx + 4.6, cy - 6.0),
-                (cx + 4.6, cy + 6.0),
+                (cx - 12.7, cy - 7.0),
+                (cx - 12.7, cy + 7.0),
+                (cx + 6.8, cy - 7.0),
+                (cx + 6.8, cy + 7.0),
             ):
                 b3d.Circle(radius=0.9, mode=b3d.Mode.SUBTRACT)
         b3d.extrude(amount=p.STC_ADAPTER_PCB_T)
     parts.append(_color_part(bp_pcb.part, "stc_a0317_pcb", (0.09, 0.56, 0.25)))
 
-    cp2102 = b3d.Pos(cx + 2.5, cy, z_pcb_top + 0.45) * b3d.Box(4.0, 4.0, 0.9)
-    jst7 = b3d.Pos(cx + 13.5, cy, z_pcb_top + 2.1) * b3d.Box(4.5, 11.75, 4.2)
-    microusb = b3d.Pos(cx - 13.5, cy, z_pcb_top + 1.4) * b3d.Box(5.5, 7.5, 2.8)
-    led1 = b3d.Pos(cx + 3.5, cy + 5.5, z_pcb_top + 0.4) * b3d.Box(2.0, 1.2, 0.8)
+    cp2102 = b3d.Pos(cx + 2.5, cy, z_pcb_top + 0.45) * b3d.Box(5.0, 5.0, 0.9)
+    jst7 = b3d.Pos(cx + 15.8, cy, z_pcb_top + 2.1) * b3d.Box(4.5, 11.75, 4.2)
+    microusb = b3d.Pos(cx - 15.8, cy, z_pcb_top + 1.4) * b3d.Box(5.5, 7.5, 2.8)
+    led1 = b3d.Pos(cx + 4.0, cy + 6.5, z_pcb_top + 0.4) * b3d.Box(2.0, 1.2, 0.8)
     parts.append(_color_part(cp2102, "stc_a0317_cp2102", (0.14, 0.14, 0.16)))
     parts.append(_color_part(jst7, "stc_a0317_jst7", (0.93, 0.92, 0.88)))
     parts.append(_color_part(microusb, "stc_a0317_microusb", (0.80, 0.82, 0.85)))

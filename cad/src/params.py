@@ -7,9 +7,9 @@ Coordinate convention (ROS REP-103):
 
 Hardware baseline (calibrated from user's NO. 1-NO. 34 kit, 2D drawings, and PCB photos):
   - NO. 1: Stock 2.0 mm flat stamped metal lower base plate (holes only; zero steel drilling)
-  - exo_lower_tub: Replaces stock acrylic NO. 2 (Z = 51..54 mm floor + 30 mm sculpted corner pillars)
-  - exo_upper_deck: Compact rover compute/camera deck (Z = 84..87 mm floor + 35.5 mm roof pillars)
-  - exo_lidar_crown: Flat insulating RPLIDAR A1M8-R5 + STC-A0317-R01 bridge (Z = 122.5..125.5 mm; scan Z = 174.5 mm, top = 180.5 mm)
+  - exo_lower_tub: Replaces stock acrylic NO. 2 (Z = 51..54 mm floor + 38 mm sculpted corner pillars)
+  - exo_upper_deck: Compact rover compute/camera deck (Z = 92..95 mm floor + 35.5 mm roof pillars)
+  - exo_lidar_crown: Flat insulating RPLIDAR A1M8-R5 + STC-A0317-R01 bridge (Z = 130.5..133.5 mm; scan Z = 182.5 mm, top = 188.5 mm)
   - All 6 printable PETG parts print flat at Z = 0 without supports on a Bambu Lab A1 mini (<= 180 x 180 mm)
 """
 
@@ -140,10 +140,10 @@ SERVO_HORN_BALL_R = 13.0                      # Ball joint at Z = 45.5 mm, horn 
 SECTOR_THICKNESS = 3.0
 SECTOR_Z_BOT = 44.5                           # Z = 44.5..47.5 mm
 
-# 3S 18650 Battery Pack (57.0 x 70.0 x 20.0 mm flat on NO. 1 behind steering servo; cable exit -Y)
-BAT_CX = 54.6                                 # X in [26.1, 83.1] -> 1.35 mm ahead of motors & 1.40 mm behind servo
-BAT_LEN_X = 57.0
-BAT_LEN_Y = 70.0                              # Y in [-35.0, +35.0]
+# 3S 18650 Battery Pack (55.0 x 68.0 x 20.0 mm, internal BMS, 10 cm leads exiting -Y)
+BAT_CX = 54.6                                 # X in [27.1, 82.1] -> 2.35 mm ahead of motors & 2.40 mm behind servo
+BAT_LEN_X = 55.0
+BAT_LEN_Y = 68.0                              # Y in [-34.0, +34.0] -> 2.35 mm clear of mid standoffs +/-36.35
 BAT_HEIGHT_Z = 20.0                           # Z in [21.0, 41.0]
 
 # Included NO. 34 Mini Snap-in Rocker Switch (KCD11: exact 13.75 x 9.0 mm cutout per user 2D CAD)
@@ -167,29 +167,29 @@ NO2_Z_BOT = NO1_Z_TOP + NO2_STANDOFF_H        # 51.0 mm
 
 # ---------------------------------------------------------------------------
 # v2 Low-Profile Sculpted Exo-Cage Stack Heights (Ground = 0)
-# Total height = 180.5 mm (RPLIDAR A1M8-R5 scan plane = 174.5 mm, -23.5 mm vs v1)
+# Total height = 188.5 mm (RPLIDAR A1M8-R5 scan plane = 182.5 mm, -15.5 mm vs v1)
 # ---------------------------------------------------------------------------
 EXO_FLOOR_T = 3.0
 
-# Level 1: exo_lower_tub (Floor Z = 51..54 mm, Pillars Z = 54..84 mm -> 33.0 mm print height)
+# Level 1: exo_lower_tub (Floor Z = 51..54 mm, Pillars Z = 54..92 mm -> 41.0 mm print height)
 EXO_LOWER_Z_BOT = 51.0
 EXO_LOWER_Z_TOP = EXO_LOWER_Z_BOT + EXO_FLOOR_T     # 54.0 mm
-EXO_LOWER_PILLAR_H = 30.0                           # Clear vertical space 54..84 mm (LMD18200 top = 82.5 mm)
+EXO_LOWER_PILLAR_H = 38.0                           # Clear vertical space 54..92 mm (30.4 mm LMD heatsink top = 89.5 mm)
 EXO_REAR_SPACER_H = EXO_LOWER_Z_BOT - (NO1_Z_TOP + MOTOR_BRACKET_FLANGE_H)  # 27.0 mm
 
-# Level 2: exo_upper_deck (Floor Z = 84..87 mm, Pillars Z = 87..122.5 mm -> 38.5 mm print height)
-EXO_UPPER_Z_BOT = EXO_LOWER_Z_TOP + EXO_LOWER_PILLAR_H  # 84.0 mm
-EXO_UPPER_Z_TOP = EXO_UPPER_Z_BOT + EXO_FLOOR_T         # 87.0 mm
-EXO_UPPER_PILLAR_H = 35.5                           # Clear vertical space 87..122.5 mm (Jetson top = 119.5 mm)
+# Level 2: exo_upper_deck (Floor Z = 92..95 mm, Pillars Z = 95..130.5 mm -> 38.5 mm print height)
+EXO_UPPER_Z_BOT = EXO_LOWER_Z_TOP + EXO_LOWER_PILLAR_H  # 92.0 mm
+EXO_UPPER_Z_TOP = EXO_UPPER_Z_BOT + EXO_FLOOR_T         # 95.0 mm
+EXO_UPPER_PILLAR_H = 35.5                           # Clear vertical space 95..130.5 mm (Jetson top = 127.5 mm)
 
-# Level 3: exo_lidar_crown (Solid 3.0 mm insulating bridge Z = 122.5..125.5 mm + 2.0 mm outer ribs)
-EXO_CROWN_Z_BOT = EXO_UPPER_Z_TOP + EXO_UPPER_PILLAR_H  # 122.5 mm
+# Level 3: exo_lidar_crown (Solid 3.0 mm insulating bridge Z = 130.5..133.5 mm + STC cradle Z = 138.5 mm)
+EXO_CROWN_Z_BOT = EXO_UPPER_Z_TOP + EXO_UPPER_PILLAR_H  # 130.5 mm
 EXO_CROWN_T = 3.0
 LIDAR_BOSS_H = 0.0                                  # RPLIDAR A1M8-R5 stands directly on its 4 integral legs
-LIDAR_BASE_Z = EXO_CROWN_Z_BOT + EXO_CROWN_T + LIDAR_BOSS_H  # 125.5 mm (A1M8-R5 leg feet on flat crown top)
-LIDAR_LEG_H = 25.0                                  # 4x hex M2.5 standoffs Z = 125.5..150.5 (plat 156.0, top 180.5)
-LIDAR_SCAN_Z = LIDAR_BASE_Z + 49.0                  # 174.5 mm (-19.5 mm vs v1)
-LIDAR_TOP_Z = LIDAR_BASE_Z + 55.0                   # 180.5 mm (-23.5 mm vs v1)
+LIDAR_BASE_Z = EXO_CROWN_Z_BOT + EXO_CROWN_T + LIDAR_BOSS_H  # 133.5 mm (A1M8-R5 leg feet on flat crown top)
+LIDAR_LEG_H = 25.0                                  # 4x hex M2.5 standoffs Z = 133.5..158.5 (plat 164.0, top 188.5)
+LIDAR_SCAN_Z = LIDAR_BASE_Z + 49.0                  # 182.5 mm (-11.5 mm vs v1)
+LIDAR_TOP_Z = LIDAR_BASE_Z + 55.0                   # 188.5 mm (-15.5 mm vs v1)
 
 # ---------------------------------------------------------------------------
 # Level 1: exo_lower_tub Footprint, Mounting Slots & Electronics (Z_top = 54.0 mm)
@@ -250,7 +250,8 @@ LMD_LEN_X = 59.0
 LMD_WID_Y = 34.5
 LMD_PITCH_X = 52.5                                  # +/-26.25 mm from PCB center
 LMD_PITCH_Y = 28.5                                  # +/-14.25 mm from PCB center
-LMD_STANDOFF_H = 3.5                                # Z_pcb = 57.5; heatsink top Z = 82.5 (< 84.0!)
+LMD_STANDOFF_H = 3.5                                # Z_pcb = 57.5; Z_pcb_top = 59.1 mm
+LMD_HEATSINK_H = 30.4                               # Caliper-measured 7-fin heatsink -> Z_top = 89.5 (< 92.0!)
 LMD_LEFT_CENTER = (62.5, 40.5)                      # X in [33.0, 92.0], Y in [+23.25, +57.75]
 LMD_RIGHT_CENTER = (62.5, -40.5)                    # X in [33.0, 92.0], Y in [-57.75, -23.25]
 LMD_DIAG_SLOT_LEN = 6.8                             # 45-deg radial M3 slots for multi-batch clone fit
@@ -280,7 +281,7 @@ IMU_MOUNT_HOLES = [
 ]
 
 # ---------------------------------------------------------------------------
-# Level 2: exo_upper_deck (149.0 x 121.0 mm compact Jetson & camera deck, Z_top = 87.0 mm)
+# Level 2: exo_upper_deck (149.0 x 121.0 mm compact Jetson & camera deck, Z_top = 95.0 mm)
 # ---------------------------------------------------------------------------
 EXO_UPPER_X_MIN = -10.0                             # Aligned with exo_lidar_crown X_min; exposes Pico behind -10 mm
 EXO_UPPER_X_MAX = 139.0                             # 149.0 mm length (<= 180 mm A1 mini bed)
@@ -306,7 +307,7 @@ EXO_UPPER_TO_CROWN_BOLTS = [
     (95.0, 55.5),
 ]
 
-# NVIDIA Jetson Nano 2GB (P3542: 80 x 100 x 29 mm on 4 mm M2.5 standoffs -> Z = 91..119.5 mm)
+# NVIDIA Jetson Nano 2GB (P3542: 80 x 100 x 29 mm on 4 mm M2.5 standoffs -> Z = 99..127.5 mm)
 JETSON_X_MIN = 18.0                                 # Carrier X in [18.0, 98.0], Y in [-50.0, +50.0]
 JETSON_STANDOFF_H = 4.0
 JETSON_SLOT_XS = [JETSON_X_MIN + 4.0, JETSON_X_MIN + 62.0]   # [22.0, 80.0]
@@ -322,13 +323,13 @@ EXO_UPPER_REAR_SLOT = (7.5, 0.0, 11.0, 34.0, 3.0)   # Clean cable trunk up to Je
 # Direct Plug-In TP-Link Archer T2U Plus AC600 (57.8 x 18.0 x 173.4 mm official)
 # Plugged into Jetson J10 upper USB 2.0 pointing rearward (-X) with 5 dBi antenna tilted 90 deg vertical (+Z)
 T2U_PORT_Y = 8.0                                    # J10 dual USB 2.0 centerline (leaves J9 USB 3.0 free for D435i)
-T2U_PORT_Z_OFFSET = 12.0                            # Upper J10 port center above Jetson PCB -> Z_world = 103.0 mm
+T2U_PORT_Z_OFFSET = 12.0                            # Upper J10 port center above Jetson PCB -> Z_world = 111.0 mm
 T2U_PORT_GAP_X = 0.2                                # 0.2 mm B-Rep gap off J10 face (X = 18.0 mm)
 T2U_BODY_LEN_X = 34.8                               # Exposed faceted body X in [-17.0, +17.8 mm]
 T2U_BODY_WID_Y = 18.0                               # Y in [-1.0, +17.0 mm] (clear of J9 USB3 & J3 Ethernet)
-T2U_BODY_THICK_Z = 12.0                             # Z in [97.0, 109.0 mm]
+T2U_BODY_THICK_Z = 12.0                             # Z in [105.0, 117.0 mm]
 T2U_HINGE_CX = JETSON_X_MIN - T2U_PORT_GAP_X - T2U_BODY_LEN_X - 5.5   # -22.5 mm (7.5 mm behind crown -10.0)
-T2U_ANT_TOTAL_H = 173.4                             # Official height from body bottom (97.0) to tip (270.4 mm)
+T2U_ANT_TOTAL_H = 173.4                             # Official height from body bottom (105.0) to tip (278.4 mm)
 T2U_ANT_BASE_D = 10.0
 T2U_ANT_TIP_D = 7.6
 
@@ -344,12 +345,12 @@ PICAM_PCB_H = 23.86
 PICAM_PCB_T = 1.2
 PICAM_MOUNT_X_WALL = 132.5                          # upright wall X in [132.5, 135.5]
 PICAM_PCB_BACK_X = 138.5                            # +3.0 mm M2 standoffs (clears rear J2 CSI connector)
-PICAM_PCB_Z_BOT_LOCAL = 6.0                         # Z_world = 93.0..116.86 mm (< 122.5 mm crown)
+PICAM_PCB_Z_BOT_LOCAL = 6.0                         # Z_world = 101.0..124.86 mm (< 130.5 mm crown)
 
 # Future Camera Upgrade: Intel RealSense D435i (90 x 25 x 25 mm, +Y USB-C clear of (95, +55.5) pillar)
 D435_WIDTH_Y = 90.0
 D435_DEPTH_X = 25.0                                 # X in [118.5, 143.5]
-D435_HEIGHT_Z = 25.0                                # Z_world = 87.0..112.0 mm (< 122.5 mm crown)
+D435_HEIGHT_Z = 25.0                                # Z_world = 95.0..120.0 mm (< 130.5 mm crown)
 D435_X_BACK = 118.5                                 # Rear brace wall at X in [115.5, 118.5]
 
 # ---------------------------------------------------------------------------
@@ -360,28 +361,28 @@ EXO_CROWN_X_MAX = 104.0                             # 114.0 mm length (<= 180 mm
 EXO_CROWN_HALF_Y = 60.0                             # 120.0 mm width (<= 180 mm)
 
 LIDAR_CX = 58.0                                     # Scan turret center (teardrop X in [-3.6, +93.14])
-LIDAR_RISER_H = 0.0                                 # Factory A1M8-R5 hex legs sit directly on flat crown Z = 125.5
+LIDAR_RISER_H = 0.0                                 # Factory A1M8-R5 hex legs sit directly on flat crown Z = 133.5
 LIDAR_RISER_HOLES = [
     (LIDAR_CX + 28.0, -28.0),                       # (86.0, +/-28.0) front leg pair (56.0 mm span)
     (LIDAR_CX + 28.0, 28.0),
     (LIDAR_CX - 42.0, -20.0),                       # (16.0, +/-20.0) rear leg pair (40.0 mm span)
     (LIDAR_CX - 42.0, 20.0),
 ]
-LIDAR_MOTOR_CX = LIDAR_CX - 45.5                    # +12.5 mm -> motor disc bottom at Z = 129.9 mm (bushing 129.1)
+LIDAR_MOTOR_CX = LIDAR_CX - 45.5                    # +12.5 mm -> motor disc bottom at Z = 137.9 mm (bushing 137.1)
 LIDAR_CABLE_SLOT = (6.0, 0.0, 12.0, 18.0, 3.0)      # Rear Micro-USB slot (X in [0..12], behind Jetson X = 18!)
 LIDAR_7PIN_SLOT = (51.5, 26.5, 28.0, 12.0, 2.5)     # Clears downward 7-pin 5267-7A header (clears Jetson heatsink Y <= 20)
 
-# Slamtec STC-A0317-R01 (CP2102N RPLIDAR A1M8 USB-UART Adapter) on +Y rear shoulder of exo_lidar_crown
-STC_ADAPTER_CX = 11.0                               # X in [-5.0, +27.0 mm] (+X 7-pin JST -> RPLIDAR, -X Micro-USB -> Jetson J10)
-STC_ADAPTER_CY = 38.5                               # Y in [+29.5, +47.5 mm] (outboard of smooth A1M8-R5 bottom PCB)
-STC_ADAPTER_LEN_X = 32.0
-STC_ADAPTER_WID_Y = 18.0
+# Slamtec STC-A0317-R01 (CP2102 RPLIDAR A1M8 USB-UART Adapter): 36.5 x 20.0 mm caliper-verified PCB
+STC_ADAPTER_CX = 13.0                               # X in [-5.25, +31.25 mm] (+X 7-pin JST -> RPLIDAR, -X Micro-USB -> Jetson J10)
+STC_ADAPTER_CY = 39.2                               # Y in [+29.2, +49.2 mm] (outboard of smooth A1M8-R5 bottom PCB)
+STC_ADAPTER_LEN_X = 36.5                            # Derived from 20.0 mm width * 1.816 manual photo aspect
+STC_ADAPTER_WID_Y = 20.0                            # Caliper-measured full PCB width
 STC_ADAPTER_PCB_T = 1.6
-STC_ADAPTER_STANDOFF_H = 1.5                        # 1.5 mm standoff rails -> Z_pcb = 127.0 mm
-STC_TRAY_INNER_X = 33.0                             # 0.5 mm clearance per end (X in [-5.5, +27.5])
-STC_TRAY_INNER_Y = 19.0                             # 0.5 mm clearance per side (Y in [+29.0, +48.0])
-STC_TRAY_WALL_T = 1.8                               # Outer walls X in [-7.3, +29.3], Y in [+27.2, +49.8]
-STC_TRAY_WALL_H = 5.0                               # Vertical L-corner retention walls (Z_local = 3.0..8.0)
-STC_ZIP_SLOTS = [(11.0, 27.9), (11.0, 49.1)]        # 4.5 x 2.2 mm zip-tie slots centered in 8.0 mm mid-wall gap
-EXO_CROWN_LOUVER_CX = 58.0                          # X in [36.0, 80.0] directly above Jetson heatsink [38..96]
-EXO_CROWN_LOUVER_LEN_X = 44.0                       # 6.7 mm ahead of STC outer wall (+29.3)
+STC_ADAPTER_STANDOFF_H = 1.5                        # 1.5 mm standoff rails -> Z_pcb = 135.0 mm
+STC_TRAY_INNER_X = 38.0                             # 0.75 mm clearance per end (X in [-6.0, +32.0])
+STC_TRAY_INNER_Y = 21.2                             # 0.60 mm clearance per side (Y in [+28.6, +49.8])
+STC_TRAY_WALL_T = 1.8                               # Outer walls X in [-7.8, +33.8], Y in [+26.8, +51.6]
+STC_TRAY_WALL_H = 5.0                               # Vertical L-corner retention walls (Z_local = 3.0..8.0 -> 138.5 < 139.0)
+STC_ZIP_SLOTS = [(13.0, 27.5), (13.0, 50.9)]        # 4.5 x 2.2 mm zip-tie slots centered in 8.0 mm mid-wall gap
+EXO_CROWN_LOUVER_CX = 60.5                          # X in [40.0, 81.0] directly above Jetson heatsink [38..96]
+EXO_CROWN_LOUVER_LEN_X = 41.0                       # 6.2 mm ahead of STC outer wall (+33.8)

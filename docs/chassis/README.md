@@ -30,7 +30,7 @@
 - **Torque**: `10 kg/cm`
 
 ## Included Hardware BOM (`NO. 1` to `NO. 34` — Complete Chassis Kit)
-- **Additional External Passives Required**: An inline **`10 A` fuse** on the 3S positive lead and **`1000 µF / 25 V`** + `1 µF` decoupling capacitors at each `LM18200` driver (`VCC–GND`) must still be sourced separately.
+- **Additional External Passives Required**: **`1000 µF / 25 V`** + `1 µF` decoupling capacitors at each `LM18200` driver (`VCC–GND`) must still be sourced separately (an optional inline **`10 A` fuse** can also be added on the 3S positive lead; pack has internal BMS and `KCD11` has no built-in fuse).
 
 | Item | Component | Qty | Notes |
 | :--- | :--- | :---: | :--- |
@@ -51,7 +51,7 @@
 | `NO. 15` | Ball-joint tie rods | 2 | One long + one short set |
 | `NO. 16`–`NO. 32` | Steering knuckles, kingpins, bearings, nuts, `NO. 22`/`NO. 23` (`30 mm`) brass standoffs, screws, locknuts, E-clips, cross wrench | — | Complete mechanical assembly & fastener hardware |
 | `NO. 33` | Encoder pull-up resistors | 2 | External Hall encoder pull-ups (verify resistance with multimeter; wire to Pico `3V3(OUT)`) |
-| `NO. 34` | `KCD11` mini rocker power switch | 1 | Snap-in **`13.75 × 9.0 mm`** switch (mounts in right `-Y` wing cutout of `exo_lower_tub`; verify DC current rating and pair with inline `10 A` fuse) |
+| `NO. 34` | `KCD11` mini rocker power switch | 1 | Snap-in **`13.75 × 9.0 mm`** unfused switch (mounts in right `-Y` wing cutout of `exo_lower_tub`; confirm DC contact rating and pair with `XT30` + internal-BMS pack or optional inline fuse) |
 
 ## Diagrams
 - [chassis_dimensions_and_specs.jpg](chassis_dimensions_and_specs.jpg)
