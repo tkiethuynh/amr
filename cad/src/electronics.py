@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import build123d as b3d
 
 from . import params as p
@@ -184,79 +186,163 @@ def make_jetson_nano_2gb(z_deck_top: float) -> b3d.Compound:
     return b3d.Compound(label="Jetson_Nano_2GB_P3542", children=parts)
 
 
+def _make_rplidar_hull(r_head: float, r_front: float, r_rear: float, r_tail: float) -> b3d.Face:
+    """Build exact smooth 2D convex hull of the RPLIDAR A1M8-R5 teardrop footprint."""
+    with b3d.BuildSketch() as sk:
+        with b3d.Locations((p.LIDAR_CX, 0.0)):
+            b3d.Circle(radius=r_head)
+        with b3d.Locations(p.LIDAR_RISER_HOLES[0], p.LIDAR_RISER_HOLES[1]):
+            b3d.Circle(radius=r_front)
+        with b3d.Locations(p.LIDAR_RISER_HOLES[2], p.LIDAR_RISER_HOLES[3]):
+            b3d.Circle(radius=r_rear)
+        with b3d.Locations((p.LIDAR_MOTOR_CX, 0.0)):
+            b3d.Circle(radius=r_tail)
+        b3d.make_hull()
+    return sk.sketch.face()
+
+
 def make_rplidar_a1m8(z_mount: float) -> b3d.Compound:
-    """SLAMTEC RPLIDAR A1M8-R5 Development Kit (96.74 x 70.28 x 55.0 mm teardrop + 4 factory 24.5 mm legs)."""
-    z_plat_bot = z_mount + p.LIDAR_LEG_H            # 150.0 mm
-    z_plat_top = z_plat_bot + 5.5                   # 155.5 mm
+    """Open-frame SLAMTEC RPLIDAR A1M8-R5 Dev Kit (96.74 x 70.28 x 55.0 mm per Figure 5-2 & user photos).
+
+    Features 4x black hex M2.5 standoffs (25.0 mm), smooth teardrop fixed platform, full-width black
+    RoboPeak underside PCB with downward 7-pin 5267-7A header, brushed silver DC motor + black disc PCB,
+    exposed drive pulley + black O-ring belt, and Ø70 mm spinning drum with dual optical windows.
+    """
+    z_plat_bot = z_mount + p.LIDAR_LEG_H            # 150.5 mm
+    z_plat_top = z_plat_bot + 5.5                   # 156.0 mm
+    z_pcb_bot = z_mount + 5.5                       # 131.0 mm
+    z_pcb_top = z_pcb_bot + 1.6                     # 132.6 mm
+    z_turret_top = z_mount + 55.0                   # 180.5 mm (scan center = 174.5 mm)
     parts: list[b3d.Shape] = []
 
-    # 1. 4x Factory integral 24.5 mm standoff legs resting at z_mount = 125.5 mm
+    # 1. 4x Black hex M2.5 standoff legs (Z = 125.5..150.5 mm)
     for idx, (lx, ly) in enumerate(p.LIDAR_RISER_HOLES):
-        leg = b3d.Pos(lx, ly, z_mount + p.LIDAR_LEG_H / 2.0) * b3d.Cylinder(
-            radius=3.2, height=p.LIDAR_LEG_H
-        )
-        parts.append(_color_part(leg, f"rplidar_a1m8_r5_leg_{idx}", (0.14, 0.15, 0.18)))
+        with b3d.BuildPart() as bp_leg:
+            with b3d.BuildSketch(b3d.Plane.XY.offset(z_mount)):
+                with b3d.Locations((lx, ly)):
+                    b3d.RegularPolygon(radius=2.9, side_count=6)
+            b3d.extrude(amount=p.LIDAR_LEG_H)
+        parts.append(_color_part(bp_leg.part, f"rplidar_a1m8_r5_leg_{idx}", (0.14, 0.15, 0.17)))
 
-    # 2. Teardrop fixed platform (Z = 150.0..155.5 mm)
+    # 2. Exact smooth teardrop fixed platform (96.74 x 70.28 mm, Z = 150.5..156.0 mm) + 4x top screw heads
+    plat_face = _make_rplidar_hull(35.14, 5.5, 4.5, 16.10)
     with b3d.BuildPart() as bp_plat:
-        with b3d.BuildSketch():
-            with b3d.Locations((p.LIDAR_CX, 0.0)):
-                b3d.Circle(radius=35.14)
-            with b3d.Locations((p.LIDAR_MOTOR_CX, 0.0)):
-                b3d.Circle(radius=16.10)
-            with b3d.Locations(*p.LIDAR_RISER_HOLES):
-                b3d.Circle(radius=4.5)
-            b3d.Polygon(
-                [
-                    (p.LIDAR_CX, -35.14),
-                    (p.LIDAR_CX, 35.14),
-                    (p.LIDAR_MOTOR_CX, 16.10),
-                    (p.LIDAR_MOTOR_CX, -16.10),
-                ],
-                align=None,
-            )
-            for sy in (-1.0, 1.0):
-                b3d.Polygon(
-                    [
-                        (p.LIDAR_CX, sy * 15.0),
-                        (p.LIDAR_CX + 28.0, sy * 23.5),
-                        (p.LIDAR_CX + 31.5, sy * 27.5),
-                        (p.LIDAR_CX + 14.0, sy * 32.0),
-                    ],
-                    align=None,
-                )
-                b3d.Polygon(
-                    [
-                        (p.LIDAR_MOTOR_CX + 3.5, sy * 14.0),
-                        (p.LIDAR_MOTOR_CX + 3.5, sy * 24.5),
-                        (p.LIDAR_MOTOR_CX + 18.0, sy * 22.0),
-                        (p.LIDAR_MOTOR_CX + 14.0, sy * 14.0),
-                    ],
-                    align=None,
-                )
+        with b3d.BuildSketch(b3d.Plane.XY.offset(z_plat_bot)):
+            b3d.add(plat_face)
         b3d.extrude(amount=5.5)
-    parts.append(_color_part(b3d.Pos(0.0, 0.0, z_plat_bot) * bp_plat.part, "rplidar_a1m8_r5_teardrop", (0.17, 0.19, 0.22)))
+    parts.append(_color_part(bp_plat.part, "rplidar_a1m8_r5_teardrop", (0.17, 0.19, 0.22)))
 
-    # 3. Suspended drive motor (Z = 129.0..150.0, +3.5 mm above crown!) & exposed green underside PCB
-    motor = b3d.Pos(p.LIDAR_MOTOR_CX, 0.0, z_mount + 14.0) * b3d.Cylinder(radius=16.0, height=21.0)
-    motor_cap = b3d.Pos(p.LIDAR_MOTOR_CX, 0.0, z_mount + 3.5 + 0.5) * b3d.Cylinder(radius=13.0, height=1.0)
-    pcb = b3d.Pos(p.LIDAR_CX - 8.0, 0.0, z_mount + 20.8) * b3d.Box(44.0, 36.0, 1.6)
-    plug = b3d.Pos(p.LIDAR_CX - 22.0, 0.0, z_mount + 17.5) * b3d.Box(8.0, 12.0, 5.0)
-    parts.append(_color_part(motor, "rplidar_a1m8_r5_motor", (0.24, 0.26, 0.30)))
-    parts.append(_color_part(motor_cap, "rplidar_a1m8_r5_motor_cap", (0.86, 0.86, 0.88)))
-    parts.append(_color_part(pcb, "rplidar_a1m8_r5_pcb", (0.09, 0.54, 0.24)))
-    parts.append(_color_part(plug, "rplidar_a1m8_r5_gh125_plug", (0.92, 0.92, 0.94)))
+    for idx, (lx, ly) in enumerate(p.LIDAR_RISER_HOLES):
+        scr = b3d.Pos(lx, ly, z_plat_top + 0.3) * b3d.Cylinder(radius=2.0, height=0.6)
+        parts.append(_color_part(scr, f"rplidar_a1m8_r5_screw_{idx}", (0.10, 0.11, 0.13)))
 
-    # 4. Top drive pulley, spinning optical turret & 360-deg red scan window (scan Z = 174.5, top Z = 180.5)
-    pulley = b3d.Pos(p.LIDAR_MOTOR_CX, 0.0, z_plat_top + 2.0) * b3d.Cylinder(radius=7.5, height=4.0)
-    turret = b3d.Pos(p.LIDAR_CX, 0.0, z_plat_top + 12.5) * b3d.Cylinder(radius=27.8, height=25.0)
-    scan_ring = (
-        b3d.Pos(p.LIDAR_CX, 0.0, z_mount + 49.0)
-        * (b3d.Cylinder(radius=28.2, height=4.0) - b3d.Cylinder(radius=27.85, height=4.2))
+    # 3. Full-width black RoboPeak underside main PCB (Z = 131.0..132.6 mm) with motor cutout & downward 7-pin
+    pcb_face = _make_rplidar_hull(34.7, 5.2, 4.2, 15.8)
+    with b3d.BuildPart() as bp_pcb:
+        with b3d.BuildSketch(b3d.Plane.XY.offset(z_pcb_bot)):
+            b3d.add(pcb_face)
+            with b3d.Locations((p.LIDAR_MOTOR_CX, 0.0)):
+                b3d.Circle(radius=17.5, mode=b3d.Mode.SUBTRACT)
+        b3d.extrude(amount=1.6)
+    parts.append(_color_part(bp_pcb.part, "rplidar_a1m8_r5_bottom_pcb", (0.10, 0.11, 0.13)))
+
+    hdr7 = b3d.Pos(p.LIDAR_7PIN_SLOT[0], p.LIDAR_7PIN_SLOT[1], z_pcb_bot - 3.25) * b3d.Box(20.0, 6.5, 6.5)
+    label_qr = b3d.Pos(p.LIDAR_CX + 6.0, -5.0, z_pcb_bot - 0.1) * b3d.Box(24.0, 24.0, 0.2)
+    p2_hdr = b3d.Pos(p.LIDAR_MOTOR_CX + 14.5, 0.0, z_pcb_bot - 1.25) * b3d.Box(3.5, 6.5, 2.5)
+    p3_hdr = b3d.Pos(p.LIDAR_MOTOR_CX + 19.0, 0.0, z_pcb_bot - 1.25) * b3d.Box(3.5, 6.5, 2.5)
+    parts.append(_color_part(hdr7, "rplidar_a1m8_r5_hdr7", (0.94, 0.94, 0.92)))
+    parts.append(_color_part(label_qr, "rplidar_a1m8_r5_label", (0.95, 0.95, 0.96)))
+    parts.append(_color_part(p2_hdr, "rplidar_a1m8_r5_p2", (0.94, 0.94, 0.92)))
+    parts.append(_color_part(p3_hdr, "rplidar_a1m8_r5_p3", (0.94, 0.94, 0.92)))
+
+    # 4. Silver brushed DC motor + black RoboPeak motor disc PCB + white bushing + lower optical hub
+    motor = b3d.Pos(p.LIDAR_MOTOR_CX, 0.0, z_plat_bot - 9.5) * b3d.Cylinder(radius=16.0, height=19.0)
+    motor_pcb = b3d.Pos(p.LIDAR_MOTOR_CX, 0.0, z_plat_bot - 19.8) * b3d.Cylinder(radius=16.0, height=1.6)
+    motor_bushing = b3d.Pos(p.LIDAR_MOTOR_CX, 0.0, z_plat_bot - 21.0) * b3d.Cylinder(radius=4.0, height=0.8)
+    lower_hub = b3d.Pos(p.LIDAR_CX, 0.0, z_pcb_top) * b3d.Cone(
+        bottom_radius=20.0,
+        top_radius=28.0,
+        height=z_plat_bot - z_pcb_top,
+        align=(b3d.Align.CENTER, b3d.Align.CENTER, b3d.Align.MIN),
     )
-    parts.append(_color_part(pulley, "rplidar_a1m8_r5_pulley", (0.22, 0.24, 0.28)))
+    parts.append(_color_part(motor, "rplidar_a1m8_r5_motor", (0.76, 0.78, 0.82)))
+    parts.append(_color_part(motor_pcb, "rplidar_a1m8_r5_motor_pcb", (0.10, 0.11, 0.13)))
+    parts.append(_color_part(motor_bushing, "rplidar_a1m8_r5_motor_bushing", (0.90, 0.90, 0.88)))
+    parts.append(_color_part(lower_hub, "rplidar_a1m8_r5_lower_hub", (0.15, 0.16, 0.18)))
+
+    # 5. Exposed top drive pulley (with belt groove) & black O-ring drive belt
+    pulley = b3d.Pos(p.LIDAR_MOTOR_CX, 0.0, z_plat_top + 2.5) * b3d.Cylinder(radius=8.0, height=5.0)
+    pulley = pulley - (
+        b3d.Pos(p.LIDAR_MOTOR_CX, 0.0, z_plat_top + 2.9)
+        * (b3d.Cylinder(radius=8.2, height=2.2) - b3d.Cylinder(radius=6.2, height=2.2))
+    )
+    pulley = pulley - (b3d.Pos(p.LIDAR_MOTOR_CX, 0.0, z_plat_top + 4.35) * b3d.Cylinder(radius=3.0, height=1.5))
+    parts.append(_color_part(pulley, "rplidar_a1m8_r5_pulley", (0.20, 0.22, 0.25)))
+
+    with b3d.BuildSketch() as sk_belt_out:
+        with b3d.Locations((p.LIDAR_CX, 0.0)):
+            b3d.Circle(radius=34.0)
+        with b3d.Locations((p.LIDAR_MOTOR_CX, 0.0)):
+            b3d.Circle(radius=7.9)
+        b3d.make_hull()
+    with b3d.BuildSketch() as sk_belt_in:
+        with b3d.Locations((p.LIDAR_CX, 0.0)):
+            b3d.Circle(radius=32.3)
+        with b3d.Locations((p.LIDAR_MOTOR_CX, 0.0)):
+            b3d.Circle(radius=6.2)
+        b3d.make_hull()
+    with b3d.BuildPart() as bp_belt:
+        with b3d.BuildSketch(b3d.Plane.XY.offset(z_plat_top + 2.0)):
+            b3d.add(sk_belt_out.sketch.face())
+            b3d.add(sk_belt_in.sketch.face(), mode=b3d.Mode.SUBTRACT)
+        b3d.extrude(amount=1.8)
+    parts.append(_color_part(bp_belt.part, "rplidar_a1m8_r5_belt", (0.06, 0.07, 0.08)))
+
+    # 6. Wide Ø70.0 mm spinning optical turret with lower belt skirt, 3x top screws, badge groove & dual windows
+    skirt_h = 4.5
+    drum_h = z_turret_top - (z_plat_top + skirt_h)
+    z_win = z_mount + 46.5                          # 172.0 mm window center (depth = 10.0 mm tall)
+    turret = (
+        b3d.Pos(p.LIDAR_CX, 0.0, z_plat_top)
+        * b3d.Cylinder(radius=32.2, height=skirt_h, align=(b3d.Align.CENTER, b3d.Align.CENTER, b3d.Align.MIN))
+    ) + (
+        b3d.Pos(p.LIDAR_CX, 0.0, z_plat_top + skirt_h)
+        * b3d.Cylinder(radius=35.0, height=drum_h, align=(b3d.Align.CENTER, b3d.Align.CENTER, b3d.Align.MIN))
+    )
+    # Inner optical cavity leaving top >= 177.5 mm solid for 2.5 mm top screw pockets
+    turret = turret - (b3d.Pos(p.LIDAR_CX, 0.0, z_win) * b3d.Cylinder(radius=27.8, height=11.0))
+    # 3x top countersunk screw pockets (30, 150, 270 deg) & center RPLIDAR badge groove
+    for deg in (30.0, 150.0, 270.0):
+        rad = math.radians(deg)
+        sx = p.LIDAR_CX + 23.5 * math.cos(rad)
+        sy = 23.5 * math.sin(rad)
+        turret = turret - (b3d.Pos(sx, sy, z_turret_top - 1.25) * b3d.Cylinder(radius=3.0, height=2.5))
+    turret = turret - (
+        b3d.Pos(p.LIDAR_CX, 0.0, z_turret_top - 0.4)
+        * (b3d.Cylinder(radius=14.4, height=0.8) - b3d.Cylinder(radius=13.6, height=0.8))
+    )
+    # Wide receiver optical window (-25 deg) & circular laser emitter bore (+35 deg)
+    for az_deg, is_slot in ((-25.0, True), (35.0, False)):
+        az = math.radians(az_deg)
+        ca, sa = math.cos(az), math.sin(az)
+        r_start = 37.0
+        win_plane = b3d.Plane(
+            origin=(p.LIDAR_CX + r_start * ca, r_start * sa, z_win),
+            x_dir=(-sa, ca, 0.0),
+            z_dir=(-ca, -sa, 0.0),
+        )
+        with b3d.BuildPart() as bp_win:
+            with b3d.BuildSketch(win_plane):
+                if is_slot:
+                    b3d.SlotOverall(width=18.0, height=10.0, rotation=0.0)
+                else:
+                    b3d.Circle(radius=5.0)
+            b3d.extrude(amount=11.0)
+        turret = turret - bp_win.part
+
+    optics = b3d.Pos(p.LIDAR_CX, 0.0, z_win) * b3d.Cylinder(radius=27.5, height=10.2)
     parts.append(_color_part(turret, "rplidar_a1m8_r5_turret", (0.14, 0.15, 0.18)))
-    parts.append(_color_part(scan_ring, "rplidar_a1m8_r5_scan_ring", (0.74, 0.14, 0.16)))
+    parts.append(_color_part(optics, "rplidar_a1m8_r5_optics", (0.04, 0.06, 0.11)))
 
     return b3d.Compound(label="SLAMTEC_RPLIDAR_A1M8_R5", children=parts)
 

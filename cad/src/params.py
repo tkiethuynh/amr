@@ -180,7 +180,7 @@ EXO_CROWN_Z_BOT = EXO_UPPER_Z_TOP + EXO_UPPER_PILLAR_H  # 122.5 mm
 EXO_CROWN_T = 3.0
 LIDAR_BOSS_H = 0.0                                  # RPLIDAR A1M8-R5 stands directly on its 4 integral legs
 LIDAR_BASE_Z = EXO_CROWN_Z_BOT + EXO_CROWN_T + LIDAR_BOSS_H  # 125.5 mm (A1M8-R5 leg feet on flat crown top)
-LIDAR_LEG_H = 24.5                                  # 4x factory integral legs Z = 125.5..150.0 mm
+LIDAR_LEG_H = 25.0                                  # 4x hex M2.5 standoffs Z = 125.5..150.5 (plat 156.0, top 180.5)
 LIDAR_SCAN_Z = LIDAR_BASE_Z + 49.0                  # 174.5 mm (-19.5 mm vs v1)
 LIDAR_TOP_Z = LIDAR_BASE_Z + 55.0                   # 180.5 mm (-23.5 mm vs v1)
 
@@ -353,27 +353,28 @@ EXO_CROWN_X_MAX = 104.0                             # 114.0 mm length (<= 180 mm
 EXO_CROWN_HALF_Y = 60.0                             # 120.0 mm width (<= 180 mm)
 
 LIDAR_CX = 58.0                                     # Scan turret center (teardrop X in [-3.6, +93.14])
-LIDAR_RISER_H = 0.0                                 # Factory A1M8-R5 legs sit directly on flat crown Z = 125.5
+LIDAR_RISER_H = 0.0                                 # Factory A1M8-R5 hex legs sit directly on flat crown Z = 125.5
 LIDAR_RISER_HOLES = [
     (LIDAR_CX + 28.0, -28.0),                       # (86.0, +/-28.0) front leg pair (56.0 mm span)
     (LIDAR_CX + 28.0, 28.0),
     (LIDAR_CX - 42.0, -20.0),                       # (16.0, +/-20.0) rear leg pair (40.0 mm span)
     (LIDAR_CX - 42.0, 20.0),
 ]
-LIDAR_MOTOR_CX = LIDAR_CX - 45.5                    # +12.5 mm -> motor bottom at Z = 129.0 mm (above crown!)
-LIDAR_CABLE_SLOT = (6.0, 0.0, 12.0, 18.0, 3.0)      # Compact rear slot (X in [0..12], behind Jetson X = 18!)
+LIDAR_MOTOR_CX = LIDAR_CX - 45.5                    # +12.5 mm -> motor disc bottom at Z = 129.9 mm (bushing 129.1)
+LIDAR_CABLE_SLOT = (6.0, 0.0, 12.0, 18.0, 3.0)      # Rear Micro-USB slot (X in [0..12], behind Jetson X = 18!)
+LIDAR_7PIN_SLOT = (51.5, 26.5, 28.0, 12.0, 2.5)     # Clears downward 7-pin 5267-7A header (clears Jetson heatsink Y <= 20)
 
 # Slamtec STC-A0317-R01 (CP2102N RPLIDAR A1M8 USB-UART Adapter) on +Y rear shoulder of exo_lidar_crown
-STC_ADAPTER_CX = 12.0                               # X in [-4.0, +28.0 mm] (+X 7-pin JST -> RPLIDAR, -X Micro-USB -> Jetson J10)
-STC_ADAPTER_CY = 37.0                               # Y in [+28.0, +46.0 mm] (+Y rear shoulder)
+STC_ADAPTER_CX = 11.0                               # X in [-5.0, +27.0 mm] (+X 7-pin JST -> RPLIDAR, -X Micro-USB -> Jetson J10)
+STC_ADAPTER_CY = 38.5                               # Y in [+29.5, +47.5 mm] (outboard of smooth A1M8-R5 bottom PCB)
 STC_ADAPTER_LEN_X = 32.0
 STC_ADAPTER_WID_Y = 18.0
 STC_ADAPTER_PCB_T = 1.6
 STC_ADAPTER_STANDOFF_H = 1.5                        # 1.5 mm standoff rails -> Z_pcb = 127.0 mm
-STC_TRAY_INNER_X = 33.0                             # 0.5 mm clearance per end (X in [-4.5, +28.5])
-STC_TRAY_INNER_Y = 19.0                             # 0.5 mm clearance per side (Y in [+27.5, +46.5])
-STC_TRAY_WALL_T = 1.8                               # Outer walls X in [-6.3, +30.3], Y in [+25.7, +48.3]
+STC_TRAY_INNER_X = 33.0                             # 0.5 mm clearance per end (X in [-5.5, +27.5])
+STC_TRAY_INNER_Y = 19.0                             # 0.5 mm clearance per side (Y in [+29.0, +48.0])
+STC_TRAY_WALL_T = 1.8                               # Outer walls X in [-7.3, +29.3], Y in [+27.2, +49.8]
 STC_TRAY_WALL_H = 5.0                               # Vertical L-corner retention walls (Z_local = 3.0..8.0)
-STC_ZIP_SLOTS = [(12.0, 26.4), (12.0, 47.6)]        # 4.5 x 2.2 mm zip-tie slots centered in 8.0 mm mid-wall gap
+STC_ZIP_SLOTS = [(11.0, 27.9), (11.0, 49.1)]        # 4.5 x 2.2 mm zip-tie slots centered in 8.0 mm mid-wall gap
 EXO_CROWN_LOUVER_CX = 58.0                          # X in [36.0, 80.0] directly above Jetson heatsink [38..96]
-EXO_CROWN_LOUVER_LEN_X = 44.0                       # 5.7 mm ahead of STC outer wall (+30.3)
+EXO_CROWN_LOUVER_LEN_X = 44.0                       # 6.7 mm ahead of STC outer wall (+29.3)

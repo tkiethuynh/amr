@@ -229,6 +229,9 @@ def make_exo_lidar_crown(z_offset: float = 0.0) -> b3d.Part:
             # Compact rear cable slot for Micro-USB harness down from STC-A0317-R01 to Jetson J10
             _subtract_slot(*p.LIDAR_CABLE_SLOT)
 
+            # Downward 7-pin 5267-7A header & plug pass-through slot under RPLIDAR A1M8-R5 bottom PCB
+            _subtract_slot(*p.LIDAR_7PIN_SLOT)
+
             # Outer Jetson heatsink convection louvers (X in [36..80], strictly ahead of STC cradle)
             for sy in (-1.0, 1.0):
                 _subtract_slot(p.EXO_CROWN_LOUVER_CX, sy * 45.0, p.EXO_CROWN_LOUVER_LEN_X, 8.5, 2.5)

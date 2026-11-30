@@ -291,6 +291,13 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         - p.M3_HOLE_D / 2.0,
         "Crown_STC_wall_to_louver": (p.EXO_CROWN_LOUVER_CX - p.EXO_CROWN_LOUVER_LEN_X / 2.0)
         - (p.STC_ADAPTER_CX + p.STC_TRAY_INNER_X / 2.0 + p.STC_TRAY_WALL_T),
+        "Crown_STC_outer_wall_to_X_min": (p.STC_ADAPTER_CX - p.STC_TRAY_INNER_X / 2.0 - p.STC_TRAY_WALL_T)
+        - p.EXO_CROWN_X_MIN,
+        "Crown_7pin_slot_to_front_M25": (p.LIDAR_RISER_HOLES[1][0] - p.M25_HOLE_D / 2.0)
+        - (p.LIDAR_7PIN_SLOT[0] + p.LIDAR_7PIN_SLOT[2] / 2.0),
+        "Crown_7pin_slot_to_louver": (45.0 - 8.5 / 2.0) - (p.LIDAR_7PIN_SLOT[1] + p.LIDAR_7PIN_SLOT[3] / 2.0),
+        "Crown_7pin_slot_to_STC_wall": (p.LIDAR_7PIN_SLOT[0] - p.LIDAR_7PIN_SLOT[2] / 2.0)
+        - (p.STC_ADAPTER_CX + p.STC_TRAY_INNER_X / 2.0 + p.STC_TRAY_WALL_T),
     }
     for m_name, val in margins.items():
         _assert_dist_at_least(m_name, val, 2.0)
