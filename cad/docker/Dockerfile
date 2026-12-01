@@ -26,8 +26,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
+# Pinned to the versions claimed in cad/README.md (verified to resolve on
+# linux/arm64: these are the versions installed in the existing
+# amr-build123d-mcp image).
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir build123d-mcp
+    pip install --no-cache-dir \
+        "build123d==0.13.0" \
+        "build123d-mcp==0.3.91" \
+        "cadquery-ocp-novtk==8.0.1.1.0" \
+        "vtk==9.7.2" \
+        "resvg-py==0.5.0"
 
 WORKDIR /home/ubuntu/ws/amr
 

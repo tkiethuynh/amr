@@ -41,7 +41,7 @@ def make_camera_v2_mount(z_offset: float = 0.0) -> b3d.Part:
     base_x1 = wall_x0 + wall_t                          # 135.5 mm
     base_half_y = 28.0
     wall_half_y = 15.0
-    wall_h = p.PICAM_PCB_Z_BOT_LOCAL + p.PICAM_PCB_H + 1.64   # 31.5 mm -> Z_world = 118.5 mm (< 122.5 crown)
+    wall_h = p.PICAM_PCB_Z_BOT_LOCAL + p.PICAM_PCB_H + 1.64   # 31.5 mm -> Z_world = 126.5 mm (95.0 + 31.5, < 130.5 crown)
 
     with b3d.BuildPart() as bp:
         # 1. Flat 3.0 mm base flange bolted to CAM_BAY_REAR_M3 & CAM_BAY_FRONT_M3
@@ -73,10 +73,13 @@ def make_camera_v2_mount(z_offset: float = 0.0) -> b3d.Part:
 
     part = bp.part
 
-    # 4x M2 Pi Camera V2 horizontal teardrop bores
-    z_m2_low = p.PICAM_PCB_Z_BOT_LOCAL + 9.362
-    z_m2_high = p.PICAM_PCB_Z_BOT_LOCAL + 21.862
-    for sy in (-10.5, 10.5):
+    # 4x M2 Pi Camera V2 horizontal teardrop bores (blind round 3 minor):
+    # Y +/-PICAM_M2_Y, Z PICAM_M2_Z_LOW / PICAM_M2_Z_HIGH above the PCB
+    # bottom - the 3.68 mm offset from the PCB centre is real (holes are
+    # referenced to the top edge, see params.py PICAM_M2_*).
+    z_m2_low = p.PICAM_PCB_Z_BOT_LOCAL + p.PICAM_M2_Z_LOW
+    z_m2_high = p.PICAM_PCB_Z_BOT_LOCAL + p.PICAM_M2_Z_HIGH
+    for sy in (-p.PICAM_M2_Y, p.PICAM_M2_Y):
         for hz in (z_m2_low, z_m2_high):
             part = part - _horizontal_teardrop_x(wall_x0 - 0.5, wall_t + 1.0, sy, hz, p.M2_HOLE_D / 2.0)
 
@@ -101,12 +104,21 @@ def make_camera_v2_mount(z_offset: float = 0.0) -> b3d.Part:
 
 
 def make_realsense_d435i_mount(z_offset: float = 0.0) -> b3d.Part:
-    """Support-free PETG rear anti-rotation brace for Intel RealSense D435i on exo_upper_deck nose."""
+    """Support-free PETG rear anti-rotation brace for Intel RealSense D435i on exo_upper_deck nose.
+
+    Rear M3 holes (blind round 3 minor): 2x M3 at Y +/-22.5, Z_local 12.5,
+    M3 x 5 through the 3.0 mm wall = 2.0 mm engagement - matches the Intel
+    RealSense D400 Series datasheet (Fig. 10-9): two M3 threaded holes,
+    45.0 mm apart, max screw insertion 3.0 mm. Do NOT use a longer screw.
+    The 1/4"-20 tripod hole at X 131.0 sits 12.5 mm east of this base
+    (X 108.0..118.5), so the tripod stack is the 3.0 mm deck floor ONLY
+    (blind round 3, Major 5) - see params.py D435_TRIPOD_*.
+    """
     base_x0 = 108.0
     wall_x0 = p.D435_X_BACK - 3.0                       # 115.5 mm
     wall_x1 = p.D435_X_BACK                             # 118.5 mm
     half_y = 28.5
-    wall_h = 19.5                                       # Z_world = 87..106.5 (rear M3 at Z_local = 12.5)
+    wall_h = 19.5                                       # Z_world = 95.0..114.5 (95.0 + 19.5; rear M3 at Z_local = 12.5)
 
     with b3d.BuildPart() as bp:
         with b3d.BuildSketch():
