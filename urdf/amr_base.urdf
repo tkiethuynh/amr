@@ -44,7 +44,7 @@
   </joint>
   <link name="base_link">
     <inertial>
-      <origin rpy="0 0 0" xyz="0.0560 0.0 0.0320"/>
+      <origin rpy="0 0 0" xyz="0.0590 0.0 0.0320"/>
       <mass value="1.180"/>
       <inertia ixx="0.00295" ixy="0.0" ixz="0.00042" iyy="0.00485" iyz="0.0" izz="0.00385"/>
     </inertial>
@@ -113,17 +113,17 @@
       </geometry>
       <material name="metal_grey"/>
     </visual>
-    <!-- Horizontal MG996R steering servo (41 x 40 x 20 mm, X in [84.5, 125.5], Z_ground = 22.5..42.5 mm) -->
+    <!-- Horizontal MG996R steering servo (36 x 40.7 x 20 mm, X in [103.5, 139.5], Z_ground = 21.0..41.0 mm) -->
     <visual>
-      <origin rpy="0 0 0" xyz="0.1050 0.0 0.0000"/>
+      <origin rpy="0 0 0" xyz="0.1215 0.0 -0.0015"/>
       <geometry>
-        <box size="0.041 0.040 0.020"/>
+        <box size="0.036 0.0407 0.020"/>
       </geometry>
       <material name="servo_charcoal"/>
     </visual>
-    <!-- 3S 18650 battery pack (55.0 x 70.0 x 22.0 mm, X in [29.2, 84.2], Z_ground = 21..43 mm) -->
+    <!-- 3S 18650 battery pack (55.0 x 70.0 x 22.0 mm, X in [48.0, 103.0], Z_ground = 21..43 mm) -->
     <visual>
-      <origin rpy="0 0 0" xyz="0.0567 0.0 -0.0005"/>
+      <origin rpy="0 0 0" xyz="0.0755 0.0 -0.0005"/>
       <geometry>
         <box size="0.055 0.070 0.022"/>
       </geometry>
@@ -178,7 +178,7 @@
         <box size="0.0345 0.150 0.014"/>
       </geometry>
     </collision>
-    <!-- Collision: rear RS365 motors (Z_ground = 25.6..53.1 mm) & front steering servo (Z_ground = 22.5..42.5 mm) -->
+    <!-- Collision: rear RS365 motors (Z_ground = 25.6..53.1 mm) & front steering servo (Z_ground = 21.0..41.0 mm) -->
     <collision>
       <origin rpy="0 0 0" xyz="0.01512 0.0 0.00685"/>
       <geometry>
@@ -186,13 +186,13 @@
       </geometry>
     </collision>
     <collision>
-      <origin rpy="0 0 0" xyz="0.1050 0.0 0.0000"/>
+      <origin rpy="0 0 0" xyz="0.1215 0.0 -0.0015"/>
       <geometry>
-        <box size="0.041 0.048 0.020"/>
+        <box size="0.036 0.048 0.020"/>
       </geometry>
     </collision>
     <collision>
-      <origin rpy="0 0 0" xyz="0.0567 0.0 -0.0005"/>
+      <origin rpy="0 0 0" xyz="0.0755 0.0 -0.0005"/>
       <geometry>
         <box size="0.055 0.070 0.022"/>
       </geometry>

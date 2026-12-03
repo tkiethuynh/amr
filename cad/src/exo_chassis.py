@@ -573,14 +573,15 @@ def _make_no23_stud(cx: float, cy: float, label: str) -> b3d.Shape:
 
 
 def make_tub_anchor_fastener_refs() -> Dict[str, b3d.Shape]:
-    """10x M3 button-head tub anchor bolts + 10x under-NO.1 hex nuts (finding 1, blind round 2 finding 2).
+    """6x M3 x 16 button-head tub anchor bolts + 6x under-NO.1 hex nuts (r26-r29 hardware-aligned).
 
-    Rear 4 (REAR_BULKHEAD_HOLES): M3 x 40 through-bolts in the 1.5 mm tub-top counterbores + nuts under NO. 1 (blind round 8: was M3 x 45, tip Z 12.5 mm; the counterbore restores full nut engagement with M3 x 40, tip Z 16.0).
-    Mid/front 6 (MID_OUTBOARD + FRONT_BULKHEAD): M3 x 10 into the NO. 23
-    standoff tops (3.5 mm engagement, tip Z 47.5; round 13 C1: was M3 x 8)
-    + each standoff's male M3 stud down through NO. 1 into
-    its own nut under NO. 1, locking the standoff to NO. 1. All shanks /
-    studs pass through modelled dia-3.2 bores (tub floor, spacer, NO. 6
+    All 6 real NO. 23 standoffs ((-13, +/-44), (35, +/-44), (77.7, +/-39.35))
+    sit directly on bare NO. 1 topped by 6x identical exo_no23_shim_8mm
+    spacers (38.0 mm effective under tub), clamped by 6x M3 x 16 button-head
+    screws + M3 washers (4.5 mm thread engagement; head top Z = 64.15 mm)
+    + each standoff's male M3 stud down through NO. 1 into its own M3 hex
+    nut under NO. 1 (tip Z = 16.5 mm, locking the standoff to NO. 1). All
+    shanks / studs pass through modelled dia-3.2 bores (tub floor, shim, NO. 1)
     foot, NO. 1, NO. 23 standoff) - no allowlist pairs needed.
     """
     refs: Dict[str, b3d.Shape] = {}

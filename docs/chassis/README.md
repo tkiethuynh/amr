@@ -37,11 +37,11 @@
 | Item | Component | Qty | Notes |
 | :--- | :--- | :---: | :--- |
 | `NO. 1` | Metal lower chassis plate | 1 | `2.0 mm` flat stamped metal with holes only (`NO. 1` retained unchanged in v2) |
-| `NO. 2` | Acrylic upper chassis plate | — (discarded) | DISCARDED 2026-12-02 — thrown away by Liam; replaced by `exo_lower_tub` atop `6× exo_no23_shim_8mm` (`8.0 mm` washers over `30 mm` `NO. 23` standoffs) and `4× exo_rear_spacer_35mm`. Do not fit. |
+| `NO. 2` | Acrylic upper chassis plate | — (discarded) | DISCARDED 2026-12-02 — thrown away by Liam; replaced by `exo_lower_tub` atop `6×` stock `30 mm` `NO. 23` standoffs + `6× exo_no23_shim_8mm` (`8.0 mm` PETG washers). Do not fit. |
 | `NO. 3` | `65 mm` rubber wheels | 4 | Hex-hub type |
 | `NO. 4` | Foam bumper | 1 | Front anti-collision bumper |
 | `NO. 5` | `RS365` DC motors + encoders | 2 | Includes `PA2.0-6P` Dupont harnesses |
-| `NO. 6` | Motor mounting brackets | 2 | Left + right (`3.0 mm` flange height -> use `4× exo_rear_spacer_35mm` on rear bulkhead) |
+| `NO. 6` | Motor mounting brackets | 2 | Left + right (bracket feet sit between the `(-13, ±44)` and `(35, ±44)` `NO. 23` standoffs; zero `exo_rear_spacer_35mm` needed) |
 | `NO. 7` | `54T` spur gears | 2 | Rear drive gears |
 | `NO. 8` | Rear wheel shafts | 2 | `Ø4 mm` |
 | `NO. 9` | Flanged bearings (`MF84ZZ`) | 4 | `4 mm` ID × `8 mm` OD |

@@ -15,7 +15,7 @@ in); this procedure carries its conclusions.
 | M2 driver | Pi Camera V2 screws (4x M2 x 10), Raspberry Pi Pico screws (4x M2 x 4) |
 | M2.5 driver | RPLIDAR leg screws (4x M2.5 x 8), Jetson Nano 2GB screws (4x M2.5 x 5) |
 | M3 driver (2.5 mm Allen key) | Stack bolts (M3 x 45 / M3 x 40 socket-head cap screws), LM18200 driver screws (8x M3 x 5, left & right), MPU6050 IMU screws (2x M3 x 5), camera-mount-to-deck bolts (4x M3 x 10), RealSense D435i rear screws (2x M3 x 5) |
-| 2 mm Allen key | Tub anchor button-head bolts (10x M3, ISO 7380) |
+| 2 mm Allen key | Tub anchor button-head bolts (`6× M3 × 16`, ISO 7380) |
 | 5.5 mm spanner | M3 hex nuts under NO.1 (10x: 4 rear tub through-bolts + 6 NO.23 standoff studs) |
 | 4.7 mm nut driver | NO.23 hex standoffs (hex outer, 4.7 mm across-flats, measured by Liam 2026-11-30) |
 | 14 mm spanner / socket (or needle-nose pliers) | M12 hex nut on `E-TEN1021` `15 A` toggle switch (`+Y` wing `(65.0, +66.0)`) |
@@ -60,39 +60,23 @@ Fit-test first (`fit_test` 9-piece fast kit in `docs/FIT_TEST.md`): `fit_test_m3
 tests both pillar heat-set insert pockets (`9 × 9 mm` lower & `8 × 8 mm` roof, `Ø4.0 mm × 8.0 mm`),
 and check `M3 × 45` / `M3 × 40` bolt lengths directly with calipers.
 
-## Tub anchor fasteners (`r26`–`r28` hardware-aligned)
+## Tub anchor fasteners (`r26`–`r29` hardware-aligned 6-anchor layout)
 
-The tub is clamped to `NO. 1` at the **6 real `NO. 23` standoff positions** (`(-13, ±44)`, `(35, ±44)`, `(77.7, ±39.35)` — caliper & Onshape-verified `48.0 mm` + `42.7 mm` pitch) with **6× M3 × 16 button-head screws (ISO 7380-1, A2 stainless, 2 mm Allen key)** + **M3 washers (OD 7.0 × 0.5 mm)** through `6×` identical `exo_no23_shim_8mm` spacers into the stock `30.0 mm` `NO. 23` tops (modelled in CAD).
-(`cad/src/exo_chassis.py: make_tub_anchor_fastener_refs`) and covered by the
-build's interference checks. The shanks pass through modelled dia-3.2 bores
-(tub floor, 35 mm spacer, NO.6 bracket foot, NO.1, `exo_no23_shim_8mm`, NO.23 standoff).
+The tub is clamped to `NO. 1` at the **6 real `NO. 23` standoff positions** (`(-13, ±44)`, `(35, ±44)`, `(77.7, ±39.35)` — caliper & Onshape-verified `48.0 mm` + `42.7 mm` pitch) with **6× M3 × 16 button-head screws (ISO 7380-1, A2 stainless, 2 mm Allen key)** + **M3 washers (OD 7.0 × 0.5 mm)** through `6×` identical `exo_no23_shim_8mm` spacers into the stock `30.0 mm` `NO. 23` tops (modelled in CAD: `cad/src/exo_chassis.py: make_tub_anchor_fastener_refs` and covered by the build's interference checks). The shanks pass through modelled dia-3.2 bores (tub floor, `exo_no23_shim_8mm`, `NO. 23` standoff, `NO. 1`). Zero `exo_rear_spacer_35mm`, zero front servo-mount standoffs, and zero rear counterbores are used.
 
 | Anchors | Bolt | Into | Head position |
 | --- | --- | --- | --- |
-| Rear 4 `(-13, +/-44)`, `(35, +/-44)` | **M3 x 45** through-bolt, qty 4 | **M3 hex nut under NO.1** (5.5 mm A/F, 2.4 mm thick, Z = 16.6..19.0); bolt tip Z = 16.0, full 2.4 mm engagement + 0.6 mm protrusion below the nut; tips are the lowest point at 16.0 mm (1.5 mm counterbore in the tub-floor top drops the washer + head so standard M3 x 45 reaches full nut engagement with the 35.0 mm rear spacer) | Washer + head in the 1.5 mm counterbore (dia 7.5 mm) on the tub top, head top Z = 62.65 |
-| Mid 2 `(77.7, +/-39.35)` | **M3 x 16**, qty 2 (part of the 6× set) | Threaded top of the **NO.23 standoff** (4.5 mm engagement; stack is 0.5 washer + 3.0 tub + 8.0 `exo_no23_shim_8mm` spacer = 11.5 mm — standoff seated directly on NO.1, so the stud starts at its base Z 21.0) **+ the standoff's own male M3 stud** down through NO.1 into a **second M3 hex nut under NO.1** (5.5 mm A/F, 2.4 mm thick, stud tip Z = 16.5) — this locks the standoff to NO.1 so it cannot spin when the top bolt is driven (step 6). If the stock NO.23 standoffs are female-female (no male stud), use an **M3 x 8 screw from below** through NO.1 instead (2.0 mm NO.1 + 6.0 mm engagement into the standoff bottom). | Washer + head on tub top, head top Z = 64.15 |
+| All 6 real `NO. 23` anchors `(-13, ±44)`, `(35, ±44)`, `(77.7, ±39.35)` | **M3 × 16** button-head, qty 6 | Threaded top of the **30.0 mm `NO. 23` standoff** (`4.5 mm` engagement; stack is `0.5` washer + `3.0` tub + `8.0` `exo_no23_shim_8mm` spacer = `11.5 mm` — standoff seated directly on bare `NO. 1`, so the stud starts at `Z = 21.0`) **+ each standoff's own male M3 stud** down through `NO. 1` into an **M3 hex nut under `NO. 1`** (`5.5 mm` A/F, `2.4 mm` thick, stud tip `Z = 16.5 mm`) — this locks the standoff to `NO. 1` so it cannot spin when the top bolt is driven (step 6). If the stock `NO. 23` standoffs are female-female (no male stud), use an **M3 × 8 screw from below** through `NO. 1` instead (`2.0 mm` `NO. 1` + `6.0 mm` engagement into the standoff bottom). | Washer + head on tub top, head top `Z = 64.15` |
 
-Head + washer stand 2.15 mm above the tub floor at the mid/front anchors
-(head top Z = 64.15); at the rear anchors they sit in the 1.5 mm
-counterbore, 0.65 mm above the floor (head top Z = 62.65). The LM18200 PCB
-bottom is 65.5 mm, so the heads clear the drivers by **1.35 mm**
-(mid/front) / **2.85 mm** (rear) — but the PCBs cover the heads, so drive
-all 10 bolts **before** fitting the LM18200s (step 7).
-Lowest point on the robot is now the rear-bolt tips at **Z = 16.0 mm**
-(NO.23 stud tips 16.5 mm; vs 19.0 mm ground clearance elsewhere).
+Head + washer stand `2.15 mm` above the tub floor at all 6 anchors (head top `Z = 64.15`). The `LM18200` PCB bottom is `65.5 mm`, so the heads clear the drivers by **`1.35 mm`** — but the PCBs cover `(77.7, ±39.35)`, so drive all **6 bolts before** fitting the `LM18200`s (step 7). Lowest point on the robot is the `NO. 23` male stud tips at **`Z = 16.5 mm`** (vs `19.0 mm` ground clearance elsewhere).
 
-**NO.23 stud-length gate (blind round 13, minor m4 — measure BEFORE assembly):** the `4.5 mm` male-stud length (`TUB_ANCHOR_NO23_STUD_L`, tip Z 16.5) is assumed, never measured. Caliper the real stud on each of the 6 NO.23 standoffs before assembly and record it: stud length ___ mm. If it is `6 mm`, the tip reaches Z 15.0 and becomes the new lowest point, breaking the "lowest point 16.0" claim above — record the new lowest point and check ground clearance. If it is `3 mm`, only ~`1.0 mm` of nut engagement remains — do not rely on it; use the female-female + M3 x 8-from-below fallback already documented in the table above.
+**NO.23 stud-length gate (blind round 13, minor m4 — measure BEFORE assembly):** the `4.5 mm` male-stud length (`TUB_ANCHOR_NO23_STUD_L`, tip `Z = 16.5`) is assumed, never measured. Caliper the real stud on each of the 6 `NO. 23` standoffs before assembly and record it: stud length ___ mm. If it is `6 mm`, the tip reaches `Z = 15.0` — record the new lowest point and check ground clearance. If it is `3 mm`, only ~`1.0 mm` of nut engagement remains — do not rely on it; use the female-female + `M3 × 8`-from-below fallback already documented in the table above.
 
-**M3 x 40 / M3 x 45 / M3 x 16 shopping totals (v3.1):**
-- **`M3 x 45` total = `8` (`4` socket-head ISO 4762 lower-stack bolts + `4` button-head ISO 7380 rear tub through-bolts)** — standard stocked length (ISO 4762/7380 series 35 → 40 → 45; there is no M3 x 38, and M3 x 40 falls 5 mm short on the 35.0 mm rear spacers).
-- **`M3 x 40` total = `4`** (`4` socket-head ISO 4762 upper-stack bolts).
-- **`M3 x 16` total = `6`** (`6` button-head ISO 7380 mid/front tub bolts passing through `0.5` washer + `3.0` tub floor + `8.0` `exo_no23_shim_8mm` PETG shim into the `NO. 23` standoff tops with `4.5 mm` engagement — do NOT use `M3 x 10`, which cannot reach past the `8.0 mm` shim).
-Both left and right LM18200s use identical 4x M3 x 3.5 mm male-female standoffs (`M3 x 6` studs + under-floor M3 hex nuts) + 4x M3 x 5 top screws. Hold the under-NO.1 nuts with the
-5.5 mm spanner while tightening from above. All 10 nuts + 6 studs are
-modelled in the CAD (`cad/src/exo_chassis.py: make_tub_anchor_fastener_refs`)
-and covered by the build's interference checks.
-
-Counterbore floor accepted limit: the 1.5 mm of floor left under each rear counterbore (7–8 layers at 0.20 mm) is accepted as-is — it is loaded in compression under the OD 7.0 washer, hand torque only, backed below by the 35 mm spacer, and the joint is static. Inspect the four counterbore floors for whitening or cracks whenever the tub is lifted; re-torque by hand only (2 mm Allen key, no power driver). The 1.0 mm counterbore alternative was rejected because it would cut rear-bolt nut engagement in the +1.0 mm shim-up fallback from 2.0 to 1.5 mm.
+**`M3 × 40` / `M3 × 45` / `M3 × 16` shopping totals (v3.1 `r26`–`r29`):**
+- **`M3 × 45` total = `4`** (`4` socket-head ISO 4762 lower-stack bolts — no rear through-bolts needed).
+- **`M3 × 40` total = `4`** (`4` socket-head ISO 4762 upper-stack bolts).
+- **`M3 × 16` total = `6`** (`6` button-head ISO 7380 tub anchor bolts passing through `0.5` washer + `3.0` tub floor + `8.0` `exo_no23_shim_8mm` PETG shim into the `NO. 23` standoff tops with `4.5 mm` engagement — do NOT use `M3 × 10`, which cannot reach past the `8.0 mm` shim).
+Both left and right `LM18200`s use identical `4× M3 × 3.5 mm` male-female standoffs (`M3 × 6` studs + under-floor M3 hex nuts) + `4× M3 × 5` top screws. Hold the `6×` under-`NO. 1` nuts with the `5.5 mm` spanner while tightening from above. All `6` nuts + `6` studs are modelled in the CAD (`cad/src/exo_chassis.py: make_tub_anchor_fastener_refs`) and covered by the build's interference checks.
 
 ## Electronics fasteners (finding 7) — specified 2026-12-01
 
@@ -200,18 +184,18 @@ gets trapped under a floor/deck that has to come off again.
    by stepping 10 µs at a time until the steering is exactly straight, then
    fit the horn on the correct spline (25 teeth, 14.4° per tooth). Record the
    measured centre in the firmware and in `docs/WIRING.md`. Correction to the
-   old text (finding 19): the `MG996R` servo lies **flat** on `NO. 1` (`Z = 21.0..41.0 mm`, `18.0 mm` below the tub floor), with its `-Y` horn at `X = 128.0` (`Z = 44.0 mm` ball tip, `15.0 mm` below the tub floor, `0.25 mm` ahead of the `126.5 mm` tub nose). A re-trim after the tub is on is reachable
+   old text (finding 19): the `MG996R` servo lies **flat** on `NO. 1` (`X ∈ [103.5, 139.5 mm]`, `Z = 21.0..41.0 mm`, `18.0 mm` below the tub floor), with its front `+X` upward horn at `X = 142.0` (`Z = 44.0 mm` ball tip, `15.0 mm` below the tub floor, `15.5 mm` ahead of the `126.5 mm` tub nose). A re-trim after the tub is on is easily reachable
    from the front, not a near-full teardown. Trimming first is still
    recommended (the servo body itself is under the tub).
 3. **★ Position the battery, XT30 and fuse-holder lead before the tub goes on —
-   position only, do NOT zip-tie anything yet.** Battery in its pocket (X ∈ [29.2, 84.2] — round 18 fix-up, +2.1 mm east; leads
-   exiting -Y at front-right), XT30 mated pair placed at
-   `(75.5, -54.0)`, fuse holder placed under the -Y wing (see above). Leave the
+   position only, do NOT zip-tie anything yet.** Battery in its pocket (`X ∈ [48.0, 103.0]`, centered between the `(77.7, ±39.35)` mid-waist standoffs; leads
+   exiting `-Y` directly under the `-Y` wing), XT30 mated pair placed at
+   `(75.5, -54.0)`, fuse holder placed under the `-Y` wing (see above). Leave the
    leads loose. Only the **battery** cannot be fitted afterwards: it is 70 mm
-   wide (Y ±35) and the (77.7, -39.35) NO.23 standoff blocks its slide-in
-   path from the -Y side once the tub is on.
+   wide (`Y ±35`) and the `(77.7, -39.35)` `NO. 23` standoff blocks its slide-in
+   path from the `-Y` side once the tub is on.
 
-   **Tight-clearance warning:** the confirmed `55.0 mm` wide pack sits between the forward-facing `PA2.0-6P` encoder plugs (`X_max = 28.7`) and the flat `MG996R` servo (`X = 84.5`) with **`55.8 mm` caliper-verified clearance** (`0.50 mm` west + `0.30 mm` east). Secure the pack to `NO. 1` with a strip of **Velcro / `3M Dual Lock`** (prevents `±Y` sliding during cornering and makes tub-off swap easy), bend the encoder wires sideways (`±Y`), and lower the pack **straight down** onto `NO. 1`. The XT30 and the fuse holder
+   **Battery bay clearances (`r29` photo-aligned):** the `55.0 mm` wide pack sits between the forward-facing `PA2.0-6P` encoder plugs (`X_max = 28.7`, **`19.30 mm`** clear / `19.13 mm` to motor cans) and the flat `MG996R` servo (`X = 103.5`, **`0.50 mm`** clear). Secure the pack to `NO. 1` with a strip of **Velcro / `3M Dual Lock`** (prevents `±Y` sliding during cornering and makes tub-off swap easy) and lower the pack **straight down** onto `NO. 1`. The XT30 and the fuse holder
    **can** be zip-tied afterwards — the XT30 sits in the open -Y side gap
    (38 mm: NO.1 top 21.0 → tub bottom 59.0) and the fuse holder is reachable
    from below with its cap down — so tie them at step 6, after the tub is
@@ -232,7 +216,7 @@ gets trapped under a floor/deck that has to come off again.
    | --- | --- | --- | --- |
    | `DC5521` jack | `(59.0, -66.5)` / `(70.0, -66.5)` | `62.05..63.25 mm` | Under wing, `-Z` (`Z 43.8..48.3`) |
    | `10 A` MINI fuse (×2: west & east) | `(44.5, -63.0)` / `(44.5, -69.0)` & `(53.4, -63.0)` / `(53.4, -69.0)` | `62.05..63.25 mm` | Under wing, `-Z` (`Z 40.3..44.8`) |
-   | `XT30` discharge | `(69.5, -48.0)` / `(82.3, -48.0)` | `62.05..63.25 mm` | East under tub (`X 81.5..85.9`, `Z 54.0..58.5`) |
+   | `XT30` discharge | `(69.0, -48.0)` / `(81.5, -48.0)` | `62.05..63.25 mm` | Under XT30 body (`X 73.3..77.7`, `Z 49.0..53.5`) |
    | `Buck #1 (XH-M249)` | `(30.0, -7.95)` / `(30.0, +24.25)` | `72.65..73.85 mm` | North under tub (`Y 22.1..26.5`, `Z 54.0..58.5`), crosswise strap along `Y` at `X = 30.0` |
    | `Buck #2` (VOKTTA `LM2596S`) | `EXO_TUB_FRONT_SLOT` (`X 99.0..100.2`) + east nose edge `(126.5, -7.2)` | `72.85..74.05 mm` | Under tub nose (`X 112.0..116.4, Y -9.4..-5.0, Z 54.0..58.5`), crosswise strap along `X` at `Y = -7.2` across `CD127` inductor |
    | `Slamtec STC` (step 10) | `(13.0, 27.5)` / `(13.0, 50.9)` | `147.55..148.75 mm` | North under crown (`Y 48.7..53.1`, `Z 135.8..140.3`) |
@@ -253,7 +237,7 @@ gets trapped under a floor/deck that has to come off again.
    tub anchor heads (step 6) and the top M12 nut of `E-TEN1021`, so they must not be fitted yet.
 
 6. **★ Bolt the tub down**: place the **`6× exo_no23_shim_8mm` (`OD 7.0 × ID 3.2 × 8.0 mm` PETG spacers)** atop all six `NO. 23` standoffs (`(-13, ±44)`, `(35, ±44)`, `(77.7, ±39.35)`). Drive **6× `M3 × 16` button-head screws (ISO 7380) + M3 washers** through the `3.0 mm` tub floor and `8.0 mm` shims into the `NO. 23` standoff tops (`4.5 mm` thread engagement; head top `Z = 64.15 mm`, `1.35 mm` below the `LM18200` PCB bottoms). **Front-nose care (deck OFF):** until the 4 corner pillars + `exo_upper_deck` are bolted on at step 9, `exo_lower_tub` cantilevers `48.8 mm` ahead of `(77.7, ±39.35)` — do not press down hard on Buck #2 / the front nose while the deck is off. **Post-routing hand-spin test (with tub seated & before locking the deck):** terminate the motor wires along `Z = 50.0..52.5 mm` above the spinning `Ø20.2 mm` ferrite discs, then **spin both rear wheels by hand** while inspecting under the rear bay to confirm the motor leads clear the spinning ferrite discs and `Ø8.0 mm` hubs (`16 AWG` `12 V` trunk stays completely forward of the motors over the battery). **Then, with the tub seated, zip-tie the XT30** through the
-   tub-floor slots at `(69.5, -48.0)` / `(82.3, -48.0)` **and the fuse holder**
+   tub-floor slots at `(69.0, -48.0)` / `(81.5, -48.0)` **and the fuse holder**
    through its wing slots (`(44.5, -63.0)` / `(53.4, -63.0)` / `(44.5, -69.0)` / `(53.4, -69.0)`), working from the open -Y side (no need to lift
    the tub). The XT30, fuse holder, and DC5521 jack all seat
    FLAT against the tub floor (`Z = 59.0`) — pull the ties snug until they touch, no gap.

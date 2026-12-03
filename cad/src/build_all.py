@@ -357,24 +357,24 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
             f"across the meshed pair, 2026-12-02); the mesh stays UNVERIFIED until the "
             f"re-cut fit-test #9 gauge is hand-turned on hardware at 16.6 mm."
         )
-    # Blind round 2, finding 3: rear tub anchor is M3 x 40 in a 1.5 mm
-    # tub-top counterbore (blind round 8; there is no M3 x 38). Head
-    # bottom Z 56.0 - 40.0 = tip Z 16.0, the lowest point on the robot
-    # (was 12.5 mm at M3 x 45 after the round-6 tub-floor rise, and
-    # 17.5 mm / 1.5 mm nut engagement at M3 x 40 without the counterbore;
-    # NO.23 stud tips 16.5 mm).
-    _rear_tip_z = (
-        p.EXO_LOWER_Z_TOP
-        + p.TUB_ANCHOR_WASHER_T
-        - p.TUB_ANCHOR_REAR_CBORE_DEPTH
-        - p.TUB_ANCHOR_REAR_BOLT_L
+    # Hardware-aligned 6-anchor check (r26+): all 6 real NO. 23 standoffs
+    # ((-13, +/-44), (35, +/-44), (77.7, +/-39.35)) sit directly on NO. 1
+    # topped by 6x identical exo_no23_shim_8mm spacers and clamped by 6x
+    # M3 x 16 button-head screws + washers (4.5 mm thread engagement; NO. 23
+    # male stud tips Z = 16.5 mm are the lowest point).
+    _anchor_eng = p.TUB_ANCHOR_MIDFRONT_BOLT_L - (
+        p.TUB_ANCHOR_WASHER_T + p.EXO_FLOOR_T + p.NO23_SHIM_T
     )
-    if abs(_rear_tip_z - p.TUB_ANCHOR_REAR_TIP_Z) > 1e-6 or abs(p.TUB_ANCHOR_REAR_BOLT_L - 45.0) > 1e-6:
+    _no23_stud_tip_z = p.NO1_Z_TOP - p.TUB_ANCHOR_NO23_STUD_L
+    if abs(p.TUB_ANCHOR_MIDFRONT_BOLT_L - 16.0) > 1e-6 or _anchor_eng < 4.0:
         raise AssertionError(
-            f"Rear tub anchor bolt must be M3 x 45 with tip Z 16.0 mm, got "
-            f"M3 x {p.TUB_ANCHOR_REAR_BOLT_L:.1f} tip Z {_rear_tip_z:.1f} mm"
+            f"6x tub anchor bolts must be M3 x 16 with >= 4.0 mm engagement, got "
+            f"M3 x {p.TUB_ANCHOR_MIDFRONT_BOLT_L:.1f} ({_anchor_eng:.1f} mm engagement)"
         )
-    print(f"  [OK] Rear tub anchor M3 x 45 tip Z = {_rear_tip_z:.1f} mm (lowest point; ground clearance elsewhere 19.0 mm)")
+    print(
+        f"  [OK] 6x tub anchors M3 x 16 ({_anchor_eng:.1f} mm engagement); "
+        f"NO. 23 stud tip Z = {_no23_stud_tip_z:.1f} mm (lowest point; ground clearance elsewhere 19.0 mm)"
+    )
 
     print("\n=== 3. Checking wall margins (default >= 2.20 mm, per-entry tripwires in MARGIN_MIN_OVERRIDES) ===")
     sw_cx, sw_cy = p.SW_ETEN_CENTER
@@ -1444,7 +1444,7 @@ def render_views(
             ("exo_lidar_crown (A1M8-R5 + STC)", "exo_lidar_crown", (0.7, -0.9, 1.0), (0.0, 0.0, 1.0), 1.02),
             ("camera_v2_mount (45-deg Arch)", "camera_v2_mount", (1.0, -1.0, 0.9), (0.0, 0.0, 1.0), 0.98),
             ("realsense_d435i_mount (D435i)", "realsense_d435i_mount", (1.0, -1.0, 0.9), (0.0, 0.0, 1.0), 0.98),
-            ("exo_rear_spacer_35mm (Print 4x)", "exo_rear_spacer_35mm", (1.0, -1.0, 0.7), (0.0, 0.0, 1.0), 0.90),
+            ("exo_rear_spacer_35mm (Obsolete 0x)", "exo_rear_spacer_35mm", (1.0, -1.0, 0.7), (0.0, 0.0, 1.0), 0.90),
             ("exo_no23_shim_8mm (Print 6x)", "exo_no23_shim_8mm", (1.0, -1.0, 0.8), (0.0, 0.0, 1.0), 0.90),
         ]
         panels: list[tuple[str, Path]] = []

@@ -47,7 +47,7 @@ Nhiệt độ lấy theo profile Generic PETG của Bambu Studio (255 °C / 70 �
 có profile riêng trong Bambu Studio — nếu trên cuộn nhựa của bạn ghi nhiệt
 độ khác thì theo cuộn nhựa đó). Bàn in 70 °C dùng cho tấm PEI nhám.
 
-Ước tính nhựa: **37.6 cm³** thể tích đặc (~**42.6 g** khi in 10% gyroid + shells, ±25% — giảm 53% thể tích nhựa và 76% số lớp so với bản 11 miếng; Bambu Studio sẽ hiện số gam và thời gian chính xác sau khi bấm Slice).
+Ước tính nhựa: **39.0 cm³** thể tích đặc (~**43.8 g** khi in 10% gyroid + shells, ±25% — Bambu Studio sẽ hiện số gam và thời gian chính xác sau khi bấm Slice).
 
 ## Từng miếng test — đo cái gì, thế nào là đạt
 
@@ -150,15 +150,7 @@ thiết kế.
   cùng lúc.
 - **Đạt:** cả 4 lỗ đều khớp rãnh, không phải ép.
 
-### 8. Bu lông stack ở chiều cao thật — `fit_test_stack` (26 × 12 × 46.0 mm)
-
-- **Test cái gì:** bu lông M3 bán ren tiêu chuẩn (`ISO 4762` `M3 × 45` / `M3 × 40`) có ăn ren chuẩn vào insert đồng ở cuối trụ ở đúng chiều cao stack thật không (tầng dưới **46.0 mm**, tầng trên **41.5 mm**).
-- **Kích thước đúng:** chiều cao **TỔNG từ mặt đáy `Z = 0` (đã gồm đế nối `3.0 mm`)** là **`46.0 mm`** (trụ `9×9 mm`, lỗ xuyên Ø3.2 dài `38.0 mm` + lỗ insert Ø4.0 sâu `8.0 mm` ở đỉnh) và **`41.5 mm`** (trụ `8×8 mm`, lỗ xuyên Ø3.2 dài `33.5 mm` + lỗ insert Ø4.0 sâu `8.0 mm` ở đỉnh).
-- **Đo:** ép insert đồng vào từng lỗ Ø4.0 trên đỉnh cho tới khi bằng mặt đỉnh, sau đó **xỏ bu lông `M3 × 45` (trụ cao) và `M3 × 40` (trụ thấp) từ MẶT ĐÁY (`Z = 0`) lên qua lỗ xuyên Ø3.2 rồi vặn vào insert ở đầu kia** (mô phỏng 1:1 khớp siết trên khung thật, hoạt động tốt với bu lông bán ren tiêu chuẩn). Đo độ thụt của đầu bu lông so với mặt đỉnh trụ bằng thước kẹp: trụ dưới thụt vào **`1.0 mm`** (ăn ren `7.0 mm`, không thò ra ngoài); trụ trên thụt vào **`1.5 mm`** (ăn ren `6.5 mm`).
-- **Đạt:** bu lông vặn trơn không kẹt phần thân trơn, đầu bu lông áp sát mặt đáy `Z = 0`, độ thụt đúng `1.0 / 1.5 mm` (±0.5 mm). Do not substitute bolt lengths: M3 × 45 lower / M3 × 40 upper per `docs/ASSEMBLY.md`.
-- **Lưu ý:** 2 trụ cao `46.0 / 41.5 mm`, `fit_test_plate_bambu.3mf` đã bật sẵn brim `outer_only` 4 mm riêng cho miếng này (cùng với `#10 fit_test_spacer`) — nếu tự cắt bằng file `fit_test_plate.3mf` thường thì bật outer brim 4 mm cho miếng `#8` và `#10`.
-
-### 9. Lưới bánh răng — `fit_test_gear` (26 × 12 × 3.0 mm)
+### 8. Lưới bánh răng — `fit_test_gear` (26 × 12 × 3.0 mm)
 
 - **Test cái gì:** khoảng cách tâm 16.6 mm giữa trục motor và trục bánh xe
   có đúng không (lưới bánh răng 54T/12T phụ thuộc vào số này).
@@ -184,27 +176,11 @@ thiết kế.
   2 tâm lỗ bằng thước kẹp).
 - **Đạt:** xoay trơn, không kẹt, không rơ.
 
-### 10. Đế chặn sau — `fit_test_spacer` (20 × 12 × 14.0 mm)
+### 9. Bước lỗ khung kim loại NO. 1 — `fit_test_no1_pitch` (18.0 × 54.0 × 3.0 mm)
 
-- **Test cái gì:** miếng đệm sau (rear spacer) có in đúng không — lỗ Ø3.2 có
-  thông không, đế 6×9 mm có đúng kích thước không, và trụ stadium bo tròn
-  có in chắc được không (mỗi miếng chịu tải nén dưới `M3 × 45`).
-- **Kích thước đúng:** đế 20 × 12 × 3.0 mm, gờ đế 6.0 × 9.0 × 1.0 mm, đoạn
-  **trụ stadium bo tròn 6.0 × 8.0 mm (`R 2.8 mm`, thành Y dày `2.4 mm`)** cao
-  10.0 mm trên gờ đế (đoạn ngắn của trụ thật cao `35.0 mm` — chiều cao thật do
-  `EXO_REAR_SPACER_H` trong CAD quyết định, không phải sai số in, nên miếng
-  này chỉ test 10 mm), lỗ xuyên Ø3.2 mm suốt 14.0 mm. (`fit_test_plate_bambu.3mf` đã bật sẵn brim `outer_only` 4 mm cho miếng này.)
-- **Đo:** luồn bu lông `M3 × 45` thật qua lỗ — phải đi qua tự do, không kẹt;
-  đo gờ đế 6.0 × 9.0 mm và tiết diện 6.0 × 8.0 mm bằng thước kẹp; kiểm tra thành trụ không bị vỡ/mẻ.
-- **Đạt:** bu lông M3 đi qua tự do, gờ đế đúng 6.0 × 9.0 mm (±0.3 mm),
-  trụ đứng thẳng, không nứt. Nếu lỗ in bị bó thì doa lại lên Ø3.2 mm và
-  báo kích thước in thực tế — đừng cố ép bu lông.
-
-### 11. Bước lỗ khung kim loại NO. 1 — `fit_test_no1_pitch` (18.0 × 36.5 × 3.0 mm)
-
-- **Test cái gì:** bước lỗ tương đối từ lỗ bulkhead sau `(35.0, -44.0)` trên khung kim loại `NO. 1` tới **rãnh mid-outboard `exo_lower_tub`** (`EXO_TUB_MID_SLOT_X = 61.2, Y = -39.35`, dài `8.0 × 3.3 mm` bao phủ các biến thể `87 mm` / `100 mm` / `62.80 mm` của `NO. 1`), trước khi in toàn bộ `exo_lower_tub`.
-- **Đo:** áp coupon lên mặt trên tấm `NO. 1` trần và luồn đồng thời 2 ốc M3 qua lỗ tròn sau `(35.0, -44.0)` và lỗ `NO. 1` mid-outboard `(59.44, -39.35)`.
-- **Đạt:** cả 2 ốc M3 rơi thẳng qua coupon + `NO. 1` cùng lúc không cần doa. Nếu lệch X quá phạm vi rãnh `58.85..63.55 mm`, đo vị trí lỗ mid-outboard trên tấm `NO. 1` thật và báo lại trước khi in tub.
+- **Test cái gì:** bước lỗ tương đối từ lỗ bulkhead sau `(35.0, -44.0)` trên khung kim loại `NO. 1` tới **rãnh mid-outboard `exo_lower_tub`** (`EXO_TUB_MID_SLOT_X = 77.7, Y = -39.35`, bước `42.7 mm` theo X / `4.65 mm` theo Y đã xác nhận bằng thước kẹp + bản vẽ Onshape, rãnh `8.0 × 3.3 mm` bao phủ `X ∈ [75.35, 80.05]`), trước khi in toàn bộ `exo_lower_tub`.
+- **Đo:** áp coupon lên mặt trên tấm `NO. 1` trần và luồn đồng thời 2 ốc M3 qua lỗ tròn sau `(35.0, -44.0)` và lỗ `NO. 1` mid-outboard `(77.7, -39.35)`.
+- **Đạt:** cả 2 ốc M3 rơi thẳng qua coupon + `NO. 1` cùng lúc không cần doa.
 
 ## Những gì bộ test KHÔNG kiểm tra được
 
@@ -225,11 +201,7 @@ thiết kế.
   căn khi lắp theo `docs/ASSEMBLY.md` (mục OPEN), không phải bằng miếng test.
 - **Khe gờ cánh↔LMD phải 0.30 mm:** bộ test không đo được khe này — đo lại
   trên tub đã in nếu nghi ngờ.
-- **Độ sâu lỗ lõm (counterbore) đế chặn sau 1.5 mm:** không có miếng test
-  nào cắt lỗ lõm — nếu lỗ lõm in nông hơn 1.0 mm thì đầu bu lông đội lên
-  1.0 mm, chiều dài ăn ren vào đai ốc còn 2.0 mm (từ 2.4 mm); đo độ sâu lỗ
-  lõm trên tub đã in bằng thước kẹp.
-- **Lông đền đệm NO. 23 (`exo_no23_shim_8mm`, 6×):** không cần miếng fit-test riêng — kiểm tra thẳng 6 lông đền PETG `Ø7.0 × Ø3.2 × 8.0 mm` đặt trên đầu 6 trụ đồng `NO. 23` trước khi siết tub (`exo_mosfet_cover` đã bỏ hoàn toàn ở v3.1).
+- **Lông đền đệm NO. 23 (`exo_no23_shim_8mm`, 6×):** không cần miếng fit-test riêng — kiểm tra thẳng 6 lông đền PETG `Ø7.0 × Ø3.2 × 8.0 mm` đặt trên đầu 6 trụ đồng `NO. 23` trước khi siết tub (`exo_rear_spacer_35mm`, lỗ lõm counterbore 1.5 mm và `exo_mosfet_cover` đã bỏ hoàn toàn từ `r26`).
 
 ## Gửi feedback lại như thế nào
 

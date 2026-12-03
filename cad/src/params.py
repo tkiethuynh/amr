@@ -89,68 +89,24 @@ STACK_BOLT_HEAD_H = 3.0
 STACK_BOLT_TYPE = "M3 ISO 4762 socket-head cap, A2 stainless, 2.5 mm Allen key"
 
 # ---------------------------------------------------------------------------
-# Tub-to-Base Anchor Fasteners (finding 1: rear tub anchoring, 2026-11-30)
+# Tub-to-Base Anchor Fasteners (r26-r29 hardware-aligned 6-anchor layout)
 # ---------------------------------------------------------------------------
-# The tub is clamped to NO. 1 at all 10 stock anchor points with M3
-# BUTTON-HEAD screws (ISO 7380-1, A2, 2 mm Allen key) + M3 washers
-# (OD 7.0 x 0.5 mm). Head + washer stand 2.15 mm above the tub floor
-# (head top Z = 59.15 mid/front, 57.65 rear in the 1.5 mm counterbore);
-# the LM18200 PCB bottom is 60.5, so 1.35 mm clear (mid/front) /
-# 2.85 mm (rear).
-#   Rear 4 (REAR_BULKHEAD_HOLES): M3 x 40 through-bolts - tub floor, 30 mm
-#     spacer (dia-3.2 bore), NO. 6 bracket foot (dia-3.2 bore), NO. 1
-#     (dia-3.2 hole) - into an M3 hex nut under NO. 1 (nut Z 16.6..19.0,
-#     bolt tip Z 16.0, full 2.4 mm engagement + 0.6 mm protrusion below
-#     the nut; the tips are the lowest point at 16.0 mm).
-#     Blind round 8: a 1.5 mm counterbore (dia 7.5 mm) in the tub-floor top
-#     drops the washer + head 1.5 mm, so standard M3 x 40 reaches full nut
-#     engagement (without it M3 x 40 gave only 1.5 mm engagement, tip Z 17.5,
-#     after the round-6 tub-floor rise; M3 x 45 was the round-6 fix, tip
-#     Z 12.5, build_all.py asserted 45.0 then). Hardware: M3 x 40 total is
-#     now 8 (4 upper stack + 4 rear anchors) - Liam's cart has 5, so 3 more
-#     are needed; M3 x 45 is now only the 4 lower-stack bolts (cart has 5 -
-#     sufficient). M3 x 40 / x 45 are standard ISO 4762/7380 stocked
-#     lengths (series 35 -> 40 -> 45); there is no M3 x 38 - the old 38 mm
-#     was a non-standard length, and M3 x 35 gives zero nut engagement
-#     (tip Z 21.0 vs nut top 19.0). Lowest point is the rear-bolt tips
-#     at Z = 16.0 mm (NO.23 stud tips 16.5 mm); ground
-#     clearance elsewhere is still 19.0 mm.
-#     Counterbore: TUB_ANCHOR_REAR_CBORE_D / _DEPTH below; 1.5 mm of tub
-#     floor remains under it (floor 3.0 - counterbore 1.5).
-#   Mid/front 6 (MID_OUTBOARD + FRONT_BULKHEAD): M3 x 10 into the threaded
-#     tops of the NO. 23 standoffs (0.5 washer + 3.0 floor + 3.0 PETG shim =
-#     6.5 mm stack, 3.5 mm engagement).
-#     The exo standoff stack is 33.0 mm effective (EXO_TUB_STANDOFF_H):
-#     stock 30.0 mm NO.23 standoffs seated DIRECTLY on NO. 1 + 6x 3.0 mm
-#     printed PETG shim washers (exo_no23_shim_3mm, OD 7.0 x ID 3.2 mm)
-#     ABOVE the standoffs, under the tub floor (Z 51.0..54.0; never put shims
-#     under the standoffs — that detaches the male stud from NO. 1). No 33 mm
-#     standoff purchase or full printed second floor is needed.
-#     The NO. 23 standoffs are male-female brass standoffs: the male M3
-#     stud (dia 3.0, 4.5 mm long: 2.0 through NO. 1 + 2.4 nut + 0.1
-#     protrusion, tip Z 16.5) starts at the standoff base (Z 21.0) and
-#     goes down through the NO. 1 dia-3.2 hole into a second M3 hex nut
-#     under NO. 1 (same 5.5 mm A/F, 2.4 mm nut as the rear anchors), so
-#     the standoff is locked to NO. 1 and cannot spin when the M3 x 10
-#     top bolt is driven. If the stock NO. 23 standoffs turn out to be
-#     female-female (no male stud), use an M3 x 8 screw from below instead
-#     (2.0 NO. 1 + 6.0 engagement into the standoff bottom; the socket
-#     head then spans Z 16.0..19.0 under NO. 1, its bottom tied with the
-#     16.0 mm lowest point). Stud + 6 nuts are modelled in exo_chassis.py
-#     (make_tub_anchor_fastener_refs) and covered by the interference
-#     checks. The NO. 23 standoffs are modelled with a dia-3.2
-#     through-bore (they are threaded in reality; the bore is the
-#     clearance representation, as in the rear spacers).
+# The tub is clamped to NO. 1 at all 6 real NO. 23 standoff positions
+# ((-13, +/-44), (35, +/-44), (77.7, +/-39.35)) with 6x M3 x 16 BUTTON-HEAD
+# screws (ISO 7380-1, A2, 2 mm Allen key) + M3 washers (OD 7.0 x 0.5 mm)
+# through 6x identical exo_no23_shim_8mm PETG spacers (Z = 51..59 mm) into
+# the threaded tops of the stock 30.0 mm NO. 23 brass standoffs (4.5 mm
+# thread engagement; head top Z = 64.15 mm, 1.35 mm below LM18200 PCBs).
+# Each NO. 23 standoff seats directly on bare NO. 1 with its male M3 stud
+# (4.5 mm long, tip Z = 16.5 mm = lowest point) locked by an M3 hex nut
+# under NO. 1 (or M3 x 8 screw from below if female-female). Zero
+# exo_rear_spacer_35mm, zero front servo-mount standoffs, zero rear counterbores.
 TUB_ANCHOR_HEAD_D = 5.7                         # ISO 7380-1 M3 button head dia
 TUB_ANCHOR_HEAD_H = 1.65                        # Button-head height (<= 2.0 mm rule, cad/README.md)
 TUB_ANCHOR_WASHER_D = 7.0
 TUB_ANCHOR_WASHER_T = 0.5
-TUB_ANCHOR_REAR_BOLT_L = 45.0                       # Standard stocked length; reaches Z = 16.0 mm (full 2.4 mm nut engagement) at EXO_LOWER_Z_TOP = 62.0 mm
-TUB_ANCHOR_NO23_STUD_L = 4.5                       # NO.23 male M3 stud below NO.1 (2.0 NO.1 + 2.4 nut + 0.1 protrusion)
-# (TUB_ANCHOR_REAR_TIP_Z assigned below the Z-stack: it needs EXO_LOWER_Z_TOP.)
-TUB_ANCHOR_REAR_CBORE_D = 7.5                      # Rear-anchor counterbore dia in the tub-floor top (washer OD 7.0 + 0.25 mm radial clearance)
-TUB_ANCHOR_REAR_CBORE_DEPTH = 1.5                  # Rear-anchor counterbore depth; 1.5 mm of tub floor remains under it (3.0 - 1.5).
-TUB_ANCHOR_MIDFRONT_BOLT_L = 16.0  # Standard ISO 7380 length: 0.5 washer + 3.0 tub + 8.0 shim = 11.5 mm stack -> 4.5 mm engagement into NO. 23 top
+TUB_ANCHOR_NO23_STUD_L = 4.5                    # NO.23 male M3 stud below NO.1 (2.0 NO.1 + 2.4 nut + 0.1 protrusion -> tip Z = 16.5 mm)
+TUB_ANCHOR_MIDFRONT_BOLT_L = 16.0               # Standard ISO 7380 length: 0.5 washer + 3.0 tub + 8.0 shim = 11.5 mm stack -> 4.5 mm engagement into NO. 23 top
 TUB_ANCHOR_NUT_AF = 5.5                         # M3 hex nut across flats
 TUB_ANCHOR_NUT_T = 2.4
 
@@ -459,7 +415,6 @@ NO23_SHIM_T = 8.0                                 # 6x printed PETG shim washers
 NO23_SHIM_OD = 7.0                                # Matches M3 washer OD (1.9 mm radial wall around dia-3.2 bore)
 EXO_TUB_STANDOFF_H = NO23_STANDOFF_STOCK_H + NO23_SHIM_T  # 38.0 mm effective under tub (Z 21..59)
 EXO_LOWER_Z_TOP = EXO_LOWER_Z_BOT + EXO_FLOOR_T     # 62.0 mm
-TUB_ANCHOR_REAR_TIP_Z = EXO_LOWER_Z_TOP + TUB_ANCHOR_WASHER_T - TUB_ANCHOR_REAR_CBORE_DEPTH - TUB_ANCHOR_REAR_BOLT_L  # 16.0 mm
 XT30_Z_CENTER = EXO_LOWER_Z_BOT - XT30_SIZE_Z / 2.0  # 56.4 mm: top flush with tub-floor bottom
 FUSE_HOLDER_Z_CENTER = EXO_LOWER_Z_BOT - FUSE_HOLDER_SIZE[2] / 2.0  # 52.0 mm: top flush with tub floor
 EXO_LOWER_PILLAR_H = 40.0                           # Clear vertical space 62..102 mm (30.4 mm LMD heatsink top = 97.5 mm; 2.50 mm below Jetson nuts/studs)
