@@ -782,8 +782,6 @@ def _write_bambu_3mf(path: Path, meshes: dict[str, tuple[list, list]]) -> None:
                    json.dumps(PROJECT_SETTINGS, indent=2, ensure_ascii=False))
         z.writestr("Metadata/model_settings.config", _model_settings_xml(names))
         z.writestr("Metadata/slice_info.config", _slice_info_xml())
-        z.writestr("Metadata/cut_information.xml",
-                   '<?xml version="1.0" encoding="UTF-8"?>\n<cut_information></cut_information>\n')
         z.writestr("Metadata/filament_sequence.json",
                    json.dumps({"plate_1": {"sequence": []}}))
 
