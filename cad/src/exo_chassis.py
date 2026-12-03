@@ -144,6 +144,10 @@ def make_exo_lower_tub(z_offset: float = 0.0) -> b3d.Part:
             with b3d.Locations(*p.BUCK1_ZIP_SLOTS):
                 b3d.SlotOverall(width=p.BUCK_SLOT_LEN, height=p.BUCK_SLOT_W, rotation=p.BUCK_SLOT_ROTATION, mode=b3d.Mode.SUBTRACT)
 
+            # Under-buck cooling & weight-relief windows (safe margins inside 4-sided rails)
+            _subtract_slot(56.0, 8.15, 34.0, 14.0, 3.0)
+            _subtract_slot(113.5, 6.0, 11.0, 20.0, 3.0)
+
             # Dual LM18200 / LMD18200 45-deg diagonal M3 corner slots (50..55 x 26..31 mm multi-batch fit)
             for cx, cy in (p.LMD_LEFT_CENTER, p.LMD_RIGHT_CENTER):
                 for sx in (-1.0, 1.0):
@@ -318,10 +322,14 @@ def make_exo_upper_deck(z_offset: float = 0.0) -> b3d.Part:
             with b3d.Locations(*j_slots):
                 b3d.SlotOverall(width=p.JETSON_SLOT_LEN, height=p.JETSON_SLOT_W, rotation=90.0, mode=b3d.Mode.SUBTRACT)
 
-            # Dual underside cooling vents & rear cable trunk slot
+            # Dual underside cooling vents, rear cable trunk slot & weight-relief windows
             for slot in p.EXO_UPPER_COOLING_SLOTS:
                 _subtract_slot(*slot)
             _subtract_slot(*p.EXO_UPPER_REAR_SLOT)
+            for sy in (-1.0, 1.0):
+                _subtract_slot(51.0, sy * 48.0, 38.0, 10.0, 3.0)
+            _subtract_slot(91.0, 0.0, 10.0, 56.0, 3.0)
+            _subtract_slot(119.0, 0.0, 10.0, 28.0, 3.0)
 
             # Universal forward camera bay (Pi Camera V2 today -> RealSense D435i later)
             with b3d.Locations(*p.CAM_BAY_REAR_M3, *p.CAM_BAY_FRONT_M3):
@@ -419,6 +427,13 @@ def make_exo_lidar_crown(z_offset: float = 0.0) -> b3d.Part:
             # Zip-tie retention slots flanking Slamtec STC-A0317-R01 (+Y rear shoulder)
             for zx, zy in p.STC_ZIP_SLOTS:
                 _subtract_slot(zx, zy, 4.5, 2.2, 0.8)
+
+            # Weight-relief & convection pockets (lowers top-deck CG; >= 6.0 mm from all bolts, slots, ribs & edges)
+            _subtract_slot(44.0, -38.0, 60.0, 20.0, 4.0)
+            _subtract_slot(84.0, 42.0, 24.0, 12.0, 3.0)
+            _subtract_slot(93.0, 0.0, 10.0, 40.0, 3.0)
+            _subtract_slot(28.0, 0.0, 12.0, 28.0, 3.0)
+            _subtract_slot(3.0, -35.0, 10.0, 22.0, 3.0)
         b3d.extrude(amount=t)
 
         # 2. Longitudinal top stiffening ribs (Z = 3.0..5.0 mm, strictly outside A1M8-R5 & 20 mm STC cradle)
