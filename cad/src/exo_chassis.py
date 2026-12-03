@@ -82,7 +82,7 @@ def make_exo_rear_spacer_35mm(z_offset: float = 0.0) -> b3d.Part:
     part = bp.part
     if z_offset != 0.0:
         part = b3d.Pos(0.0, 0.0, z_offset) * part
-    return _color_part(part, "exo_rear_spacer_35mm_petg", (0.94, 0.46, 0.12))
+    return _color_part(part, "exo_rear_spacer_35mm_petg", (0.92, 0.26, 0.28))
 
 
 def make_exo_no23_shim_8mm(z_offset: float = 0.0) -> b3d.Part:
@@ -95,7 +95,7 @@ def make_exo_no23_shim_8mm(z_offset: float = 0.0) -> b3d.Part:
     part = bp.part
     if z_offset != 0.0:
         part = b3d.Pos(0.0, 0.0, z_offset) * part
-    return _color_part(part, "exo_no23_shim_8mm_petg", (0.94, 0.46, 0.12))
+    return _color_part(part, "exo_no23_shim_8mm_petg", (0.98, 0.78, 0.10))
 
 
 def make_exo_lower_tub(z_offset: float = 0.0) -> b3d.Part:
@@ -300,7 +300,7 @@ def make_exo_lower_tub(z_offset: float = 0.0) -> b3d.Part:
     part = bp.part
     if z_offset != 0.0:
         part = b3d.Pos(0.0, 0.0, z_offset) * part
-    return _color_part(part, "exo_lower_tub_petg", (0.18, 0.20, 0.23))
+    return _color_part(part, "exo_lower_tub_petg", (0.12, 0.48, 0.88))
 
 
 def make_exo_upper_deck(z_offset: float = 0.0) -> b3d.Part:
@@ -389,7 +389,7 @@ def make_exo_upper_deck(z_offset: float = 0.0) -> b3d.Part:
     part = bp.part
     if z_offset != 0.0:
         part = b3d.Pos(0.0, 0.0, z_offset) * part
-    return _color_part(part, "exo_upper_deck_petg", (0.18, 0.20, 0.23))
+    return _color_part(part, "exo_upper_deck_petg", (0.06, 0.68, 0.66))
 
 
 def make_exo_lidar_crown(z_offset: float = 0.0) -> b3d.Part:
@@ -466,7 +466,7 @@ def make_exo_lidar_crown(z_offset: float = 0.0) -> b3d.Part:
     part = bp.part
     if z_offset != 0.0:
         part = b3d.Pos(0.0, 0.0, z_offset) * part
-    return _color_part(part, "exo_lidar_crown_petg", (0.94, 0.46, 0.12))
+    return _color_part(part, "exo_lidar_crown_petg", (0.96, 0.44, 0.10))
 
 
 def _make_brass_insert(cx: float, cy: float, z_bot: float, label: str) -> b3d.Shape:

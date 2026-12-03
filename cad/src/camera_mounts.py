@@ -104,7 +104,7 @@ def make_camera_v2_mount(z_offset: float = 0.0) -> b3d.Part:
 
     if z_offset != 0.0:
         part = b3d.Pos(0.0, 0.0, z_offset) * part
-    return _color_part(part, "camera_v2_mount_petg", (0.94, 0.46, 0.12))
+    return _color_part(part, "camera_v2_mount_petg", (0.26, 0.78, 0.26))
 
 
 def make_realsense_d435i_mount(z_offset: float = 0.0) -> b3d.Part:
@@ -152,4 +152,4 @@ def make_realsense_d435i_mount(z_offset: float = 0.0) -> b3d.Part:
 
     if z_offset != 0.0:
         part = b3d.Pos(0.0, 0.0, z_offset) * part
-    return _color_part(part, "realsense_d435i_mount_petg", (0.28, 0.64, 0.88))
+    return _color_part(part, "realsense_d435i_mount_petg", (0.68, 0.24, 0.84))
