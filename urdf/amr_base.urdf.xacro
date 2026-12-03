@@ -16,7 +16,7 @@
   <!-- ======================================================================= -->
   <!-- Physical & Kinematic Properties (SI units: meters, kilograms, radians)  -->
   <!-- Calibrated from v3.1 Cleanup Sculpted Exo-Cage CAD (cad/src/params.py)  -->
-  <!-- Loaded v3.1 stack = 1.440 kg (incl. 0.170 kg lidar + wheels); base = 0.640 kg -->
+  <!-- Loaded v3.1 stack = 1.570 kg (1.180 base + 0.170 lidar + 0.220 wheels/knuckles); unloaded = 0.640 kg -->
   <!-- ======================================================================= -->
   <xacro:property name="is_d435i"            value="${'$(arg camera_mode)' == 'realsense_d435i'}"/>
   <xacro:property name="wheel_radius"        value="0.0325"/>
@@ -198,7 +198,7 @@
   </joint>
 
   <link name="base_link">
-    <!-- Loaded v3.1 Exo-Cage (1.440 kg total incl. 0.170 kg lidar + wheels) vs Unloaded NO. 1 base (0.640 kg) -->
+    <!-- Loaded v3.1 Exo-Cage (1.570 kg total: 1.180 base + 0.170 lidar + 0.220 wheels/knuckles) vs Unloaded NO. 1 base (0.640 kg) -->
     <!-- Explicit parallel-axis composite inertia tensors -->
     <xacro:if value="$(arg loaded_stack)">
       <inertial>
@@ -299,9 +299,9 @@
           <material name="petg_orange"/>
         </visual>
         <visual>
-          <origin xyz="0.1100 0.0 0.0480" rpy="0 0 0"/>
+          <origin xyz="0.1110 0.0 0.0480" rpy="0 0 0"/>
           <geometry>
-            <box size="0.029 0.0726 0.043"/>
+            <box size="0.031 0.0726 0.043"/>
           </geometry>
           <material name="petg_orange"/>
         </visual>
@@ -378,6 +378,14 @@
         <origin xyz="0.0580 0.0 0.09075" rpy="0 0 0"/>
         <geometry>
           <box size="0.080 0.100 0.0285"/>
+        </geometry>
+        <material name="servo_charcoal"/>
+      </visual>
+      <!-- TP-Link Archer T2U Plus vertical 5 dBi Wi-Fi antenna whip (X=-22.5, Y=+8.0, Z_ground=115.0..288.4 mm) -->
+      <visual>
+        <origin xyz="-0.0225 0.0080 0.1692" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="0.005" length="0.1734"/>
         </geometry>
         <material name="servo_charcoal"/>
       </visual>
@@ -465,9 +473,9 @@
         </geometry>
       </collision>
       <collision>
-        <origin xyz="0.1100 0.0 0.0480" rpy="0 0 0"/>
+        <origin xyz="0.1110 0.0 0.0480" rpy="0 0 0"/>
         <geometry>
-          <box size="0.029 0.0726 0.043"/>
+          <box size="0.031 0.0726 0.043"/>
         </geometry>
       </collision>
       <collision>
@@ -496,6 +504,13 @@
         <origin xyz="0.0470 0.0 0.1095" rpy="0 0 0"/>
         <geometry>
           <box size="0.114 0.120 0.003"/>
+        </geometry>
+      </collision>
+      <!-- Collision: TP-Link Archer T2U Plus vertical 5 dBi Wi-Fi antenna whip (Z_ground=115.0..288.4 mm) -->
+      <collision>
+        <origin xyz="-0.0225 0.0080 0.1692" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="0.005" length="0.1734"/>
         </geometry>
       </collision>
     </xacro:if>

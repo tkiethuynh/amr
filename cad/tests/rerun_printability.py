@@ -7,7 +7,7 @@ evidence stale. This script is the re-run: it drives build123d-mcp headlessly
 over the MCP stdio protocol inside amr-build123d-mcp:latest (same mechanism
 as the round-8/10/12 runs, whose driver lived only on the build VM as
 /home/ubuntu/mcp_run_r12.py), runs validate + analyze_printability on the
-8 printable STEPs, and saves docs/evidence/mcp_printability_<round>.txt
+7 printable STEPs, and saves docs/evidence/mcp_printability_<round>.txt
 (+ .json).
 
 Usage (on oracle, where docker lives; run from anywhere):

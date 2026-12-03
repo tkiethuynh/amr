@@ -341,7 +341,7 @@ def make_stock_hardware_refs(steer_deg: float = 0.0) -> Dict[str, b3d.Shape]:
 def make_toggle_switch_eten1021(cx: float, cy: float, z_plate_top: float) -> b3d.Shape:
     """Heavy-duty 15 A SPST 2-pin screw-terminal toggle switch (E-TEN1021 / KN3C-101).
 
-    Mounted through Ø12.2 mm bore at SW_ETEN_CENTER (65.0, +66.3) on +Y wing:
+    Mounted through Ø12.2 mm bore at SW_ETEN_CENTER (65.0, +66.0) on +Y wing:
       - M12x0.75 threaded bushing (Ø12.0 mm, Z = z_bot..z_top + 4.5)
       - Top 14.0 mm A/F hex nut (Z = z_top..z_top + 2.5, flat normal to Y) + bat lever (to z_top + 20.0)
       - Under-floor 1.5 mm backing nut/washer + 29.0 x 15.8 x 19.0 mm body + 2x M3/M4 screw terminals

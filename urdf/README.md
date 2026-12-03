@@ -26,7 +26,8 @@ Ackermann-steering URDF/Xacro model for the **v3.1 Cleanup Sculpted Open Exo-Cag
 | **Wheel Radius / Width** | `0.0325 m` / `0.02715 m` | `Ø65 × 27.15 mm` tires |
 | **Ground Clearance** | `0.019 m` (`19 mm`) | `NO. 1` steel plate bottom sits at `Z = -0.0135 m` in `base_link` |
 | **Steering Limits** | `±0.44 rad` (`±25.2°`) | Inner-wheel limit for `0.35 m` min turning radius (`0.373 rad` centerline, `0.439 rad` inner, `0.324 rad` outer) |
-| **Total Mass** | `1.440 kg` / `0.640 kg` | Loaded v3.1 Exo-Cage (`loaded_stack:=true`, `1.180 kg` `base_link` + `0.170 kg` `lidar_body_link` + `0.220 kg` wheels/knuckles) / unloaded `NO. 1` base (`loaded_stack:=false`) |
+| **Total Mass** | `1.570 kg` / `0.640 kg` | Loaded v3.1 Exo-Cage (`loaded_stack:=true`: `1.180 kg` `base_link` + `0.170 kg` `lidar_body_link` + `0.180 kg` wheels + `0.040 kg` knuckles = `1.570 kg`) / unloaded `NO. 1` base (`loaded_stack:=false`) |
+| **Overall Clearance Height** | `0.1985 m` / `0.2884 m` | Turret top `198.5 mm`; vertical TP-Link Archer T2U Plus `5 dBi` Wi-Fi whip reaches `288.4 mm` (`X = -0.0225, Y = +0.0080`, included in visual & collision; mask the `~6.4°` rear sector at `80.9 mm` with `laser_filters` on `/scan`) |
 | **Rear Drive Effort / Vel** | `0.20 N·m` / `49.2 rad/s` | `0.061 N·m` continuous (`5 W` @ `3000 RPM`, `1:4.5`), `1.6 m/s` loaded speed |
 
 ## v3.1 Exo-Cage Frame Tree (`0.00 mm` CAD Sync)
@@ -51,7 +52,7 @@ base_footprint (Z = 0.000 m, ground)
 - **Camera Modes (`camera_mode` arg)**:
   - Default **`pi_cam_v2`**: uses `camera_v2_mount.stl`, places `camera_link` at world `(0.1444, 0.0, 0.1254)`, and configures Gazebo `rpi_camera_v2` (`1.085 rad` FOV, `640×480`).
   - Future **`realsense_d435i`**: swaps visual/collision to `realsense_d435i_mount.stl`, shifts `camera_link` to world `(0.1435, 0.0, 0.1175)`, and configures Gazebo `rgbd_camera` (`1.518 rad` FOV, `1280×720`).
-- **IMU Yaw (`imu_yaw`, default `-pi/2`)**: Matches the v3.1 tub rotation where the `GY-521` board sits `90°` clockwise so its `8-pin` header lies along the `+Y` edge (`(78.0, -14.5) mm`). Verify `/imu/data` axes on hardware and override `imu_yaw` if rotated differently.
+- **IMU Yaw (`imu_yaw`, default `-pi/2`)**: Matches the v3.1 tub rotation where the `GY-521` 8-pin header lies along the `+Y` edge (`(78.0, -14.5) mm`). Note that GY-521 silkscreen axis orientations vary by clone (`+X` parallel to header & `+Y` away from header corresponds to `imu_yaw:=3.14159265`); verify `/imu/data` gravity/rotation signs on the bench before EKF fusion and override `imu_yaw` if needed.
 - **Bare Base Variant (`loaded_stack:=false`)**: Omits the PETG Exo-Cage meshes, upper-deck TF frames (`deck1_mount_link`..`lidar_body_link`), and upper-deck Gazebo sensors, leaving only `NO. 1` steel plate, motors, servo, bumper, and steering/wheel links (`0.640 kg`).
 
 ## Hardware `PicoBridgeSystem` Single-Servo Mapping

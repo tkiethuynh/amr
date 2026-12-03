@@ -46,7 +46,7 @@ all 7 printable STEPs (`exo_lower_tub`, `exo_upper_deck`,
 saves `docs/evidence/mcp_printability_<round>.txt` (+ `.json`).
 
 ```
-python3 cad/tests/rerun_printability.py --round r23 [--no-sandbox] [--force]
+python3 cad/tests/rerun_printability.py --round r25 [--no-sandbox] [--force]
 ```
 
 STALENESS GUARD: it REFUSES to write output when any STEP is older
@@ -58,8 +58,8 @@ the previous evidence untouched. Never hand-write or copy an old
 round's files to a new round name.
 
 The latest verified evidence is
-[`docs/evidence/mcp_printability_r23.txt`](../../docs/evidence/mcp_printability_r23.txt)
-(+ [`.json`](../../docs/evidence/mcp_printability_r23.json)): all 7
+[`docs/evidence/mcp_printability_r25.txt`](../../docs/evidence/mcp_printability_r25.txt)
+(+ [`.json`](../../docs/evidence/mcp_printability_r25.json)): all 7
 printable STEPs PASS `validate` (`passes_gate: true`, 1 solid,
 watertight/manifold). Obsolete probes (`probe_second_floor.py` and
 `probe_mosfet_lanes.py` for the retired MOSFET routes and

@@ -745,6 +745,8 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         "PWR_buck2_drop_to_JST_X": p.PWR_BUCK2_DROP[0] - (p.MOTOR_X_CENTER + p.ENCODER_JST_HALF_X),
         "PWR_buck2_over_to_buck2_top_Z": p.PWR_BUCK2_OVER[4]
         - (p.EXO_LOWER_Z_TOP + p.BUCK2_COIL_Z_TOP_OFFSET),
+        "PWR_buck2_jog_to_cap_in_Z": p.PWR_BUCK2_JOG[4]
+        - (p.EXO_LOWER_Z_TOP + p.BUCK2_CAP_IN_Z_TOP_OFFSET),
         "PWR_buck2_over_to_I2C_rise_Y": p.PWR_BUCK2_OVER[2] - p.IMU_I2C_RISE[3],
         "PWR_buck1_in_to_IMU_Y": p.PWR_BUCK1_IN[2] - (p.IMU_CENTER[1] + p.IMU_LEN_Y / 2.0),
         "PWR_cap_to_deck_Z": p.EXO_UPPER_Z_BOT - (p.LMD_BULK_CAP_CZ + p.LMD_BULK_CAP_L / 2.0),
@@ -779,6 +781,8 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         - (p.EXO_TUB_ENCODER_SLOT[0] + p.EXO_TUB_ENCODER_SLOT[2] / 2.0),
         "Tub_Buck1_slot_to_LMD_left_X": (p.LMD_LEFT_CENTER[0] - p.LMD_LEN_X / 2.0)
         - (p.BUCK1_ZIP_X + p.BUCK_SLOT_LEN / 2.0),
+        "Tub_Buck1_west_rail_to_encoder_slot_Y": p.BUCK1_CRADLE_WEST_WALL[2]
+        - (p.EXO_TUB_ENCODER_SLOT[1] + p.EXO_TUB_ENCODER_SLOT[3] / 2.0),
         "Tub_Buck2_west_rail_to_front_slot_X": p.BUCK2_CRADLE_WEST_WALL[0]
         - (p.EXO_TUB_FRONT_SLOT[0] + p.EXO_TUB_FRONT_SLOT[2] / 2.0),
         "Tub_Buck2_NE_rail_to_front_washer_X": (120.5 - p.TUB_ANCHOR_WASHER_D / 2.0)
@@ -915,6 +919,7 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         "Motor_wire_to_JST_plug": 0.50,
         "Motor_wire_above_enc_disc_Z": 0.50,
         "Buck1_slot_outside_PCB_Y": 1.00,
+        "Tub_Buck1_west_rail_to_encoder_slot_Y": 1.20,
         "Tub_Buck2_west_rail_to_front_slot_X": 0.50,
         "Tub_Buck2_NE_rail_to_front_washer_X": 0.50,
         "Crown_7pin_slot_around_plug_XY": 1.50,

@@ -19,7 +19,7 @@ khổ 180 × 180 mm của A1 mini). Không cần support cho miếng nào.
 > Lưu ý: file Bambu chưa được kiểm tra mở thật trong Bambu Studio (trên máy
 > chủ không có Bambu Studio). File này dùng tên thông số Bambu Studio 2.x
 > (`wall_loops`, `top_shell_layers`, `bottom_shell_layers`,
-> `sparse_infill_density` là chuỗi `"10%"`) và đã mở rộng lên ~93 thông số — nhưng đó
+> `sparse_infill_density` là chuỗi `"10%"`) và đã mở rộng lên 90 thông số — nhưng đó
 > vẫn chỉ là kiểm tra bằng máy (unzip + đọc lại JSON), KHÔNG phải kiểm tra
 > mở thật trong Studio. Nếu Bambu Studio báo lỗi hoặc không nhận thông số thì
 > dùng file 3MF thường và chỉnh thông số theo bảng bên dưới — chỉ mất 30 giây.
@@ -40,14 +40,14 @@ khổ 180 × 180 mm của A1 mini). Không cần support cho miếng nào.
 | Brim | `outer_only` 4 mm riêng cho `#8 fit_test_stack` & `#10 fit_test_spacer` (`no_brim` cho 9 miếng phẳng còn lại) |
 | Support | Không dùng |
 
-**Lưu ý (v3.1):** thông số trên chỉ dùng cho **tấm fit-test** (miếng test, không chịu tải). In khung thật (tub / deck / crown / spacer / shim) dùng **`0.20 mm` layer, `Arachne`, 3 wall loops, 4 top / 4 bottom shells, infill 20% gyroid** (xem `cad/README.md`) — vì tổng khối lượng `~1,44 kg` (stack v3.1) so với tải trọng danh định 300 g của khung. Đừng in khung ở 10% / 2 loops rồi cho rằng đã đủ chắc; kiểm tra độ võng (flex test, `docs/ASSEMBLY.md`) phải chạy lại ở thông số mới.
+**Lưu ý (v3.1):** thông số trên chỉ dùng cho **tấm fit-test** (miếng test, không chịu tải). In khung thật (tub / deck / crown / spacer / shim) dùng **`0.20 mm` layer, `Arachne`, 3 wall loops, 4 top / 4 bottom shells, infill 20% gyroid** (xem `cad/README.md`) — vì tổng khối lượng `1,57 kg` (`~965 g` tải trên khung `605 g`, gấp `3,2×` tải trọng danh định `300 g` của khung). Đừng in khung ở 10% / 2 loops rồi cho rằng đã đủ chắc; kiểm tra độ võng (flex test, `docs/ASSEMBLY.md`) phải chạy lại ở thông số mới.
 
 Nhiệt độ lấy theo profile Generic PETG của Bambu Studio (255 °C / 70 °C),
 đặt 250 °C là mức cao nhất của khoảng 240–250 °C cho PETG R3D (R3D chưa
 có profile riêng trong Bambu Studio — nếu trên cuộn nhựa của bạn ghi nhiệt
 độ khác thì theo cuộn nhựa đó). Bàn in 70 °C dùng cho tấm PEI nhám.
 
-Ước tính nhựa: **79.4 cm³** thể tích đặc (~**66.7 g** khi in 10% gyroid + shells, ±25% — đây là ước tính, không phải số của máy slicer; Bambu Studio sẽ hiện số gam và thời gian chính xác sau khi bạn bấm Slice). Thời gian in không ước tính được ở đây, Bambu Studio sẽ hiện sau khi Slice.
+Ước tính nhựa: **79.3 cm³** thể tích đặc (~**66.7 g** khi in 10% gyroid + shells, ±25% — đây là ước tính, không phải số của máy slicer; Bambu Studio sẽ hiện số gam và thời gian chính xác sau khi bạn bấm Slice). Thời gian in không ước tính được ở đây, Bambu Studio sẽ hiện sau khi Slice.
 
 ## Từng miếng test — đo cái gì, thế nào là đạt
 
@@ -77,7 +77,7 @@ thiết kế.
 - **Test cái gì:** cả 2 mạch hạ áp (`XH-M249` và VOKTTA `LM2596S`) có lọt chuẩn vào hệ 4 vách định vị `3.5 mm` của từng mạch và luồn dây rút ngang qua eo phẳng của mạch (không đè lên đầu giắc, tụ hóa SMD hay biến trở) không.
 - **Kích thước đúng:** sàn phẳng dày `3.0 mm` đúng như sàn `exo_lower_tub`:
   - **Buck #1 (`XH-M249`, `65.0 × 27.7 mm`):** 4 vách định vị thả thẳng cao **`3.5 mm`** (`Z = 3.0..6.5 mm`, bản sao 1:1 từ tub; lót tấm đệm silicone `2.0 mm` dưới đáy mạch) + **2 rãnh luồn dây rút ngang `4.5 × 2.2 mm`** tại `X_local = -22.5 mm` (tương ứng `X = 30.0 mm` trên tub — lùi sau cọc vít đầu ra `7.5 mm` và trước tụ lọc).
-  - **Buck #2 (VOKTTA `LM2596S`, `43.5 × 21.0 mm`):** bản sao 1:1 của **4 vách định vị cao `3.5 mm`** trên mũi tub (xoay `-90°` để nằm gọn trên tấm test) + **1 rãnh luồn dây rút ngang `4.5 × 2.2 mm` tại `(+16.5, -5.70)` kết hợp vòng qua mép ngoài `Y = -31.0 mm`** (mô phỏng chính xác dây rút ngang ở `Y = +8.5 mm` vòng qua mép mũi `X = 124.5 mm` trên tub, đi đúng qua eo phẳng diode `SS34` + IC `LM2596S`, hoàn toàn không đè lên 2 tụ hóa SMD hay biến trở xanh `3296W`).
+  - **Buck #2 (VOKTTA `LM2596S`, `43.5 × 21.0 mm`):** bản sao 1:1 của **đủ 4 vách định vị cao `3.5 mm`** (cả 4 phía: tây, nam, bắc-tây/bắc-đông, và **vách đông sát mép**) xoay `-90°` trên tấm test + **1 rãnh luồn dây rút ngang `4.5 × 2.2 mm` tại `(+29.8, -5.20)` kết hợp vòng qua mép ngoài `Y = -31.0 mm`** để kiểm tra độ khít khay 4 vách và vòng dây rút (trên `exo_lower_tub` thật, dây rút ngang Buck #2 đi tại `Y = -7.2 mm` vắt qua cuộn cảm `CD127` mát gần tâm mạch qua rãnh `EXO_TUB_FRONT_SLOT` và vòng mép `X = 126.5 mm`, tránh xa IC `LM2596S` nóng, tụ hóa, biến trở `3296W` và pad hàn `IN+/IN-`).
 - **Đo:** lót tấm silicone `2.0 mm` dưới mỗi mạch, thả thẳng cả 2 mạch vào 2 bộ vách `3.5 mm`, luồn 1 dây rút ngang cho từng mạch.
 - **Đạt:** cả 2 mạch nằm khít giữa 4 vách không trượt ngang dọc, dây rút kéo mạch ép sát vào vách chặn và không chạm tụ/cuộn cảm/biến trở. Nếu lệch thì đo mạch thật và báo số đo.
 
@@ -150,13 +150,13 @@ thiết kế.
   cùng lúc.
 - **Đạt:** cả 4 lỗ đều khớp rãnh, không phải ép.
 
-### 8. Bu lông stack ở chiều cao thật — `fit_test_stack` (26 × 12 × 49.0 mm)
+### 8. Bu lông stack ở chiều cao thật — `fit_test_stack` (26 × 12 × 46.0 mm)
 
-- **Test cái gì:** bu lông M3 có vừa đúng ở chiều cao stack thật không (tầng dưới **46.0 mm**, tầng trên **41.5 mm**).
-- **Kích thước đúng:** đế 26 × 12 × 3.0 mm, trụ 9×9 mm cao **46.0 mm** (tầng dưới) và trụ 8×8 mm cao 41.5 mm (tầng trên); mỗi trụ có lỗ ép insert Ø4.0 mm sâu 8.0 mm ở đầu trên và lỗ xuyên Ø3.2 mm suốt thân.
-- **Đo:** ép insert đồng vào từng lỗ cho tới khi chạm đáy (mặt insert ngang mặt trụ, như miếng số 3 — insert dài 8.0 mm lấp đầy lỗ sâu 8.0 mm), rồi vặn bu lông thật từ TRÊN xuống — M3 × 45 vào trụ 46.0 mm, M3 × 40 vào trụ 41.5 mm. Đo đầu bu lông từ mặt DƯỚI đế bằng thước kẹp (chọc que đo qua lỗ Ø3.2): trụ dưới đầu bu lông cách mặt dưới đế **4.0 mm** (dừng `1.0 mm` bên trong trụ, không thò dưới đáy tub); trụ trên đầu bu lông cách mặt dưới đế **4.5 mm** (không thò ra ngoài).
-- **Đạt:** bu lông vặn chặt, đầu bu lông ngồi sát mặt trụ, và độ sâu đầu bu lông đúng 4.0 / 4.5 mm (±0.5 mm). Do not substitute bolt lengths: M3 × 45 lower / M3 × 40 upper per `docs/ASSEMBLY.md`.
-- **Lưu ý:** 2 trụ cao 46.0 / 41.5 mm, `fit_test_plate_bambu.3mf` đã bật sẵn brim `outer_only` 4 mm riêng cho miếng này (cùng với `#10 fit_test_spacer`) — nếu tự cắt bằng file `fit_test_plate.3mf` thường thì bật outer brim 4 mm cho miếng `#8` và `#10`.
+- **Test cái gì:** bu lông M3 bán ren tiêu chuẩn (`ISO 4762` `M3 × 45` / `M3 × 40`) có ăn ren chuẩn vào insert đồng ở cuối trụ ở đúng chiều cao stack thật không (tầng dưới **46.0 mm**, tầng trên **41.5 mm**).
+- **Kích thước đúng:** chiều cao **TỔNG từ mặt đáy `Z = 0` (đã gồm đế nối `3.0 mm`)** là **`46.0 mm`** (trụ `9×9 mm`, lỗ xuyên Ø3.2 dài `38.0 mm` + lỗ insert Ø4.0 sâu `8.0 mm` ở đỉnh) và **`41.5 mm`** (trụ `8×8 mm`, lỗ xuyên Ø3.2 dài `33.5 mm` + lỗ insert Ø4.0 sâu `8.0 mm` ở đỉnh).
+- **Đo:** ép insert đồng vào từng lỗ Ø4.0 trên đỉnh cho tới khi bằng mặt đỉnh, sau đó **xỏ bu lông `M3 × 45` (trụ cao) và `M3 × 40` (trụ thấp) từ MẶT ĐÁY (`Z = 0`) lên qua lỗ xuyên Ø3.2 rồi vặn vào insert ở đầu kia** (mô phỏng 1:1 khớp siết trên khung thật, hoạt động tốt với bu lông bán ren tiêu chuẩn). Đo độ thụt của đầu bu lông so với mặt đỉnh trụ bằng thước kẹp: trụ dưới thụt vào **`1.0 mm`** (ăn ren `7.0 mm`, không thò ra ngoài); trụ trên thụt vào **`1.5 mm`** (ăn ren `6.5 mm`).
+- **Đạt:** bu lông vặn trơn không kẹt phần thân trơn, đầu bu lông áp sát mặt đáy `Z = 0`, độ thụt đúng `1.0 / 1.5 mm` (±0.5 mm). Do not substitute bolt lengths: M3 × 45 lower / M3 × 40 upper per `docs/ASSEMBLY.md`.
+- **Lưu ý:** 2 trụ cao `46.0 / 41.5 mm`, `fit_test_plate_bambu.3mf` đã bật sẵn brim `outer_only` 4 mm riêng cho miếng này (cùng với `#10 fit_test_spacer`) — nếu tự cắt bằng file `fit_test_plate.3mf` thường thì bật outer brim 4 mm cho miếng `#8` và `#10`.
 
 ### 9. Lưới bánh răng — `fit_test_gear` (26 × 12 × 3.0 mm)
 
@@ -188,13 +188,13 @@ thiết kế.
 
 - **Test cái gì:** miếng đệm sau (rear spacer) có in đúng không — lỗ Ø3.2 có
   thông không, đế 6×9 mm có đúng kích thước không, và trụ stadium bo tròn
-  có in chắc được không (mỗi miếng chịu tải nén dưới `M3 × 40`).
+  có in chắc được không (mỗi miếng chịu tải nén dưới `M3 × 45`).
 - **Kích thước đúng:** đế 20 × 12 × 3.0 mm, gờ đế 6.0 × 9.0 × 1.0 mm, đoạn
   **trụ stadium bo tròn 6.0 × 8.0 mm (`R 2.8 mm`, thành Y dày `2.4 mm`)** cao
-  10.0 mm trên gờ đế (đoạn ngắn của trụ thật cao 30.0 mm — chiều cao thật do
+  10.0 mm trên gờ đế (đoạn ngắn của trụ thật cao `35.0 mm` — chiều cao thật do
   `EXO_REAR_SPACER_H` trong CAD quyết định, không phải sai số in, nên miếng
   này chỉ test 10 mm), lỗ xuyên Ø3.2 mm suốt 14.0 mm. (`fit_test_plate_bambu.3mf` đã bật sẵn brim `outer_only` 4 mm cho miếng này.)
-- **Đo:** luồn bu lông M3 × 40 thật qua lỗ — phải đi qua tự do, không kẹt;
+- **Đo:** luồn bu lông `M3 × 45` thật qua lỗ — phải đi qua tự do, không kẹt;
   đo gờ đế 6.0 × 9.0 mm và tiết diện 6.0 × 8.0 mm bằng thước kẹp; kiểm tra thành trụ không bị vỡ/mẻ.
 - **Đạt:** bu lông M3 đi qua tự do, gờ đế đúng 6.0 × 9.0 mm (±0.3 mm),
   trụ đứng thẳng, không nứt. Nếu lỗ in bị bó thì doa lại lên Ø3.2 mm và
@@ -220,7 +220,7 @@ thiết kế.
   (tích hợp vòng 6), cách Buck #1 18.0 mm theo X — vấn đề chồng 3.70 mm đã
   được giải quyết, không còn là vấn đề mở.
 - **Điện áp đầu ra Buck #2 (VOKTTA `LM2596S`):** bộ test chỉ kiểm tra cơ khí — trước khi nối servo `MG996R`, **bắt buộc** cấp nguồn 12 V không tải cho `LM2596S` và vặn biến trở tinh chỉnh xanh ngược chiều kim đồng hồ về đúng **`5.00 V`** trên đồng hồ đo (mạch xuất xưởng thường để gần 12 V sẽ làm cháy servo).
-- **Khe giắc JST encoder tới Buck #1 (`1.13 mm`):** trên v3.1 mạch `XH-M249` thả thẳng từ trên xuống vào 4 vách `3.5 mm` và cố định bằng 1 dây rút ngang ở `X = 27.5` nên tháo/lắp thẳng đứng không cần trượt ngang qua giắc JST; tuy nhiên vẫn kiểm tra thực tế khoảng hở `1.13 mm` giữa giắc JST và mép tây PCB khi lắp.
+- **Khe giắc JST encoder tới Buck #1 (`1.13 mm`):** trên v3.1 mạch `XH-M249` thả thẳng từ trên xuống vào 4 vách `3.5 mm` và cố định bằng 1 dây rút ngang ở `X = 30.0` nên tháo/lắp thẳng đứng không cần trượt ngang qua giắc JST; lấy nguồn `5 V` ra từ **cọc vít 2 chân phía `-Y`** (nằm giữa khe thoáng `11.7 mm` của 2 giắc encoder), tuyệt đối không cắm đầu USB-A thẳng vào cổng USB-A hướng tây.
 - **Khe IMU↔LMD 0.30 mm:** bộ test không đo được khe này — kiểm tra bằng lá
   căn khi lắp theo `docs/ASSEMBLY.md` (mục OPEN), không phải bằng miếng test.
 - **Khe gờ cánh↔LMD phải 0.30 mm:** bộ test không đo được khe này — đo lại

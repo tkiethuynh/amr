@@ -285,10 +285,11 @@ def make_buck_converter(
 
     if is_buck1:
         # XH-M249 (65.0 x 27.7 mm at (52.5, 8.15), output WEST X=20.0, input EAST X=85.0):
-        # West USB-A female shield (14.0 x 14.4 x 7.0 mm) + 2-pin output terminal (7.5 x 10.0 x 8.5 mm),
-        # output cap (X=39.0), 12x12 inductor (X=54.0), input cap (X=68.0), east input terminal/jack (X=80.0).
-        usb_out = b3d.Pos(cx - sx / 2.0 + 7.0, cy - 4.0, z_top + 3.5) * b3d.Box(14.0, 14.4, 7.0)
-        term_out = b3d.Pos(cx - sx / 2.0 + 3.75, cy + 7.5, z_top + 4.25) * b3d.Box(7.5, 10.0, 8.5)
+        # 2-pin 5V output screw terminal on -Y side (Y = -5.35..+4.65 -> exits straight west through the
+        # 11.7 mm clear corridor between left/right PA2.0-6P encoder plugs at Y = +/-5.85!); USB-A port
+        # on +Y side (unused; do NOT plug a straight USB-A plug into the encoder-plug zone).
+        term_out = b3d.Pos(cx - sx / 2.0 + 3.75, cy - 8.5, z_top + 4.25) * b3d.Box(7.5, 10.0, 8.5)
+        usb_out = b3d.Pos(cx - sx / 2.0 + 7.0, cy + 5.5, z_top + 3.5) * b3d.Box(14.0, 14.4, 7.0)
         cap_out = b3d.Pos(cx - 13.5, cy, z_top + 4.25) * b3d.Cylinder(radius=4.0, height=8.5)
         coil = b3d.Pos(cx + 1.5, cy, z_top + 4.5) * b3d.Box(12.0, 12.0, 9.0)
         cap_in = b3d.Pos(cx + 15.5, cy, z_top + 4.25) * b3d.Cylinder(radius=4.0, height=8.5)
@@ -1035,7 +1036,9 @@ def make_power_distribution_12v() -> b3d.Compound:
         ("pwr_xt30_fuse_west", p.PWR_XT30_FUSE_WEST),
         ("pwr_fuse_north", p.PWR_FUSE_NORTH),
         ("pwr_switch_in", p.PWR_SWITCH_IN),
+        ("pwr_switch_in_lug", p.PWR_SWITCH_IN_LUG),
         ("pwr_switch_out", p.PWR_SWITCH_OUT),
+        ("pwr_switch_out_lug", p.PWR_SWITCH_OUT_LUG),
         ("pwr_switch_south", p.PWR_SWITCH_SOUTH),
         ("pwr_above_batt_corridor", p.PWR_ABOVE_BATT),
         ("pwr_front_slot_rise", p.PWR_FRONT_SLOT_RISE),
@@ -1163,11 +1166,14 @@ def make_ziptie_keepouts_dict() -> dict[str, b3d.Compound]:
         "ziptie_buck2": b3d.Compound(
             label="ziptie_buck2",
             children=[
-                _box(99.0, 125.7, 7.3, 9.7, l_top + 8.15, l_top + 9.35, "zt_buck2_top", rgb),
-                _box(124.55, 125.75, 7.3, 9.7, l_bot - 1.2, l_top + 9.35, "zt_buck2_east_wrap", rgb),
-                _box(99.0, 100.2, 7.3, 9.7, l_bot - 1.2, l_top + 9.35, "zt_buck2_slot_drop", rgb),
-                _box(99.0, 125.7, 7.3, 9.7, l_bot - 1.2, l_bot - 0.05, "zt_buck2_bot", rgb),
-                _box(112.0, 116.4, 6.3, 10.7, l_bot - 5.0, l_bot - 0.5, "zt_buck2_head_under", rgb),
+                # Crosswise X-axis strap across cool encapsulated CD127 470 inductor (Y = -8.4..-6.0, near COM):
+                # 10.4 mm south of hot LM2596S IC (heatsink-ready), 0.70 mm south of 3296W trimpot, 0.95 mm north of
+                # cap_out, >28 mm from IN+/IN- solder pads; drops via EXO_TUB_FRONT_SLOT (X = 99.0..100.2) & wraps X = 126.5.
+                _box(99.0, 127.75, -8.4, -6.0, l_top + 10.85, l_top + 12.05, "zt_buck2_top", rgb),
+                _box(126.55, 127.75, -8.4, -6.0, l_bot - 1.2, l_top + 12.05, "zt_buck2_east_wrap", rgb),
+                _box(99.0, 100.2, -8.4, -6.0, l_bot - 1.2, l_top + 12.05, "zt_buck2_slot_drop", rgb),
+                _box(99.0, 127.75, -8.4, -6.0, l_bot - 1.2, l_bot - 0.05, "zt_buck2_bot", rgb),
+                _box(112.0, 116.4, -9.4, -5.0, l_bot - 5.0, l_bot - 0.5, "zt_buck2_head_under", rgb),
             ],
         ),
         "ziptie_stc": b3d.Compound(

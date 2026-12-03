@@ -137,6 +137,14 @@
       </geometry>
       <material name="servo_charcoal"/>
     </visual>
+    <!-- TP-Link Archer T2U Plus vertical 5 dBi Wi-Fi antenna whip (X=-22.5, Y=+8.0, Z_ground=115.0..288.4 mm) -->
+    <visual>
+      <origin rpy="0 0 0" xyz="-0.0225 0.0080 0.1692"/>
+      <geometry>
+        <cylinder length="0.1734" radius="0.005"/>
+      </geometry>
+      <material name="servo_charcoal"/>
+    </visual>
     <visual>
       <origin rpy="0 0 0" xyz="0.1391 0.0 0.09043"/>
       <geometry>
@@ -202,9 +210,9 @@
       </geometry>
     </collision>
     <collision>
-      <origin rpy="0 0 0" xyz="0.1100 0.0 0.0480"/>
+      <origin rpy="0 0 0" xyz="0.1110 0.0 0.0480"/>
       <geometry>
-        <box size="0.029 0.0726 0.043"/>
+        <box size="0.031 0.0726 0.043"/>
       </geometry>
     </collision>
     <collision>
@@ -223,6 +231,13 @@
       <origin rpy="0 0 0" xyz="0.0470 0.0 0.1095"/>
       <geometry>
         <box size="0.114 0.120 0.003"/>
+      </geometry>
+    </collision>
+    <!-- Collision: TP-Link Archer T2U Plus vertical 5 dBi Wi-Fi antenna whip (Z_ground=115.0..288.4 mm) -->
+    <collision>
+      <origin rpy="0 0 0" xyz="-0.0225 0.0080 0.1692"/>
+      <geometry>
+        <cylinder length="0.1734" radius="0.005"/>
       </geometry>
     </collision>
   </link>

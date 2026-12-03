@@ -135,24 +135,23 @@ def make_fit_test_stc_tray() -> b3d.Part:
 
 
 def make_fit_test_bucks() -> b3d.Part:
-    """XH-M249 (Buck #1) + VOKTTA LM2596S (Buck #2) exact 3.5 mm 4-sided rails & crosswise ties.
+    """XH-M249 (Buck #1) + VOKTTA LM2596S (Buck #2) true 4-sided 3.5 mm rails & crosswise ties.
 
     74.0 x 62.0 mm coupon on a flat 3.0 mm floor (overall height 6.5 mm incl. 3.5 mm rails):
       - Buck #1 (XH-M249, centered at (0.0, +12.0)): exact 4-sided 3.5 mm drop-in locator rails
         + 2x crosswise zip-tie slots (4.5 x 2.2 mm) at (-22.5, -4.10) & (-22.5, +28.10),
         matching X = 30.0 mm on exo_lower_tub.
-      - Buck #2 (VOKTTA LM2596S 43.5 x 21.0 mm, rotated -90 deg at (+10.5, -19.5)): exact 4-sided
-        3.5 mm drop-in locator rails + crosswise waist zip-tie slot (4.5 x 2.2 mm) at (+16.5, -6.75)
-        paired with edge-wrap over the Y = -31.0 mm coupon edge (matching Y = +8.5 mm / X = 124.5 mm
-        nose edge-wrap on exo_lower_tub).
+      - Buck #2 (VOKTTA LM2596S 43.5 x 21.0 mm, rotated -90 deg at (+10.5, -18.0)): exact 4-sided
+        3.5 mm drop-in locator rails (west, south, NW, NE, AND flush east) + crosswise zip-tie slot
+        (4.5 x 2.2 mm) at (+29.8, -5.20) paired with edge-wrap over the Y = -31.0 mm coupon edge.
     """
     b1_cx, b1_cy = 0.0, 12.0
-    b2_cx, b2_cy = 10.5, -19.7
+    b2_cx, b2_cy = 10.5, -18.0
     b1_slots = [
         (b1_cx + sx - p.BUCK1_CENTER[0], b1_cy + sy - p.BUCK1_CENTER[1])
         for sx, sy in p.BUCK1_ZIP_SLOTS
     ]
-    b2_slot = (b2_cx + (p.BUCK2_ZIP_Y - p.BUCK2_CENTER[1]), -5.70)
+    b2_slot = (29.8, -5.20)
     with b3d.BuildPart() as bp:
         # 1. Solid 3.0 mm flat floor with crosswise zip-tie slots cut cleanly through.
         with b3d.BuildSketch():
@@ -188,6 +187,7 @@ def make_fit_test_bucks() -> b3d.Part:
             _b2_rect(p.BUCK2_CRADLE_SOUTH_WALL)
             _b2_rect(p.BUCK2_CRADLE_NW_WALL)
             _b2_rect(p.BUCK2_CRADLE_NE_WALL)
+            _b2_rect(p.BUCK2_CRADLE_EAST_WALL)
         b3d.extrude(amount=p.BUCK1_RAIL_H)
     return bp.part
 
@@ -338,35 +338,32 @@ def make_fit_test_lmd() -> b3d.Part:
 
 
 def make_fit_test_stack() -> b3d.Part:
-    """Stack-bolt engagement at the real 46.0 / 41.5 mm heights (blind round 5, m11).
+    """Stack-bolt engagement at the real 46.0 / 41.5 mm TOTAL heights (partially-threaded bolt safe).
 
-    One 26 x 12 x 3.0 mm base carrying both real stack pillars: a 9x9 mm
-    tower 46.0 mm tall (lower stack: tub floor 3.0 + pillar 40.0 + deck
-    floor 3.0) and an 8x8 mm tower 41.5 mm tall (upper stack: crown floor
-    3.0 + roof pillar 35.5 + deck floor 3.0). Each tower has the real
-    dia-4.0 mm insert pocket 8.0 mm deep at the top and a dia-3.2 mm bore
-    through the rest and the base. Pocket-up for printing (no support);
-    the fit is the same flipped as the M3 piece.
-    Test: press a brass M3 insert into each pocket until it bottoms on
-    the pocket floor (insert face flush with the tower top),
-    then drive the real bolts in from the TOP - M3 x 45 in the
-    46.0 mm tower, M3 x 40 in the 41.5 mm tower. Check the tip depth
-    from the base bottom face with a caliper probe through the dia-3.2
-    hole: lower tip 4.0 mm above the base bottom (= 1.0 mm inside the
-    46.0 mm tower, zero protrusion past the tub bottom),
-    upper tip 4.5 mm above the base bottom (no protrusion past the
-    tower). Do not substitute bolt lengths: M3 x 45 lower / M3 x 40 upper
-    per docs/ASSEMBLY.md.
+    One 26 x 12 x 3.0 mm connecting base flange carrying both real stack pillars
+    whose TOTAL heights FROM Z = 0 (INCLUDING the 3.0 mm base) match the exact
+    real clamped stacks:
+      - Lower tower (9x9 mm): 46.0 mm total (Z = 0..46.0; 38.0 mm dia-3.2 clearance bore
+        + 8.0 mm dia-4.0 brass-insert pocket at Z = 38.0..46.0)
+      - Upper tower (8x8 mm): 41.5 mm total (Z = 0..41.5; 33.5 mm dia-3.2 clearance bore
+        + 8.0 mm dia-4.0 brass-insert pocket at Z = 33.5..41.5)
+    Pocket-up for support-free printing. Press each 8.0 mm brass M3 insert flush into
+    its top pocket, then drive standard partially-threaded ISO 4762 M3 x 45 (lower)
+    and M3 x 40 (upper) bolts UPWARD from the BOTTOM (Z = 0) through the clearance bore
+    into the far-end insert — 1:1 reproduction of the real exo-cage joint!
+    Expected caliper depth from tower top face to bolt tip:
+      - Lower (M3 x 45 in 46.0 mm): 1.0 mm recessed inside insert (7.0 mm engagement)
+      - Upper (M3 x 40 in 41.5 mm): 1.5 mm recessed inside insert (6.5 mm engagement)
     """
     with b3d.BuildPart() as bp:
-        # 1. Base 26 x 12 x 3.0 mm with the two dia-3.2 mm exit holes
+        # 1. Connecting base flange 26 x 12 x 3.0 mm (Z = 0..3.0, PART of the 46.0 / 41.5 mm stack)
         with b3d.BuildSketch():
             b3d.Rectangle(26.0, 12.0)
             for cx in (-7.0, 7.5):
                 with b3d.Locations((cx, 0.0)):
                     b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
         b3d.extrude(amount=3.0)
-        # 2. Towers to Z = 36.5: both minus their dia-3.2 mm bores
+        # 2. Z = 3.0..33.5: both towers with dia-3.2 mm clearance bores
         with b3d.BuildSketch(b3d.Plane.XY.offset(3.0)):
             with b3d.Locations((-7.0, 0.0)):
                 b3d.Rectangle(9.0, 9.0)
@@ -375,10 +372,10 @@ def make_fit_test_stack() -> b3d.Part:
             for cx in (-7.0, 7.5):
                 with b3d.Locations((cx, 0.0)):
                     b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
-        b3d.extrude(amount=33.5)
-        # 3. Z = 36.5..41.0: upper tower enters its dia-4.0 pocket (41.5 mm tall);
-        # lower tower continues its dia-3.2 bore up to 41.0 (46.0 mm tall total).
-        with b3d.BuildSketch(b3d.Plane.XY.offset(36.5)):
+        b3d.extrude(amount=30.5)
+        # 3. Z = 33.5..38.0: upper tower enters its 8.0 mm dia-4.0 pocket (ends Z=41.5);
+        # lower tower continues its dia-3.2 clearance bore up to Z=38.0.
+        with b3d.BuildSketch(b3d.Plane.XY.offset(33.5)):
             with b3d.Locations((-7.0, 0.0)):
                 b3d.Rectangle(9.0, 9.0)
             with b3d.Locations((7.5, 0.0)):
@@ -388,8 +385,8 @@ def make_fit_test_stack() -> b3d.Part:
             with b3d.Locations((7.5, 0.0)):
                 b3d.Circle(radius=p.STACK_INSERT_BORE_D / 2.0, mode=b3d.Mode.SUBTRACT)
         b3d.extrude(amount=4.5)
-        # 4. Z = 41.0..44.5: both towers in their dia-4.0 pockets
-        with b3d.BuildSketch(b3d.Plane.XY.offset(41.0)):
+        # 4. Z = 38.0..41.5: both towers in their dia-4.0 pockets (upper ends at Z = 41.5)
+        with b3d.BuildSketch(b3d.Plane.XY.offset(38.0)):
             with b3d.Locations((-7.0, 0.0)):
                 b3d.Rectangle(9.0, 9.0)
             with b3d.Locations((7.5, 0.0)):
@@ -398,8 +395,8 @@ def make_fit_test_stack() -> b3d.Part:
                 with b3d.Locations((cx, 0.0)):
                     b3d.Circle(radius=p.STACK_INSERT_BORE_D / 2.0, mode=b3d.Mode.SUBTRACT)
         b3d.extrude(amount=3.5)
-        # 5. Z = 44.5..49.0: lower tower only, dia-4.0 pocket to the top (46.0 mm tall)
-        with b3d.BuildSketch(b3d.Plane.XY.offset(44.5)):
+        # 5. Z = 41.5..46.0: lower tower only, dia-4.0 pocket to top (46.0 mm total)
+        with b3d.BuildSketch(b3d.Plane.XY.offset(41.5)):
             with b3d.Locations((-7.0, 0.0)):
                 b3d.Rectangle(9.0, 9.0)
             with b3d.Locations((-7.0, 0.0)):
@@ -638,10 +635,9 @@ PROJECT_SETTINGS: dict = {
     "internal_bridge_density": "100%",
     "bridge_density": "100%",
     "seam_position": "aligned",
-    "seam_placement": "nearest",
     "elefant_foot_compensation": "0",
     "xy_contour_compensation": "0",
-    "hole_compensation": "0",
+    "xy_hole_compensation": "0",
     "arc_fitting": "0",
     "ironing_type": "no_ironing",
     "enable_support": "0",
@@ -649,14 +645,12 @@ PROJECT_SETTINGS: dict = {
     "support_threshold_angle": "30",
     "support_top_z_distance": "0.2",
     "support_bottom_z_distance": "0.2",
-    "support_material": "0",
     "enable_raft": "0",
     "brim_type": "no_brim",
     "brim_width": "0",
     "skirt_loops": "1",
     "skirt_height": "1",
     "skirt_distance": "2",
-    "default_speed": "100",
     "outer_wall_speed": "50",
     "inner_wall_speed": "80",
     "sparse_infill_speed": "120",
@@ -693,7 +687,7 @@ PROJECT_SETTINGS: dict = {
     "close_fan_the_first_x_layers": ["2"],
     "full_fan_speed_layer": ["4"],
     "chamber_temperature": ["0"],
-    "printable_area": ["0x0,180x0,180x180,0x180"],
+    "printable_area": ["0x0", "180x0", "180x180", "0x180"],
     "printable_height": "180",
 }
 

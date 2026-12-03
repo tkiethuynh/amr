@@ -488,7 +488,7 @@ LIDAR_TOP_Z = LIDAR_BASE_Z + 55.0                   # 198.5 mm
 # Tub overhang (finding 27): NO.1 X_min is -18.0, so the tub rear overhangs
 # NO.1 by 12.5 mm (-30.5..-18.0) and wings overhang by 19.5 mm/side.
 EXO_LOWER_X_MIN = -30.5
-EXO_LOWER_X_MAX = 124.5                             # Front datum (155.0 mm length <= 180 mm A1 mini bed)
+EXO_LOWER_X_MAX = 126.5                             # +2.0 mm east nose for flush 2.0 mm Buck #2 east rail (157.0 mm length <= 180 mm A1 mini bed; 1.5 mm west of servo horn center 128.0 / 0.25 mm west of horn face 126.75, & 10.5 mm above horn)
 EXO_LOWER_WING_HALF_Y = 74.5                        # 149.0 mm flared waist width (<= 180 mm)
 
 EXO_LOWER_OUTLINE_PTS = [
@@ -812,7 +812,7 @@ BUCK1_POCKET_SIZE = (66.0, 28.5)
 # screw terminal, sits over solid back of USB-A metal shield / SOP-8 IC, 4.7 mm west of LMD_LEFT, and
 # leaves a 5.75 mm PETG bridge to the encoder slot).
 BUCK1_RAIL_H = 3.5
-BUCK1_CRADLE_WEST_WALL = (17.5, 19.5, 19.5, 24.5, EXO_LOWER_Z_TOP, EXO_LOWER_Z_TOP + BUCK1_RAIL_H)
+BUCK1_CRADLE_WEST_WALL = (17.5, 19.5, 20.5, 24.5, EXO_LOWER_Z_TOP, EXO_LOWER_Z_TOP + BUCK1_RAIL_H)
 BUCK1_CRADLE_NORTH_WALL = (17.5, 26.5, 22.5, 24.5, EXO_LOWER_Z_TOP, EXO_LOWER_Z_TOP + BUCK1_RAIL_H)
 BUCK1_CRADLE_SOUTH_WALL = (33.5, 67.0, -8.2, -6.2, EXO_LOWER_Z_TOP, EXO_LOWER_Z_TOP + BUCK1_RAIL_H)
 BUCK1_CRADLE_EAST_WALL = (85.5, 87.5, -5.7, 9.0, EXO_LOWER_Z_TOP, EXO_LOWER_Z_TOP + BUCK1_RAIL_H)
@@ -839,17 +839,21 @@ BUCK1_ZIP_SLOTS = [(30.0, -7.95), (30.0, 24.25)]  # 4.5 x 2.2 mm outside slots (
 # (Blind round 5, minor m2: see the Buck #1 note.)
 BUCK2_CENTER = (113.5, 2.5)
 BUCK2_SIZE = (21.0, 43.5, 14.0)  # Matches VOKTTA LM2596S adjustable board (43.5 x 21.0 x 14.0 mm; X in [103.0, 124.0], Y in [-19.25, +24.25])
-# v3.1 Buck #2 retention (fixes 49.6 mm^3 lengthwise-tie clash with real VOKTTA 100 uF SMD cap + 470 coil):
-#   - 4-sided 3.5 mm drop-in locator rails (west stop, south-east, north-west, north-east; 0.5 mm clear of PCB)
-#   - 1 crosswise (X-axis) zip-tie at Y = +8.5 mm across the flat SS34 diode + LM2596S TO-263 IC waist
-#     (down through EXO_TUB_FRONT_SLOT at X = 100.25 and wrapped around the east nose edge X = 124.5,
-#     pulling Buck #2 squarely west against BUCK2_CRADLE_WEST_WALL with 0.00 mm^3 cap/trimpot interference).
+# v3.1 Buck #2 retention (true 4-sided 3.5 mm drop-in cradle + center CD127-inductor crosswise zip-tie):
+#   - 4-sided 3.5 mm locator rails: west, south-east, north-west, north-east, AND flush east (X=124.5..126.5)
+#   - 1 crosswise (X-axis) zip-tie at Y = -7.2 mm (Y in [-8.4, -6.0]) across the cool encapsulated CD127 470
+#     inductor (Z_top = 72.8, near board COM — zero seesaw, 10.4 mm south of the hot LM2596S IC so a stick-on
+#     heatsink fits freely, 0.70 mm south of 3296W trimpot, 0.95 mm north of cap_out, >28 mm south of IN+/IN-
+#     solder pads): drops through existing EXO_TUB_FRONT_SLOT east edge at X = 99.0..100.2 (0.20 mm east of
+#     SERVO_CABLE_DROP X <= 98.8 & 2.0 mm east of PWR_SPINE X <= 97.0) and wraps over flush X = 126.5 nose edge.
 BUCK2_CRADLE_WEST_WALL = (100.75, 102.5, -1.5, 6.5, EXO_LOWER_Z_TOP, EXO_LOWER_Z_TOP + BUCK1_RAIL_H)
 BUCK2_CRADLE_SOUTH_WALL = (114.0, 123.5, -21.75, -19.75, EXO_LOWER_Z_TOP, EXO_LOWER_Z_TOP + BUCK1_RAIL_H)
 BUCK2_CRADLE_NW_WALL = (103.5, 107.5, 24.75, 26.75, EXO_LOWER_Z_TOP, EXO_LOWER_Z_TOP + BUCK1_RAIL_H)
 BUCK2_CRADLE_NE_WALL = (112.0, 116.5, 24.75, 26.75, EXO_LOWER_Z_TOP, EXO_LOWER_Z_TOP + BUCK1_RAIL_H)
-BUCK2_ZIP_Y = 8.5                   # +6.0 mm toward +Y (IN) from BUCK2_CENTER[1] = 2.5 mm
-BUCK2_COIL_Z_TOP_OFFSET = 10.8      # 2.0 pad + 1.6 PCB + 7.2 mm CD127 470 inductor = 10.8 mm above tub top (72.8 mm; 3296W trimpot 76.8 mm sits at X >= 118.8, 7.8 mm east of PWR_BUCK2_OVER)
+BUCK2_CRADLE_EAST_WALL = (124.5, 126.5, -19.0, 21.0, EXO_LOWER_Z_TOP, EXO_LOWER_Z_TOP + BUCK1_RAIL_H)
+BUCK2_ZIP_Y = -7.2                  # Across cool encapsulated CD127 470 inductor (Y = -8.4..-6.0), drops via EXO_TUB_FRONT_SLOT
+BUCK2_CAP_IN_Z_TOP_OFFSET = 13.8    # 2.0 pad + 1.6 PCB + 10.2 mm 100 uF cap = 13.8 mm above tub top (75.8 mm)
+BUCK2_COIL_Z_TOP_OFFSET = 10.8      # 2.0 pad + 1.6 PCB + 7.2 mm CD127 470 inductor = 10.8 mm above tub top (72.8 mm)
 BUCK_SLOT_LEN = 4.5
 BUCK_SLOT_W = 2.2
 BUCK_SLOT_ROTATION = 0.0
@@ -986,9 +990,9 @@ STC_USB_CROWN_NORTH = (0.0, 3.5, -9.0, 26.0, EXO_CROWN_Z_BOT + 3.5, EXO_CROWN_Z_
 STC_USB_CROWN_JOG = (0.0, 10.0, 22.0, 26.0, EXO_CROWN_Z_BOT + 3.5, EXO_CROWN_Z_BOT + 6.0)      # East jog south of the tray wall
 STC_USB_CROWN_RISE = (6.0, 10.0, 22.0, 26.0, EXO_CROWN_Z_BOT + 3.5, LIDAR_BASE_Z + 10.0)     # Rise through the tray south-wall zip-tie gap (X 9..17)
 STC_USB_CROWN_HIGH_NORTH = (6.0, 10.0, 22.0, 41.2, LIDAR_BASE_Z + 7.5, LIDAR_BASE_Z + 10.0)  # High north run over the STC PCB
-STC_USB_CROWN_HIGH_WEST = (-9.5, 10.0, 37.2, 41.2, LIDAR_BASE_Z + 7.5, LIDAR_BASE_Z + 10.0)  # High west run over the Micro-USB
-STC_USB_CROWN_DROP = (-9.5, -6.5, 37.2, 41.2, LIDAR_BASE_Z + 4.0, LIDAR_BASE_Z + 10.0)    # Drop west of the STC PCB, through the open west-wall gap
-STC_USB_CROWN_PLUG = (-7.0, -5.55, 37.7, 40.7, LIDAR_BASE_Z + 4.0, LIDAR_BASE_Z + 5.5)   # Plug stub east into the Micro-USB face (ends at X -5.55)
+STC_USB_CROWN_HIGH_WEST = (-20.0, 10.0, 37.2, 41.2, LIDAR_BASE_Z + 7.5, LIDAR_BASE_Z + 10.0)  # High west run over the Micro-USB (14.45 mm rearward bend room past X = -10.0 crown edge)
+STC_USB_CROWN_DROP = (-20.0, -17.0, 37.2, 41.2, LIDAR_BASE_Z + 4.0, LIDAR_BASE_Z + 10.0)    # Drop rearward of crown edge (14.45 mm plug/boot envelope, 31 mm north of T2U whip)
+STC_USB_CROWN_PLUG = (-20.0, -5.55, 37.7, 40.7, LIDAR_BASE_Z + 4.0, LIDAR_BASE_Z + 5.5)   # Micro-USB plug + strain-relief stub into -X face (ends at X -5.55)
 
 # Inter-level trunk cables (blind round 3, Major 10 - were unrouted).
 # All four are modelled as keepout envelopes in
@@ -1063,9 +1067,9 @@ J2_CABLE_PLUG = (17.0, 18.0, -37.5, -34.5, EXO_UPPER_Z_TOP + 6.0, EXO_UPPER_Z_TO
 # 3 mm leg (TOP_B ends X 103, Buck #2 starts X 103.5).
 SERVO_CABLE_SOUTH_OUT = (109.0, 112.0, -26.8, -20.0, MOTOR_WIRE_Z_TOP_TOP + 0.5, MOTOR_WIRE_Z_TOP_TOP + 3.5)
 SERVO_CABLE_EAST = (97.0, 112.0, -26.8, -24.0, MOTOR_WIRE_Z_TOP_TOP + 0.5, MOTOR_WIRE_Z_TOP_TOP + 3.5)
-SERVO_CABLE_JOG = (97.0, 100.0, -24.0, -10.0, MOTOR_WIRE_Z_TOP_TOP + 0.5, MOTOR_WIRE_Z_TOP_TOP + 3.5)
-SERVO_CABLE_DROP = (97.0, 100.0, -10.0, -7.0, MOTOR_WIRE_Z_TOP, MOTOR_WIRE_Z_TOP_TOP + 3.5)
-SERVO_CABLE_UNDER = (84.5, 100.0, -10.0, -7.0, MOTOR_WIRE_Z_TOP, EXO_LOWER_Z_BOT - 2.0)
+SERVO_CABLE_JOG = (97.0, 98.8, -24.0, -10.0, MOTOR_WIRE_Z_TOP_TOP + 0.5, MOTOR_WIRE_Z_TOP_TOP + 3.5)
+SERVO_CABLE_DROP = (97.0, 98.8, -10.0, -7.0, MOTOR_WIRE_Z_TOP, MOTOR_WIRE_Z_TOP_TOP + 3.5)
+SERVO_CABLE_UNDER = (84.5, 98.8, -10.0, -7.0, MOTOR_WIRE_Z_TOP, EXO_LOWER_Z_BOT - 2.0)
 SERVO_CABLE_TO_SERVO = (84.5, 88.0, -10.0, -7.0, 42.5, EXO_LOWER_Z_BOT - 2.0)
 # Pico Micro-USB -> Jetson J9 USB 3.0: straight plug north out of the Pico
 # USB (the +Y Pico rib was moved to Y 36..38.5 for this - the old rib at
@@ -1112,8 +1116,10 @@ PWR_BATT_XT30 = (71.0, 81.0, -38.0, -35.0, 29.0, EXO_LOWER_Z_BOT)
 PWR_XT30_DROP = (71.5, 76.5, -61.5, -58.0, 43.0, EXO_LOWER_Z_BOT)  # Exits XT30 -Y wire end (clear of zip-tie strap at Y = -48)
 PWR_XT30_FUSE_WEST = (58.2, 76.5, -61.5, -58.0, 43.0, 47.0)        # 1.5 mm below DC5521 (48.5), meets fuse east face X = 58.2
 PWR_FUSE_NORTH = (46.7, 50.7, -47.0, 58.1, 45.5, 49.0)            # North across battery (2.5 mm over 43.0 battery, 1.0 mm under 50.0 motor wire) to +Y wing switch
-PWR_SWITCH_IN = (50.7, 55.5, 55.0, 58.1, 34.0, 49.0)              # Drops to E-TEN1021 west screw lug (X = 56.0, Z = 29.5..38.5)
-PWR_SWITCH_OUT = (72.5, 77.0, 55.0, 58.1, 34.0, 49.0)             # Rises from E-TEN1021 east screw lug (X = 74.0) to Z 45.5..49.0
+PWR_SWITCH_IN = (50.7, 55.5, 55.0, 58.1, 34.0, 49.0)              # Drops to E-TEN1021 west screw lug approach
+PWR_SWITCH_IN_LUG = (53.0, 59.0, 58.1, 62.0, 32.0, 36.0)          # Connects into E-TEN1021 west screw lug face (Y = 62.0)
+PWR_SWITCH_OUT = (72.5, 77.0, 55.0, 58.1, 34.0, 49.0)             # Rises from E-TEN1021 east screw lug to Z 45.5..49.0
+PWR_SWITCH_OUT_LUG = (71.0, 77.0, 58.1, 62.0, 32.0, 36.0)         # Connects out of E-TEN1021 east screw lug face (Y = 62.0)
 PWR_SWITCH_SOUTH = (72.5, 76.5, 12.0, 58.1, 45.5, 49.0)           # South under LMD_LEFT (7.0 mm below Z = 56.0 M3 nuts)
 PWR_ABOVE_BATT = (72.5, 94.0, 3.5, 12.0, 45.5, 49.0)              # East over battery (43.0) & servo (42.5) into +Y front-slot riser
 PWR_FRONT_SLOT_RISE = (91.0, 94.0, 3.5, 6.5, 45.5, EXO_LOWER_Z_TOP + 7.0)
@@ -1122,10 +1128,10 @@ PWR_SPINE = (92.0, 97.0, -40.0, 40.0, EXO_LOWER_Z_TOP + 4.5, EXO_LOWER_Z_TOP + 7
 PWR_LEFT_VCC = (89.75, 97.0, 38.5, 49.62, EXO_LOWER_Z_TOP + 5.5, EXO_LOWER_Z_TOP + 7.0)
 PWR_RIGHT_VCC = (89.75, 97.0, -41.5, -31.38, EXO_LOWER_Z_TOP + 5.5, EXO_LOWER_Z_TOP + 7.0)
 PWR_BUCK1_IN = (85.0, 97.0, 11.0, 14.0, EXO_LOWER_Z_TOP + 4.5, EXO_LOWER_Z_TOP + 7.0)
-PWR_BUCK2_RISER = (92.0, 97.0, -5.4, -2.2, EXO_LOWER_Z_TOP + 4.5, EXO_LOWER_Z_TOP + 17.0)
-PWR_BUCK2_OVER = (97.0, 111.0, -5.4, -2.2, EXO_LOWER_Z_TOP + 14.5, EXO_LOWER_Z_TOP + 17.0)
-PWR_BUCK2_JOG = (108.0, 111.0, -5.4, 25.75, EXO_LOWER_Z_TOP + 14.5, EXO_LOWER_Z_TOP + 17.0)
-PWR_BUCK2_DROP = (108.0, 111.0, 24.25, 25.75, EXO_LOWER_Z_TOP + 4.5, EXO_LOWER_Z_TOP + 17.0)
+PWR_BUCK2_RISER = (92.0, 97.0, -5.4, -2.2, EXO_LOWER_Z_TOP + 4.5, EXO_LOWER_Z_TOP + 19.0)
+PWR_BUCK2_OVER = (97.0, 111.0, -5.4, -2.2, EXO_LOWER_Z_TOP + 16.5, EXO_LOWER_Z_TOP + 19.0)
+PWR_BUCK2_JOG = (108.0, 111.0, -5.4, 25.75, EXO_LOWER_Z_TOP + 16.5, EXO_LOWER_Z_TOP + 19.0)
+PWR_BUCK2_DROP = (108.0, 111.0, 24.25, 25.75, EXO_LOWER_Z_TOP + 4.5, EXO_LOWER_Z_TOP + 19.0)
 
 # J6 UART fallback cable (blind round 5, minor m8 — was unrouted): Jetson
 # J6 pins 8 TX / 10 RX / 6 GND (/dev/ttyTHS1, 115200 baud 8N1, 3.3 V, no

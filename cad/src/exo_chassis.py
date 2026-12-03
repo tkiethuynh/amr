@@ -140,7 +140,7 @@ def make_exo_lower_tub(z_offset: float = 0.0) -> b3d.Part:
             with b3d.Locations(*p.IMU_MOUNT_HOLES):
                 b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
 
-            # Buck #1 crosswise Y zip-tie slots at X = 30.0 mm (Buck #2 crosswise X tie uses EXO_TUB_FRONT_SLOT + east nose edge)
+            # Buck #1 crosswise Y zip-tie slots at X = 30.0 mm (Buck #2 crosswise tie drops through existing EXO_TUB_FRONT_SLOT)
             with b3d.Locations(*p.BUCK1_ZIP_SLOTS):
                 b3d.SlotOverall(width=p.BUCK_SLOT_LEN, height=p.BUCK_SLOT_W, rotation=p.BUCK_SLOT_ROTATION, mode=b3d.Mode.SUBTRACT)
 
@@ -191,7 +191,7 @@ def make_exo_lower_tub(z_offset: float = 0.0) -> b3d.Part:
                 "shim-up instead (docs/ASSEMBLY.md motor-can check)."
             )
 
-        # 2. Raised 4.0 mm exo-wing guard rails along flared +/-Y edges (+Y split around E-TEN1021 wrench bay)
+        # 2. Raised 4.0 mm exo-wing guard rails along flared +/-Y edges (+Y boxed with transverse stiffening ribs around E-TEN1021 wrench bay)
         wb0, wb1 = p.SW_ETEN_WRENCH_BAY_X
         with b3d.BuildSketch(b3d.Plane.XY.offset(t)):
             with b3d.Locations((64.0, -(p.EXO_LOWER_WING_HALF_Y - 1.1))):
@@ -199,6 +199,9 @@ def make_exo_lower_tub(z_offset: float = 0.0) -> b3d.Part:
             for gx0, gx1 in ((36.0, wb0), (wb1, 92.0)):
                 with b3d.Locations(((gx0 + gx1) / 2.0, p.EXO_LOWER_WING_HALF_Y - 1.1)):
                     b3d.RectangleRounded(gx1 - gx0, 2.2, 0.8)
+            for tx in (wb0 - 1.0, wb1 + 1.0):
+                with b3d.Locations((tx, (p.WING_RIB_Y_IN_POS + p.EXO_LOWER_WING_HALF_Y) / 2.0)):
+                    b3d.Rectangle(2.0, p.EXO_LOWER_WING_HALF_Y - p.WING_RIB_Y_IN_POS)
         b3d.extrude(amount=4.0)
 
         # 2b. Pico flanking ribs (finding 14): two support-free vertical ribs on
@@ -243,6 +246,7 @@ def make_exo_lower_tub(z_offset: float = 0.0) -> b3d.Part:
                 p.BUCK2_CRADLE_SOUTH_WALL,
                 p.BUCK2_CRADLE_NW_WALL,
                 p.BUCK2_CRADLE_NE_WALL,
+                p.BUCK2_CRADLE_EAST_WALL,
             ):
                 with b3d.Locations(((_x0 + _x1) / 2.0, (_y0 + _y1) / 2.0)):
                     b3d.Rectangle(_x1 - _x0, _y1 - _y0)
