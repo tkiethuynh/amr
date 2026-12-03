@@ -192,10 +192,10 @@ REAR_BULKHEAD_HOLES = [
     (35.0, -44.0),
     (35.0, 44.0),
 ]
-# 2) Mid-chassis outboard pattern (78.7 mm span, 65.06 mm behind the 124.5 mm front datum)
+# 2) Mid-chassis outboard pattern (78.7 mm span, 90.7 mm ahead of rear -13.0 -> 42.7 mm ahead of +35.0; verified from user Onshape sketch + calipers)
 MID_OUTBOARD_HOLES = [
-    (59.44, -39.35),
-    (59.44, 39.35),
+    (77.7, -39.35),
+    (77.7, 39.35),
 ]
 # 3) Front bulkhead holes (58.0 mm span, 29.0 & 4.0 mm behind the 124.5 mm front datum)
 FRONT_BULKHEAD_HOLES = [
@@ -434,8 +434,8 @@ DC5521_ZIP_SLOTS = [(59.0, -66.5), (70.0, -66.5)]  # 2.2 x 4.5 mm zip-tie slots 
 XT30_SIZE_X = 10.2
 XT30_SIZE_Y = 20.0
 XT30_SIZE_Z = 5.2
-XT30_CENTER = (76.0, -48.0)                   # X in [70.9, 81.1], Y in [-58.0, -38.0], Z in [48.8, 54.0] (2.92 mm clear of front right-LMD nut)
-XT30_ZIP_SLOTS = [(69.5, -48.0), (82.3, -48.0)]  # 2.2 x 4.5 mm zip-tie slots in tub floor (clears DC5521 boot & LMD diag slot)
+XT30_CENTER = (75.5, -54.0)                   # X in [70.4, 80.6], Y in [-64.0, -44.0], Z in [53.8, 59.0] (1.15 mm south of mid NO.23 shim at (77.7, -39.35))
+XT30_ZIP_SLOTS = [(69.0, -48.0), (81.5, -48.0)]  # 2.2 x 4.5 mm zip-tie slots in tub floor (clears DC5521, mid slot & LMD diag slot)
 
 # 10 A inline MINI blade fuse holder on the -Y wing (west of DC5521 & rear right-LMD nut)
 FUSE_HOLDER_CENTER = (50.2, -59.5)            # X in [42.2, 58.2], Y in [-72.0, -47.0], Z in [40.0, 54.0] (1.22 mm clear of rear right-LMD nut, 2.50 mm inside -Y wing edge)
@@ -515,7 +515,7 @@ EXO_LOWER_OUTLINE_PTS = [
 ]
 
 # Stock NO. 1 anchor holes in exo_lower_tub
-EXO_TUB_MID_SLOT_X = 61.2                           # Covers 87 mm (59.44), 100 mm (62.08), and 62.80 mm NO. 1 CAD variants (X in [58.85, 63.55])
+EXO_TUB_MID_SLOT_X = 77.7                           # Verified 90.7 mm from -13.0 / 42.7 mm from +35.0 (8.0 x 3.3 mm slot covers X in [75.35, 80.05])
 EXO_TUB_MID_SLOT_LEN = 8.0
 EXO_TUB_MID_SLOT_W = 3.3
 
@@ -1116,16 +1116,16 @@ IMU_I2C_DROP = (-8.0, -5.0, 18.0, 23.0, EXO_LOWER_Z_TOP + 13.0, EXO_LOWER_Z_TOP 
 # motor-wire centreline, 5.24 mm west of mid NO.23 standoffs) -> +Y wing E-TEN1021 15 A toggle switch (65.0, +66.0)
 # -> south/east over battery (Z 45.5..49.0) -> front slot (+Y half) -> tub-top spine -> QSK3786 VCC + Buck #1 + Buck #2.
 # Eliminates all 16 AWG wiring near the rear motors & spinning Ø20.2 mm encoder discs!
-PWR_BATT_XT30 = (71.0, 81.0, -38.0, -35.0, 29.0, EXO_LOWER_Z_BOT)
-PWR_XT30_DROP = (71.5, 76.5, -61.5, -58.0, 43.0, EXO_LOWER_Z_BOT)  # Exits XT30 -Y wire end (clear of zip-tie strap at Y = -48)
-PWR_XT30_FUSE_WEST = (58.2, 76.5, -61.5, -58.0, 43.0, 47.0)        # 1.5 mm below DC5521 (48.5), meets fuse east face X = 58.2
+PWR_BATT_XT30 = (69.5, 74.0, -44.0, -35.0, 29.0, EXO_LOWER_Z_BOT)  # West of (77.7, -39.35) NO.23 standoff
+PWR_XT30_DROP = (70.5, 75.5, -64.0, -60.3, 43.0, 53.8)             # Drops from XT30 -Y end bottom (Z 53.8, clear of strap at Y = -54)
+PWR_XT30_FUSE_WEST = (58.2, 75.5, -63.8, -60.3, 43.0, 47.0)        # 0.50 mm north of DC5521 zip head & 1.5 mm below DC5521 (48.5), meets fuse X = 58.2
 PWR_FUSE_NORTH = (46.7, 50.7, -47.0, 58.1, 45.5, 49.0)            # North across battery (2.5 mm over 43.0 battery, 1.0 mm under 50.0 motor wire) to +Y wing switch
 PWR_SWITCH_IN = (50.7, 55.5, 55.0, 58.1, 34.0, 49.0)              # Drops to E-TEN1021 west screw lug approach
 PWR_SWITCH_IN_LUG = (53.0, 59.0, 58.1, 62.0, 32.0, 36.0)          # Connects into E-TEN1021 west screw lug face (Y = 62.0)
-PWR_SWITCH_OUT = (72.5, 77.0, 55.0, 58.1, 34.0, 49.0)             # Rises from E-TEN1021 east screw lug to Z 45.5..49.0
-PWR_SWITCH_OUT_LUG = (71.0, 77.0, 58.1, 62.0, 32.0, 36.0)         # Connects out of E-TEN1021 east screw lug face (Y = 62.0)
-PWR_SWITCH_SOUTH = (72.5, 76.5, 12.0, 58.1, 45.5, 49.0)           # South under LMD_LEFT (7.0 mm below Z = 56.0 M3 nuts)
-PWR_ABOVE_BATT = (72.5, 94.0, 3.5, 12.0, 45.5, 49.0)              # East over battery (43.0) & servo (42.5) into +Y front-slot riser
+PWR_SWITCH_OUT = (70.0, 74.0, 55.0, 58.1, 34.0, 49.0)             # Rises from E-TEN1021 east screw lug to Z 45.5..49.0
+PWR_SWITCH_OUT_LUG = (70.0, 77.0, 58.1, 62.0, 32.0, 36.0)         # Connects out of E-TEN1021 east screw lug face (Y = 62.0)
+PWR_SWITCH_SOUTH = (70.0, 74.0, 12.0, 58.1, 45.5, 49.0)           # South under LMD_LEFT (1.0 mm west of (77.7, +39.35) NO.23 standoff)
+PWR_ABOVE_BATT = (70.0, 94.0, 3.5, 12.0, 45.5, 49.0)              # East over battery (43.0) & servo (41.0) into +Y front-slot riser
 PWR_FRONT_SLOT_RISE = (91.0, 94.0, 3.5, 6.5, 45.5, EXO_LOWER_Z_TOP + 7.0)
 PWR_DECK_EAST_JOG = (94.0, 97.0, 3.5, 6.5, EXO_LOWER_Z_TOP + 4.5, EXO_LOWER_Z_TOP + 7.0)
 PWR_SPINE = (92.0, 97.0, -40.0, 40.0, EXO_LOWER_Z_TOP + 4.5, EXO_LOWER_Z_TOP + 7.0)
@@ -1279,9 +1279,9 @@ LIDAR_RISER_HOLES = [
 ]
 LIDAR_MOTOR_CX = LIDAR_CX - 45.5                    # +12.5 mm -> motor disc bottom at Z = 140.9 mm (bushing 140.1)
 LIDAR_CABLE_SLOT = (6.0, 0.0, 12.0, 18.0, 3.0)      # Rear Micro-USB slot (X in [0..12], behind Jetson X = 18!)
-LIDAR_HDR7_CENTER = (50.8, 28.1)                    # Calibrated independent 7-pin 5267-7A header center from bottom-view photo
+LIDAR_HDR7_CENTER = (53.8, 25.1)                    # Fit-test calibrated 7-pin 5267-7A header center (+3.0 mm X, -3.0 mm Y from r27)
 LIDAR_HDR7_SIZE = (22.6, 7.5, 6.5)                  # Physical 7-pin 5267-7A header housing (X, Y, Z)
-LIDAR_7PIN_SLOT = (51.4, 28.0, 27.6, 15.0, 2.5)     # Widened pass-through (X [37.6, 65.2], Y [20.5, 35.5], >=1.9 mm X / >=2.7 mm Y margin around plug; 2.80 mm to STC wall; 3.25 mm to louver)
+LIDAR_7PIN_SLOT = (54.4, 25.0, 27.6, 15.0, 2.5)     # Fit-test calibrated pass-through (X [40.6, 68.2], Y [17.5, 32.5], ~3.5 mm margin around mated plug)
 # 7-pin LiDAR harness route (finding 12, demonstrated in CAD as
 # make_lidar_harness in electronics.py): plug mates to the downward header
 # from BELOW with the LiDAR off the crown, then the cable runs UNDER the
@@ -1301,7 +1301,7 @@ HARNESS_Z_TOP_TOP = EXO_CROWN_Z_BOT + 6.0                       # 2.5 below RPLI
 HARNESS_WEST_Y = 26.5                           # Under-crown west-run centre Y
 HARNESS_NORTH_X = 37.1                          # On-crown north-run centre X (X 35.1..39.1: 0.30 mm east of STC wall 34.8, 0.40 mm west of hdr7 39.5)
 HARNESS_JST_Y = 39.2                            # Final-run centre Y (into STC JST face)
-LIDAR_PLUG_CENTER_Y = 28.4                      # +0.3 mm outboard latch offset relative to LIDAR_HDR7_CENTER
+LIDAR_PLUG_CENTER_Y = 25.4                      # +0.3 mm outboard latch offset relative to LIDAR_HDR7_CENTER
 LIDAR_PLUG_SIZE = (22.6, 8.8, 7.0)             # 7-pin mating plug housing with latch (X, Y, Z)
 LIDAR_PLUG_Z_BOT = LIDAR_BASE_Z - 8.0                        # Plug Z 128.5..135.5 (mates header from below)
 
@@ -1333,5 +1333,5 @@ STC_CONNECTOR_CUTOUT = (32.0, 34.1, 33.3, 45.1)  # (x0, x1, y0, y1) required ope
 STC_ZIP_SLOTS = [(13.0, 27.5), (13.0, 50.9)]        # 4.5 x 2.2 mm zip-tie slots centered in 8.0 mm mid-wall gap
 EXO_CROWN_LOUVER_CX = 60.5                          # X in [40.0, 81.0]; louver slots at Y = +/-13.0 (Y in [8.75, 17.25] / [-17.25, -8.75]) directly above Jetson heatsink Y [-20.0, +20.0], X [39.5, 97.5] (round 14, R13 m1: heatsink +0.5 mm east)
 EXO_CROWN_LOUVER_LEN_X = 41.0                       # 5.2 mm ahead of STC outer wall (+34.8)
-EXO_CROWN_LOUVER_CY = 13.0                          # Louver slot centre Y (was 45.0 - 20.75 mm outboard of the heatsink edge)
-EXO_CROWN_LOUVER_WID_Y = 8.5                        # Louver slot width in Y
+EXO_CROWN_LOUVER_CY = 10.75                         # Louver slot centre Y (Y in [7.0, 14.5] -> 3.00 mm solid bridge to LIDAR_7PIN_SLOT Y_min 17.5)
+EXO_CROWN_LOUVER_WID_Y = 7.5                        # Louver slot width in Y

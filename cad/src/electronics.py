@@ -1151,9 +1151,9 @@ def make_ziptie_keepouts_dict() -> dict[str, b3d.Compound]:
                 _box(42.3, 46.7, -68.2, -63.8, l_bot - 18.7, l_bot - 14.2, "zt_fuse_w_head_bot", rgb),
                 _box(52.2, 54.6, -68.2, -63.8, l_top + 0.05, l_top + 1.25, "zt_fuse_e_top", rgb),
                 _box(51.2, 55.6, -68.2, -63.8, l_bot - 18.7, l_bot - 14.2, "zt_fuse_e_head_bot", rgb),
-                _box(70.7, 81.5, -49.2, -46.8, l_top + 0.05, l_top + 1.25, "zt_xt30_top", rgb),
-                _box(70.7, 81.5, -49.2, -46.8, l_bot - 6.6, l_bot - 5.4, "zt_xt30_bot", rgb),
-                _box(81.5, 85.9, -50.2, -45.8, l_bot - 5.0, l_bot - 0.5, "zt_xt30_head_east_under", rgb),
+                _box(70.2, 80.7, -49.2, -46.8, l_top + 0.05, l_top + 1.25, "zt_xt30_top", rgb),
+                _box(70.2, 80.7, -49.2, -46.8, l_bot - 6.6, l_bot - 5.4, "zt_xt30_bot", rgb),
+                _box(73.3, 77.7, -50.2, -45.8, l_bot - 10.0, l_bot - 5.5, "zt_xt30_head_bot", rgb),
             ],
         ),
         "ziptie_buck1": b3d.Compound(

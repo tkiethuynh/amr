@@ -77,7 +77,7 @@ PLATE_LAYOUT: dict[str, tuple[float, float]] = {
     "fit_test_lmd": (112.5, 109.5),
     "fit_test_m3_insert": (81.5, 109.0),
     "fit_test_gear": (81.5, 124.5),
-    "fit_test_no1_pitch": (90.0, 139.5),
+    "fit_test_no1_pitch": (87.0, 10.0),
 }
 
 
@@ -280,8 +280,8 @@ def make_fit_test_lidar_legs() -> b3d.Part:
         with b3d.BuildSketch():
             with b3d.Locations((0.0, 3.0)):
                 b3d.Rectangle(80.0, 74.0)
-            with b3d.Locations((0.0, -4.5)):
-                b3d.RectangleRounded(54.0, 44.0, 4.0, mode=b3d.Mode.SUBTRACT)
+            with b3d.Locations((0.0, -6.5)):
+                b3d.RectangleRounded(54.0, 40.0, 4.0, mode=b3d.Mode.SUBTRACT)
             with b3d.Locations((35.0, 28.0), (35.0, -28.0), (-35.0, 20.0), (-35.0, -20.0)):
                 b3d.Circle(radius=p.M25_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
             sx, sy, sw, sh, sr = p.LIDAR_7PIN_SLOT
@@ -480,18 +480,17 @@ def make_fit_test_spacer() -> b3d.Part:
 def make_fit_test_no1_pitch() -> b3d.Part:
     """Stock NO. 1 rear-bulkhead to mid-outboard slot pitch verification coupon.
 
-    18.0 x 36.5 x 3.0 mm plate (rotated +90 deg so the long pitch axis runs in Y),
-    copying the relative pitch from NO. 1 rear-bulkhead hole (35.0, -44.0) to
-    exo_lower_tub mid-outboard slot (EXO_TUB_MID_SLOT_X = 61.2, -39.35):
-    +26.2 mm in tub X, +4.65 mm in tub Y, 8.0 x 3.3 mm slot (M3 range 58.85..63.55 mm).
-    Bolt onto bare NO. 1 rear & mid holes together before printing exo_lower_tub.
+    18.0 x 54.0 x 3.0 mm plate (rotated +90 deg so the long pitch axis runs in Y),
+    copying the exact Onshape & caliper-verified pitch from (35.0, -44.0) to
+    (EXO_TUB_MID_SLOT_X = 77.7, -39.35): +42.7 mm in tub X, +4.65 mm in tub Y.
     """
+    mid_y = (35.0 + p.EXO_TUB_MID_SLOT_X) / 2.0
     with b3d.BuildPart() as bp:
         with b3d.BuildSketch():
-            b3d.RectangleRounded(18.0, 36.5, 1.5)
-            with b3d.Locations((2.325, 35.0 - 49.35)):
+            b3d.RectangleRounded(18.0, 54.0, 1.5)
+            with b3d.Locations((2.325, 35.0 - mid_y)):
                 b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
-            with b3d.Locations((-2.325, p.EXO_TUB_MID_SLOT_X - 49.35)):
+            with b3d.Locations((-2.325, p.EXO_TUB_MID_SLOT_X - mid_y)):
                 b3d.SlotOverall(
                     width=p.EXO_TUB_MID_SLOT_LEN,
                     height=p.EXO_TUB_MID_SLOT_W,
