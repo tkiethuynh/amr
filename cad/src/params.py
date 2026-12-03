@@ -285,12 +285,14 @@ MOTOR_ENC_HUB_D = 8.0                         # Spinning shaft/hub behind ferrit
 MOTOR_ENC_HUB_LEN = 7.2
 MOTOR_ENC_HUB_Y_CENTER = 10.2
 MOTOR_ENC_HUB_Y_IN = 6.6                      # Inboard face of spinning encoder hub
-ENCODER_JST_HALF_X = 3.75                      # PA2.0-6P plug half-width in X (plug 7.5 mm wide)
-ENCODER_JST_HALF_Y = 4.75                      # PA2.0-6P plug half-width in Y (plug 9.5 mm deep)
-                                              # Plug X max = 15.12+3.75 = 18.87; Buck #1 PCB X min
-                                              # is 20.0 (centre 52.5) -> 1.13 mm gap, guarded by
-                                              # the Tub_JST_to_Buck1 margin in build_all.py
-                                              # (round 13, AGY C12: was 2.25 mm at X = 11.0).
+ENCODER_JST_X_MIN = 18.7                          # Forward-facing PA2.0-6P plug on Hall PCB (X in [18.7, 28.7], 2.79 mm east of MOTOR_WIRE_FANOUT)
+ENCODER_JST_X_MAX = 28.7                          # Caliper-verified: 55.8 mm to SERVO_X_REAR (84.5) -> 0.50 mm clear of 55.0 mm battery (29.2)
+ENCODER_JST_Y_IN = 7.0                            # Inboard face of forward-facing PA2.0-6P plug (4.0 mm clear of MOTOR_WIRE_CENTER)
+ENCODER_JST_Y_OUT = 14.5                          # Outboard face against Hall PCB (|Y| = 14.6)
+ENCODER_JST_Z_BOT = 49.6                          # 4.8 mm tall horizontal PA2.0-6P plug (0.15 mm above Ø20.2 enc disc 49.45)
+ENCODER_JST_Z_TOP = 54.4                          # Caliper-measured 33.4 mm above NO. 1 (21.0 + 33.4 = 54.4; 4.60 mm below tub 59.0)
+ENCODER_JST_HALF_X = 5.0                          # Half-length along X (10.0 mm deep)
+ENCODER_JST_HALF_Y = 3.75                         # Half-width along Y (7.5 mm wide)
 GEAR_54T_TEETH = 54
 GEAR_54T_D = 27.7                              # MEASURED tip diameter (27.6-27.8 mm, Liam
                                                # caliper 2026-12-01; was 32.0 mm, a drawing
@@ -369,17 +371,19 @@ REAR_AXLE_Y_IN = 49.0
 REAR_AXLE_Y_OUT = REAR_TRACK / 2.0 + WHEEL_W / 2.0  # 91.0 mm, wheel outer face
 MOTOR_BRACKET_FLANGE_H = 3.0                  # NO. 6 motor bracket flange on NO. 1 (Z = 21..24)
 
-# MG996R servo (NO. 11) horizontally on NO. 13 L-brackets; upward (+Z) horn NO. 12 at X = 128.0
+# MG996R servo (NO. 11) mounted FLAT on NO. 1 (caliper-measured top = 20.0 mm above NO. 1 -> Z = 21.0..41.0),
+# with horn NO. 12 on -Y (right) side driving drag link directly below tub floor (18.0 mm clear of Z = 59.0).
 SERVO_X_REAR = 84.5                           # Body X in [84.5, 125.5]
 SERVO_LEN_X = 41.0
 SERVO_WIDTH_Y = 40.0
-SERVO_THICK_Z = 20.0
-SERVO_Z_BOT = NO1_Z_TOP + 1.5                 # 22.5 mm
-SERVO_FLANGE_X = 112.5                        # Flange X in [112.5, 115.0]
-SERVO_SPLINE_X = SERVO_X_REAR + SERVO_LEN_X + 2.5  # 128.0 mm (ahead of the 124.5 mm front datum!)
-SERVO_SPLINE_Y = 10.25
-SERVO_SPLINE_Z = SERVO_Z_BOT + SERVO_THICK_Z / 2.0  # 32.5 mm
-SERVO_HORN_BALL_R = 13.0                      # Ball joint at Z = 45.5 mm, horn tip Z = 48.5 mm
+SERVO_THICK_Z = 20.0                          # Caliper-measured 20.0 mm tall above NO. 1
+SERVO_Z_BOT = NO1_Z_TOP                       # 21.0 mm (flat on NO. 1 -> top Z = 41.0 mm, 18.0 mm below tub)
+SERVO_FLANGE_X = 108.0                        # Estimated ~2.5 mm side mounting bracket flanges at FRONT_BULKHEAD_HOLES
+SERVO_FLANGE_T = 2.5                          # Estimated black servo-bracket flange thickness (front 4 NO.23 shims ~5.5 mm)
+SERVO_SPLINE_X = 128.0                        # Spline at front (+X) end of flat servo on -Y (right) side
+SERVO_SPLINE_Y = -22.5
+SERVO_SPLINE_Z = SERVO_Z_BOT + 10.0           # 31.0 mm
+SERVO_HORN_BALL_R = 13.0                      # Ball joint at Y = -35.5, Z = 31.0 mm (100% below tub)
 
 # NO. 14 fan sector arm plates supported by NO. 22 brass standoffs at NO1_SECTOR_STANDOFF_HOLES
 SECTOR_THICKNESS = 3.0

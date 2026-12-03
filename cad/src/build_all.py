@@ -440,13 +440,6 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         )
         - lmd_diag_r
         - p.M3_HOLE_D / 2.0,
-        "Tub_LMD_slot_to_front_95_29": math.hypot(
-            95.5 - (p.LMD_LEFT_CENTER[0] + p.LMD_PITCH_X / 2.0),
-            29.0 - (p.LMD_LEFT_CENTER[1] - p.LMD_PITCH_Y / 2.0),
-        )
-        - lmd_diag_r
-        - p.M3_HOLE_D / 2.0,
-        "Tub_front_120_hole_X_wall": p.EXO_LOWER_X_MAX - (120.5 + p.M3_HOLE_D / 2.0),
         # Blind round 5, minor m1: front lower pillars (101.5, +/-45.7),
         # 9x9, to the tub outline segment (97.5, 54) -> (106.8, 52.5).
         # Sharp outer-top corner, conservative (the 2.0 mm rounded
@@ -621,29 +614,19 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         - (p.MOTOR_X_CENTER + p.MOTOR_CAN_D / 2.0),
         "Battery_east_to_servo": p.SERVO_X_REAR
         - (p.BAT_CX + p.BAT_LEN_X / 2.0),
-        # Encoder JST plug to Buck #1 PCB (finding 4): 1.13 mm in X (round 18; was 1.04 mm)
-        # (round 13, AGY C12: was 2.25 mm at MOTOR_X_CENTER 11.0).
-        "Tub_JST_to_Buck1": (p.BUCK1_CENTER[0] - p.BUCK1_SIZE[0] / 2.0)
-        - (p.MOTOR_X_CENTER + p.ENCODER_JST_HALF_X),
-        # Round 18: the JST plug passes through the tub-floor encoder
-        # slot (EXO_TUB_ENCODER_SLOT, X 6..22) - the plug moved east
-        # with the motors (X 11.37..18.87), so the slot centre moved
-        # 11.0 -> 14.0 with it; the old slot left only 0.13 mm east
-        # clearance. This margin is the tighter of the two sides
-        # (east 3.13 mm, west 5.37 mm); no override, default 2.20 mm.
-        "Tub_encoder_slot_to_JST_plug_X": min(
-            (p.EXO_TUB_ENCODER_SLOT[0] + p.EXO_TUB_ENCODER_SLOT[2] / 2.0)
-            - (p.MOTOR_X_CENTER + p.ENCODER_JST_HALF_X),
-            (p.MOTOR_X_CENTER - p.ENCODER_JST_HALF_X)
-            - (p.EXO_TUB_ENCODER_SLOT[0] - p.EXO_TUB_ENCODER_SLOT[2] / 2.0),
-        ),
+        # Forward-facing PA2.0-6P encoder plugs (X = 18.7..28.7, Z_top = 54.4):
+        # 0.50 mm clear of 55.0 mm battery (X = 29.2), 4.60 mm below tub floor (59.0),
+        # and 3.30 mm east overlap into EXO_TUB_ENCODER_SLOT (X = 1..22) for wire exit.
+        "Battery_west_to_JST_plug": (p.BAT_CX - p.BAT_LEN_X / 2.0) - p.ENCODER_JST_X_MAX,
+        "Tub_JST_to_floor_Z": p.EXO_LOWER_Z_BOT - p.ENCODER_JST_Z_TOP,
+        "Tub_encoder_slot_to_JST_plug_X": (p.EXO_TUB_ENCODER_SLOT[0] + p.EXO_TUB_ENCODER_SLOT[2] / 2.0)
+        - p.ENCODER_JST_X_MIN,
         # Round 13, AGY C5: Pico Micro-USB plug axis to the +Y rib east end
         # in X - the rib (X1_POS -21.0) is clear of the plug axis
         # (X -19.3..-11.7), so ANY plug length (real 18-28 mm, not just the
         # 7.7 mm modelled plug) clears it. 1.7 mm, static rib vs plug
         # envelope; the hard 0.0 mm^3 interference check is the gate.
         "Tub_PicoUSB_26mm_plug_to_rib_Y": p.PICO_RIB_Y_IN_POS - (p.PICO_CENTER[1] + p.PICO_LEN_Y / 2.0 + 26.0),
-        "Tub_Pico_pos_rib_to_rear_cbore_Y": p.PICO_RIB_Y_IN_POS - (44.0 + p.TUB_ANCHOR_REAR_CBORE_D / 2.0),
         # Fuse holder / DC5521 jack tops to tub floor (finding 5; round 13,
         # C2): both now seat FLUSH against the floor (0.0 is the designed
         # flush value, like the rear-spacer margin) - the zip-ties pull
@@ -673,19 +656,6 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         "Harness_to_motor_bushing": (p.LIDAR_BASE_Z + p.LIDAR_LEG_H - 21.0 - 0.4)
         - p.HARNESS_Z_TOP_TOP,
         "Harness_to_Jetson_heatsink": (p.HARNESS_WEST_Y - p.HARNESS_HALF_W) - 20.0,
-        # Finding 25: rear spacer (dia EXO_REAR_SPACER_D) flush on the 54.0 mm
-        # NO.6 bracket foot (X -16..38 at spacer centres -13/35): edge-to-edge
-        # 0.0 mm at both ends (was -0.8 mm overhang at dia 7.6). Compressive
-        # load only; 0.0 is the designed flush value, not a clearance.
-        "Rear_spacer_to_bracket_foot_edge_X": min(
-            (-13.0 - p.EXO_REAR_SPACER_D / 2.0) - (-16.0),
-            38.0 - (35.0 + p.EXO_REAR_SPACER_D / 2.0),
-        ),
-        # Blind round 4 minor: rear-spacer base pad (6.0 x 9.0) on the
-        # 54.0 x 12.0 mm NO.6 foot (centres +/-44, Y 38..50): 1.5 mm inside
-        # the foot Y faces, 0.5 mm clear of the bracket wall (Y 49..53).
-        "Rear_spacer_pad_to_bracket_foot_edge_Y": 6.0 - p.EXO_REAR_SPACER_PAD_Y / 2.0,
-        "Rear_spacer_pad_to_bracket_wall_Y": 49.0 - (44.0 + p.EXO_REAR_SPACER_PAD_Y / 2.0),
         # Finding 29: deck rear trunk slot clear width under the T2U dongle.
         # T2U body Y in [-1.0, +17.0]; slot Y in [-25.5, +8.5] after the -8.5
         # shift, so the clear-in-plan width is (-1.0) - (-25.5) = 24.5 mm.
@@ -723,10 +693,8 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         # plug (X 11.37..18.87, Y 5.85..15.35, Z 53.1..63.4 - round 13,
         # AGY C12: socket top 63.4 per the drawing) and of each
         # other (Pico jog south of the J2 rise).
-        "Trunk_J2_to_motor_JST_Y": (p.MOTOR_Y_OUTER - p.MOTOR_CAN_LEN - 6.0 - p.ENCODER_JST_HALF_Y)
-        - p.J2_CABLE_RISE[3],
-        "Trunk_Pico_south_to_motor_JST_X": (p.MOTOR_X_CENTER - p.ENCODER_JST_HALF_X)
-        - p.PICO_USB_SOUTH[1],
+        "Trunk_J2_to_motor_JST_Z": p.J2_CABLE_BELOW[4] - p.ENCODER_JST_Z_TOP,
+        "Trunk_Pico_south_to_motor_JST_X": p.ENCODER_JST_X_MIN - p.PICO_USB_SOUTH[1],
         "Trunk_Pico_jog_to_J2_rise_Y": p.J2_CABLE_RISE[2] - p.PICO_USB_JOG[3],
         # Blind round 4 patch E: servo under-tub run sits ON the motor-wire
         # jog top (Z 47) - face contact between two insulated leads, the
@@ -742,7 +710,7 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         "PWR_fuse_north_to_motor_wire_Z": p.MOTOR_WIRE_Z_BOT - p.PWR_FUSE_NORTH[5],
         "PWR_vcc_to_LMD_PCB_Z": p.PWR_LEFT_VCC[4] - (p.EXO_LOWER_Z_TOP + p.LMD_STANDOFF_H + 1.6),
         "PWR_spine_to_servo_cable_X": p.SERVO_CABLE_JOG[0] - p.PWR_SPINE[1],
-        "PWR_buck2_drop_to_JST_X": p.PWR_BUCK2_DROP[0] - (p.MOTOR_X_CENTER + p.ENCODER_JST_HALF_X),
+        "PWR_buck2_drop_to_JST_X": p.PWR_BUCK2_DROP[0] - p.ENCODER_JST_X_MAX,
         "PWR_buck2_over_to_buck2_top_Z": p.PWR_BUCK2_OVER[4]
         - (p.EXO_LOWER_Z_TOP + p.BUCK2_COIL_Z_TOP_OFFSET),
         "PWR_buck2_jog_to_cap_in_Z": p.PWR_BUCK2_JOG[4]
@@ -771,7 +739,7 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         "Motor_wire_to_battery_top": p.MOTOR_WIRE_Z_BOT - (p.NO1_Z_TOP + p.BAT_HEIGHT_Z),
         "Motor_wire_to_Hall_PCB": (p.MOTOR_Y_OUTER - p.MOTOR_CAN_LEN - p.MOTOR_PCB_GAP_Y - p.MOTOR_PCB_THICK)
         - p.MOTOR_WIRE_FANOUT[3],
-        "Motor_wire_to_JST_plug": (p.MOTOR_Z_CENTER + p.MOTOR_CAN_D / 2.0) - p.MOTOR_WIRE_FANOUT_Z_TOP,
+        "Motor_wire_to_JST_plug": p.ENCODER_JST_X_MIN - p.MOTOR_WIRE_FANOUT[1],
         "Motor_wire_above_enc_disc_Z": p.MOTOR_WIRE_FANOUT_Z_BOT - (p.MOTOR_Z_CENTER + p.MOTOR_ENC_DISC_D / 2.0),
         "Buck1_slot_outside_PCB_Y": min(
             (p.BUCK1_CENTER[1] - p.BUCK1_SIZE[1] / 2.0) - (p.BUCK1_ZIP_SLOTS[0][1] + p.BUCK_SLOT_W / 2.0),
@@ -785,8 +753,6 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         - (p.EXO_TUB_ENCODER_SLOT[1] + p.EXO_TUB_ENCODER_SLOT[3] / 2.0),
         "Tub_Buck2_west_rail_to_front_slot_X": p.BUCK2_CRADLE_WEST_WALL[0]
         - (p.EXO_TUB_FRONT_SLOT[0] + p.EXO_TUB_FRONT_SLOT[2] / 2.0),
-        "Tub_Buck2_NE_rail_to_front_washer_X": (120.5 - p.TUB_ANCHOR_WASHER_D / 2.0)
-        - p.BUCK2_CRADLE_NE_WALL[1],
         "Crown_7pin_slot_around_plug_XY": min(
             (p.LIDAR_HDR7_CENTER[0] - p.LIDAR_PLUG_SIZE[0] / 2.0) - (p.LIDAR_7PIN_SLOT[0] - p.LIDAR_7PIN_SLOT[2] / 2.0),
             (p.LIDAR_7PIN_SLOT[0] + p.LIDAR_7PIN_SLOT[2] / 2.0) - (p.LIDAR_HDR7_CENTER[0] + p.LIDAR_PLUG_SIZE[0] / 2.0),
@@ -890,14 +856,8 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         # or the servo has moved - re-triage, do not lower the floor.
         "Battery_west_to_motor_can": 0.25,
         "Battery_east_to_servo": 0.25,
-        # Round 13, AGY C12: Tub_JST_to_Buck1 is 1.13 mm now (round 18; was 1.04 mm,
-        # 2.25 mm at MOTOR_X_CENTER 11.0),
-        # below the 2.20 mm default floor. 1.0 mm override: static plastic
-        # JST socket vs Buck #1 PCB edge, both fixed - same 1.0 mm class
-        # as TubFloor_to_FuseHolder_top; the hard 0.0 mm^3 interference
-        # check is the gate. Do NOT lower this floor to fit a smaller gap
-        # - move Buck #1 or the motor instead.
-        "Tub_JST_to_Buck1": 1.0,
+        "Battery_west_to_JST_plug": 0.25,
+        "Tub_JST_to_floor_Z": 2.20,
         "TubFloor_to_FuseHolder_top": 0.0,
         "TubFloor_to_DC5521_top": 0.0,
         "Fuse_west_to_LMD_rear_nut": 1.00,
@@ -928,7 +888,7 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         "STC_crown_leg_to_motor_disc_Z": 1.0,
         "Trunk_J2_run_to_STC_run_Z": 0.5,
         "Trunk_I2C_to_Buck1_top_Z": 0.5,
-        "Trunk_J2_to_motor_JST_Y": 0.5,
+        "Trunk_J2_to_motor_JST_Z": 1.0,
         "Trunk_Pico_south_to_motor_JST_X": 1.0,
         "Trunk_Pico_jog_to_J2_rise_Y": 0.5,
         "Trunk_servo_under_to_motor_wire_Z": 0.0,

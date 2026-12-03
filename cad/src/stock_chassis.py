@@ -162,9 +162,12 @@ def make_stock_hardware_refs(steer_deg: float = 0.0) -> Dict[str, b3d.Shape]:
         refs[f"motor_can_{side}"] = _color_part(can, f"NO5_RS365_can_{side}", (0.72, 0.74, 0.78))
 
         pcb_y = sy * (p.MOTOR_Y_OUTER - p.MOTOR_CAN_LEN - p.MOTOR_PCB_GAP_Y - p.MOTOR_PCB_THICK / 2.0)
-        pcb = b3d.Pos(p.MOTOR_X_CENTER, pcb_y, p.MOTOR_Z_CENTER) * b3d.Cylinder(
+        pcb_disc = b3d.Pos(p.MOTOR_X_CENTER, pcb_y, p.MOTOR_Z_CENTER) * b3d.Cylinder(
             radius=p.MOTOR_PCB_D / 2.0, height=p.MOTOR_PCB_THICK, rotation=(90, 0, 0)
         )
+        # Forward PCB extension tab supporting the forward-facing PA2.0-6P socket (X = 15.12..26.0, Z = 49.6..54.4)
+        pcb_tab = b3d.Pos(20.56, pcb_y, 52.0) * b3d.Box(10.88, p.MOTOR_PCB_THICK, 4.8)
+        pcb = b3d.Compound(children=[pcb_disc, pcb_tab])
         refs[f"motor_pcb_{side}"] = _color_part(pcb, f"NO5_Hall_PCB_{side}", (0.12, 0.50, 0.25))
 
         # Spinning Ø20.2 x 3.2 mm ferrite encoder disc (|Y| = 9.2..12.4, Z = 29.25..49.45) + Ø8.0 x 7.2 mm hub (|Y| = 6.6..13.8)
@@ -178,18 +181,17 @@ def make_stock_hardware_refs(steer_deg: float = 0.0) -> Dict[str, b3d.Shape]:
             b3d.Compound(children=[disc, hub]), f"NO5_enc_disc_{side}", (0.28, 0.20, 0.16)
         )
 
-        # White PA2.0-6P Dupont socket pointing UPWARD (+Z) on inner PCB face.
-        # Round 13, AGY C12: socket height 10.3 mm above the can (drawing
-        # total 37.8 - can 27.5), so the box is 10.3 tall, top Z 63.4
-        # (was 9.0 tall, top 62.1). The mated plug + cable bend adds
-        # 8-12 mm above the socket (Z ~71-75); it does NOT enter the
-        # J2_CABLE_BELOW / PICO_USB_SOUTH airspaces in 3D (the plug is
-        # at X 11.37..18.87, Y +/-5.85..15.35: 0.85 mm clear of J2 in Y,
-        # 5.37 mm clear of Pico-south in X) - dress the bend west/south,
-        # away from Buck #1 (1.13 mm clear in X).
-        jst_y = sy * (p.MOTOR_Y_OUTER - p.MOTOR_CAN_LEN - 6.0)
-        jst = b3d.Pos(p.MOTOR_X_CENTER, jst_y, p.MOTOR_Z_CENTER + p.MOTOR_CAN_D / 2.0 + 5.15) * b3d.Box(
-            2.0 * p.ENCODER_JST_HALF_X, 2.0 * p.ENCODER_JST_HALF_Y, 10.3
+        # White PA2.0-6P Dupont socket pointing FORWARD (+X) on inboard Hall PCB tab:
+        # Caliper-verified: top Z = 54.4 mm (33.4 mm above NO. 1 -> 4.60 mm below tub floor 59.0),
+        # front face X = 28.7 mm (55.8 mm to servo 84.5 -> 0.50 mm clear of 55.0 mm battery at X = 29.2).
+        jst = b3d.Pos(
+            (p.ENCODER_JST_X_MIN + p.ENCODER_JST_X_MAX) / 2.0,
+            sy * ((p.ENCODER_JST_Y_IN + p.ENCODER_JST_Y_OUT) / 2.0),
+            (p.ENCODER_JST_Z_BOT + p.ENCODER_JST_Z_TOP) / 2.0,
+        ) * b3d.Box(
+            p.ENCODER_JST_X_MAX - p.ENCODER_JST_X_MIN,
+            p.ENCODER_JST_Y_OUT - p.ENCODER_JST_Y_IN,
+            p.ENCODER_JST_Z_TOP - p.ENCODER_JST_Z_BOT,
         )
         refs[f"motor_jst_{side}"] = _color_part(jst, f"NO5_PA2_6P_{side}", (0.94, 0.94, 0.96))
 
@@ -197,16 +199,11 @@ def make_stock_hardware_refs(steer_deg: float = 0.0) -> Dict[str, b3d.Shape]:
         # Bracket foot bores sit on NO. 1 bulkhead holes (-13/+35); the stock
         # NO. 6 bracket itself holds the RS365 motor at its factory 16.6 mm mesh
         # (~15.12 mm motor axis in CAD).
-        bracket_wall = b3d.Pos(p.MOTOR_BRACKET_X, sy * (p.MOTOR_Y_OUTER + 2.0), p.NO1_Z_TOP + 12.0) * b3d.Box(54.0, 4.0, 24.0)
-        # NO. 6 bracket foot with dia-3.2 bores at the rear-bulkhead holes
-        # (finding 1): the tub anchor through-bolts pass through the foot
-        # (the real bracket mounts to NO. 1 through these holes).
+        # NO. 6 bracket foot sits between the rear NO. 23 standoffs (-13/+35) matching real hardware
+        bracket_wall = b3d.Pos(p.MOTOR_BRACKET_X, sy * (p.MOTOR_Y_OUTER + 2.0), p.NO1_Z_TOP + 12.0) * b3d.Box(34.0, 4.0, 24.0)
         with b3d.BuildPart() as bp_foot:
             with b3d.BuildSketch():
-                b3d.Rectangle(54.0, 12.0)
-                for _hx in (-24.0, 24.0):
-                    with b3d.Locations((_hx, 0.0)):
-                        b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
+                b3d.Rectangle(34.0, 12.0)
             b3d.extrude(amount=p.MOTOR_BRACKET_FLANGE_H)
         bracket_foot = b3d.Pos(p.MOTOR_BRACKET_X, sy * 44.0, p.NO1_Z_TOP) * bp_foot.part
         refs[f"motor_bracket_{side}"] = _color_part(
@@ -269,40 +266,45 @@ def make_stock_hardware_refs(steer_deg: float = 0.0) -> Dict[str, b3d.Shape]:
     tie_rod = _cylinder_between(knuckle_arm_pts["left"], knuckle_arm_pts["right"], 1.8)
     refs["front_tie_rod"] = _color_part(tie_rod, "NO15_front_tie_rod_long", (0.76, 0.78, 0.82))
 
-    # 3. MG996R servo (NO. 11) + L-brackets (NO. 13) + UPWARD (+Z) horn (NO. 12) + short drag link
+    # 3. MG996R servo (NO. 11) mounted FLAT on NO. 1 + side bracket flanges (NO. 13) + -Y horn (NO. 12)
     servo_cx = p.SERVO_X_REAR + p.SERVO_LEN_X / 2.0
     servo_cz = p.SERVO_Z_BOT + p.SERVO_THICK_Z / 2.0
     servo_body = b3d.Pos(servo_cx, 0.0, servo_cz) * b3d.Box(p.SERVO_LEN_X, p.SERVO_WIDTH_Y, p.SERVO_THICK_Z)
-    servo_flange = b3d.Pos(p.SERVO_FLANGE_X + 1.25, 0.0, servo_cz) * b3d.Box(2.5, 55.0, p.SERVO_THICK_Z)
     servo_spline = b3d.Pos(p.SERVO_SPLINE_X, p.SERVO_SPLINE_Y, p.SERVO_SPLINE_Z) * b3d.Cylinder(
-        radius=3.0, height=5.0, rotation=(0, 90, 0)
+        radius=3.0, height=5.0, rotation=(90, 0, 0)
     )
     refs["servo_body"] = _color_part(
-        b3d.Compound(children=[servo_body, servo_flange, servo_spline]),
+        b3d.Compound(children=[servo_body, servo_spline]),
         "NO11_MG996R_servo",
         (0.15, 0.15, 0.18),
     )
 
     for side, sy in (("left", 1.0), ("right", -1.0)):
-        l_vert = b3d.Pos(p.SERVO_FLANGE_X - 1.0, sy * 24.25, p.NO1_Z_TOP + 12.0) * b3d.Box(2.0, 8.0, 24.0)
-        l_foot = b3d.Pos(p.SERVO_FLANGE_X - 4.5, sy * 24.25, p.NO1_Z_TOP + 1.0) * b3d.Box(9.0, 8.0, 2.0)
+        with b3d.BuildPart() as bp_flange:
+            with b3d.BuildSketch():
+                b3d.Rectangle(32.0, 12.0)
+                for _hx in (-12.5, 12.5):
+                    with b3d.Locations((_hx, 0.0)):
+                        b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
+            b3d.extrude(amount=p.SERVO_FLANGE_T)
+        l_flange = b3d.Pos(p.SERVO_FLANGE_X, sy * 29.0, p.NO1_Z_TOP) * bp_flange.part
         refs[f"servo_l_bracket_{side}"] = _color_part(
-            b3d.Compound(children=[l_vert, l_foot]),
+            l_flange,
             f"NO13_L_bracket_{side}",
             (0.22, 0.22, 0.25),
         )
 
     horn = (
         b3d.Pos(p.SERVO_SPLINE_X, p.SERVO_SPLINE_Y, p.SERVO_SPLINE_Z)
-        * b3d.Rot(steer_deg, 0, 0)
+        * b3d.Rot(0, steer_deg, 0)
         * b3d.Pos(0.0, 0.0, 6.5)
-        * b3d.Box(2.5, 6.5, 19.0)
+        * b3d.Box(6.5, 2.5, 19.0)
     )
     refs["servo_horn"] = _color_part(horn, "NO12_servo_horn_upward", (0.85, 0.85, 0.88))
 
     s_rad = math.radians(steer_deg)
-    hx = p.SERVO_SPLINE_X
-    hy = p.SERVO_SPLINE_Y - p.SERVO_HORN_BALL_R * math.sin(s_rad)
+    hx = p.SERVO_SPLINE_X + p.SERVO_HORN_BALL_R * math.sin(s_rad)
+    hy = p.SERVO_SPLINE_Y
     hz = p.SERVO_SPLINE_Z + p.SERVO_HORN_BALL_R * math.cos(s_rad)
     drag_link = _cylinder_between(b3d.Vector(hx, hy, hz), knuckle_arm_pts["right"] + b3d.Vector(0.0, 0.0, 2.0), 1.7)
     refs["drag_link"] = _color_part(drag_link, "NO15_drag_link_short", (0.76, 0.78, 0.82))
@@ -401,9 +403,8 @@ def make_stock_kit_assembly(steer_deg: float = 0.0) -> b3d.Compound:
     children: list[b3d.Shape] = [
         make_stock_metal_base_no1(z_offset=p.NO1_Z_BOT),
     ]
-    # 6x NO.23 standoffs at the mid/front mount holes, 30.0 mm tall (NO1_Z_TOP 21.0 to Z 51.0).
-    standoff_coords = p.MID_OUTBOARD_HOLES + p.FRONT_BULKHEAD_HOLES
-    for i, (sx, sy) in enumerate(standoff_coords):
+    # 6x real NO.23 brass standoffs (4x rear + 2x mid), all seated directly on bare NO. 1 (Z = 21..51).
+    for i, (sx, sy) in enumerate(p.REAR_BULKHEAD_HOLES + p.MID_OUTBOARD_HOLES):
         children.append(
             make_hex_standoff_no23(sx, sy, p.NO1_Z_TOP, p.NO23_STANDOFF_STOCK_H, f"NO23_brass_standoff_{i}")
         )

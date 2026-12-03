@@ -108,8 +108,8 @@ def make_exo_lower_tub(z_offset: float = 0.0) -> b3d.Part:
             b3d.Polygon(p.EXO_LOWER_OUTLINE_PTS, align=None)
             b3d.fillet(b3d.vertices(), radius=2.5)
 
-            # Stock NO. 1 anchors (4x rear bulkhead + 4x front bulkhead; mid uses X-adjustment slots)
-            with b3d.Locations(*p.REAR_BULKHEAD_HOLES, *p.FRONT_BULKHEAD_HOLES):
+            # Stock NO. 1 anchors: 6x real NO. 23 standoff positions (4x rear + 2x mid X-adjustment slots; zero front standoffs)
+            with b3d.Locations(*p.REAR_BULKHEAD_HOLES):
                 b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
             for sy in (-1.0, 1.0):
                 with b3d.Locations((p.EXO_TUB_MID_SLOT_X, sy * 39.35)):
@@ -160,19 +160,9 @@ def make_exo_lower_tub(z_offset: float = 0.0) -> b3d.Part:
                             )
         b3d.extrude(amount=t)
 
-        # 1a. Rear-anchor counterbores (blind round 8): 1.5 mm deep x dia
-        # 7.5 mm on the tub-floor top at the 4 rear bulkhead holes, so
-        # standard M3 x 40 rear bolts reach full nut engagement (tip Z 16.0;
-        # see params.py TUB_ANCHOR_REAR_*). 1.5 mm of floor remains under
-        # each counterbore (floor 3.0 - 1.5); the washer (OD 7.0) seats on
-        # the counterbore floor, the button head (dia 5.7) inside it.
-        # ACCEPTED LIMIT (round 13, AGY C11): 1.5 mm = 5 layers at 0.3 mm
-        # - see params.py TUB_ANCHOR_REAR_CBORE_DEPTH for the reasoning;
-        # inspect the counterbore floors on assembly (docs/ASSEMBLY.md).
-        with b3d.BuildSketch(b3d.Plane.XY.offset(t - p.TUB_ANCHOR_REAR_CBORE_DEPTH)):
-            with b3d.Locations(*p.REAR_BULKHEAD_HOLES):
-                b3d.Circle(radius=p.TUB_ANCHOR_REAR_CBORE_D / 2.0)
-        b3d.extrude(amount=p.TUB_ANCHOR_REAR_CBORE_DEPTH, mode=b3d.Mode.SUBTRACT)
+        # 1a. Rear counterbores removed: all 6 real NO. 23 brass standoffs (4x rear + 2x mid)
+        # sit directly on bare NO. 1 with 6x identical exo_no23_shim_8mm + M3 x 16 button-head screws,
+        # keeping full 3.0 mm solid tub floor at all 6 anchor points.
 
         # 1b. Motor-can relief (blind round 2, finding 10): DISABLED
         # (round 13, AGY audit #2 C11). A 1.0 mm recess over the cans
@@ -579,15 +569,9 @@ def make_tub_anchor_fastener_refs() -> Dict[str, b3d.Shape]:
     foot, NO. 1, NO. 23 standoff) - no allowlist pairs needed.
     """
     refs: Dict[str, b3d.Shape] = {}
-    for idx, (bx, by) in enumerate(p.REAR_BULKHEAD_HOLES):
-        refs[f"tub_anchor_bolt_rear_{idx}"] = _make_tub_anchor_bolt(
-            bx, by, p.TUB_ANCHOR_REAR_BOLT_L, f"tub_anchor_bolt_rear_{idx}",
-            head_drop=p.TUB_ANCHOR_REAR_CBORE_DEPTH,
-        )
-        refs[f"tub_anchor_nut_rear_{idx}"] = _make_tub_anchor_nut(bx, by, f"tub_anchor_nut_rear_{idx}")
-    for idx, (bx, by) in enumerate(p.MID_OUTBOARD_HOLES + p.FRONT_BULKHEAD_HOLES):
-        refs[f"tub_anchor_bolt_midfront_{idx}"] = _make_tub_anchor_bolt(
-            bx, by, p.TUB_ANCHOR_MIDFRONT_BOLT_L, f"tub_anchor_bolt_midfront_{idx}"
+    for idx, (bx, by) in enumerate(p.REAR_BULKHEAD_HOLES + p.MID_OUTBOARD_HOLES):
+        refs[f"tub_anchor_bolt_no23_{idx}"] = _make_tub_anchor_bolt(
+            bx, by, p.TUB_ANCHOR_MIDFRONT_BOLT_L, f"tub_anchor_bolt_no23_{idx}"
         )
         refs[f"tub_anchor_stud_no23_{idx}"] = _make_no23_stud(bx, by, f"tub_anchor_stud_no23_{idx}")
         refs[f"tub_anchor_nut_no23_{idx}"] = _make_tub_anchor_nut(bx, by, f"tub_anchor_nut_no23_{idx}")
@@ -626,11 +610,10 @@ def make_exo_electronics_refs(camera_mode: str = "pi_cam_v2") -> Dict[str, b3d.S
 
     refs: Dict[str, b3d.Shape] = {}
 
-    # 1. Chassis anchors: 4x printable 35 mm spacers on rear motor brackets + 6x stock NO.23 30.0 mm standoffs
-    # seated DIRECTLY on NO.1 + 6x printable 8.0 mm PETG shim washers (exo_no23_shim_8mm, Z 51..59) atop the standoffs.
-    for idx, (sx, sy) in enumerate(p.REAR_BULKHEAD_HOLES):
-        refs[f"spacer_rear_{idx}"] = b3d.Pos(sx, sy, p.NO1_Z_TOP + p.MOTOR_BRACKET_FLANGE_H) * make_exo_rear_spacer_35mm()
-    for idx, (sx, sy) in enumerate(p.MID_OUTBOARD_HOLES + p.FRONT_BULKHEAD_HOLES):
+    # 1. Chassis anchors: 6x stock NO.23 30.0 mm brass standoffs seated DIRECTLY on bare NO.1
+    # at the 6 real standoff holes (4x rear + 2x mid) + 6x identical 8.0 mm PETG shim washers (Z = 51..59).
+    # Zero front standoffs (front 4 NO. 1 holes belong to the MG996R servo mount only).
+    for idx, (sx, sy) in enumerate(p.REAR_BULKHEAD_HOLES + p.MID_OUTBOARD_HOLES):
         refs[f"standoff_no23_{idx}"] = make_hex_standoff_no23(
             sx, sy, p.NO1_Z_TOP, p.NO23_STANDOFF_STOCK_H, f"NO23_brass_standoff_{idx}"
         )
