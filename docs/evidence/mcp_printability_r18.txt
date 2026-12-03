@@ -1,0 +1,222 @@
+Run: 2026-12-02 17:22 +07 — AMR blind round r18 (validate + analyze_printability on the 7 printable STEPs; build123d-mcp validate/analyze_printability, build_volume="180 180 180", support_angle=45, 0.4 mm nozzle)
+Guard: STEPs newer than cad/src/*.py
+STEPs:
+  exo_lower_tub.step: 2026-12-02 09:10 UTC OK
+  exo_upper_deck.step: 2026-12-02 09:10 UTC OK
+  exo_lidar_crown.step: 2026-12-02 09:10 UTC OK
+  camera_v2_mount.step: 2026-12-02 09:10 UTC OK
+  realsense_d435i_mount.step: 2026-12-02 09:10 UTC OK
+  exo_rear_spacer_30mm.step: 2026-12-02 09:10 UTC OK
+  printed_second_floor.step: 2026-12-02 09:10 UTC OK
+  newest source: build_all.py 2026-12-02 09:02 UTC
+
+===== exo_lower_tub =====
+-- validate --
+Validity gate: PASS
+{
+  "passes_gate": true,
+  "n_solids": 1,
+  "volume": 67191.0309,
+  "overlap_check": "exact",
+  "overlapping_pairs": 0,
+  "pairwise_overlap_volume": 0.0,
+  "watertight_manifold": true,
+  "open_edges": 0,
+  "nonmanifold_edges": 0,
+  "mesh_nonmanifold_edges": 0,
+  "mesh_nonmanifold_vertices": 0,
+  "mesh_open_edges": 0,
+  "mesh_vertex_deflection_defects": 0,
+  "untriangulated_faces": 0,
+  "refined_untriangulated_faces": 0,
+  "refined_untriangulated_faces_verified": true,
+  "mesh_check": "exact",
+  "brep_valid": true,
+  "warnings": [],
+  "reasons": []
+}
+-- analyze_printability --
+0 findings — part looks printable
+
+{"findings": []}
+
+===== exo_upper_deck =====
+-- validate --
+Validity gate: PASS
+{
+  "passes_gate": true,
+  "n_solids": 1,
+  "volume": 52785.3535,
+  "overlap_check": "exact",
+  "overlapping_pairs": 0,
+  "pairwise_overlap_volume": 0.0,
+  "watertight_manifold": true,
+  "open_edges": 0,
+  "nonmanifold_edges": 0,
+  "mesh_nonmanifold_edges": 0,
+  "mesh_nonmanifold_vertices": 0,
+  "mesh_open_edges": 0,
+  "mesh_vertex_deflection_defects": 0,
+  "untriangulated_faces": 0,
+  "refined_untriangulated_faces": 0,
+  "refined_untriangulated_faces_verified": true,
+  "mesh_check": "exact",
+  "brep_valid": true,
+  "warnings": [],
+  "reasons": []
+}
+-- analyze_printability --
+0 findings — part looks printable
+
+{"findings": []}
+
+===== exo_lidar_crown =====
+-- validate --
+Validity gate: PASS
+{
+  "passes_gate": true,
+  "n_solids": 1,
+  "volume": 38730.7205,
+  "overlap_check": "exact",
+  "overlapping_pairs": 0,
+  "pairwise_overlap_volume": 0.0,
+  "watertight_manifold": true,
+  "open_edges": 0,
+  "nonmanifold_edges": 0,
+  "mesh_nonmanifold_edges": 0,
+  "mesh_nonmanifold_vertices": 0,
+  "mesh_open_edges": 0,
+  "mesh_vertex_deflection_defects": 0,
+  "untriangulated_faces": 0,
+  "refined_untriangulated_faces": 0,
+  "refined_untriangulated_faces_verified": true,
+  "mesh_check": "exact",
+  "brep_valid": true,
+  "warnings": [],
+  "reasons": []
+}
+-- analyze_printability --
+0 findings — part looks printable
+
+{"findings": []}
+
+===== camera_v2_mount =====
+-- validate --
+Validity gate: PASS
+{
+  "passes_gate": true,
+  "n_solids": 1,
+  "volume": 6512.8162,
+  "overlap_check": "exact",
+  "overlapping_pairs": 0,
+  "pairwise_overlap_volume": 0.0,
+  "watertight_manifold": true,
+  "open_edges": 0,
+  "nonmanifold_edges": 0,
+  "mesh_nonmanifold_edges": 0,
+  "mesh_nonmanifold_vertices": 0,
+  "mesh_open_edges": 0,
+  "mesh_vertex_deflection_defects": 0,
+  "untriangulated_faces": 0,
+  "refined_untriangulated_faces": 0,
+  "refined_untriangulated_faces_verified": true,
+  "mesh_check": "exact",
+  "brep_valid": true,
+  "warnings": [],
+  "reasons": []
+}
+-- analyze_printability --
+1 finding(s): 1 info
+
+{"findings": [{"kind": "bridge", "severity": "info", "message": "Flat 12.0 mm2 ceiling, 3.0 mm span - bridges, no support needed", "area": 12.0, "location": [134.0, -4.85722573273506e-17, 12.5]}]}
+
+===== realsense_d435i_mount =====
+-- validate --
+Validity gate: PASS
+{
+  "passes_gate": true,
+  "n_solids": 1,
+  "volume": 4668.8931,
+  "overlap_check": "exact",
+  "overlapping_pairs": 0,
+  "pairwise_overlap_volume": 0.0,
+  "watertight_manifold": true,
+  "open_edges": 0,
+  "nonmanifold_edges": 0,
+  "mesh_nonmanifold_edges": 0,
+  "mesh_nonmanifold_vertices": 0,
+  "mesh_open_edges": 0,
+  "mesh_vertex_deflection_defects": 0,
+  "untriangulated_faces": 0,
+  "refined_untriangulated_faces": 0,
+  "refined_untriangulated_faces_verified": true,
+  "mesh_check": "exact",
+  "brep_valid": true,
+  "warnings": [],
+  "reasons": []
+}
+-- analyze_printability --
+2 finding(s): 2 info
+
+{"findings": [{"kind": "bridge", "severity": "info", "message": "Flat 0.9 mm2 ceiling, 2.0 mm span - bridges, no support needed", "area": 0.858407346410206, "location": [118.0532641221085, -28.053264122108498, 3.0]}, {"kind": "bridge", "severity": "info", "message": "Flat 0.9 mm2 ceiling, 2.0 mm span - bridges, no support needed", "area": 0.8584073464102073, "location": [118.0532641221085, 28.053264122108494, 3.0]}]}
+
+===== exo_rear_spacer_30mm =====
+-- validate --
+Validity gate: PASS
+{
+  "passes_gate": true,
+  "n_solids": 1,
+  "volume": 632.6814,
+  "overlap_check": "exact",
+  "overlapping_pairs": 0,
+  "pairwise_overlap_volume": 0.0,
+  "watertight_manifold": true,
+  "open_edges": 0,
+  "nonmanifold_edges": 0,
+  "mesh_nonmanifold_edges": 0,
+  "mesh_nonmanifold_vertices": 0,
+  "mesh_open_edges": 0,
+  "mesh_vertex_deflection_defects": 0,
+  "untriangulated_faces": 0,
+  "refined_untriangulated_faces": 0,
+  "refined_untriangulated_faces_verified": true,
+  "mesh_check": "exact",
+  "brep_valid": true,
+  "warnings": [],
+  "reasons": []
+}
+-- analyze_printability --
+1 finding(s): 1 warning
+
+{"findings": [{"kind": "brim", "severity": "warning", "message": "Recommend a brim: small bed-contact footprint (46 mm2)", "area": null, "location": null}]}
+
+===== printed_second_floor =====
+-- validate --
+Validity gate: PASS
+{
+  "passes_gate": true,
+  "n_solids": 1,
+  "volume": 22012.8027,
+  "overlap_check": "exact",
+  "overlapping_pairs": 0,
+  "pairwise_overlap_volume": 0.0,
+  "watertight_manifold": true,
+  "open_edges": 0,
+  "nonmanifold_edges": 0,
+  "mesh_nonmanifold_edges": 0,
+  "mesh_nonmanifold_vertices": 0,
+  "mesh_open_edges": 0,
+  "mesh_vertex_deflection_defects": 0,
+  "untriangulated_faces": 0,
+  "refined_untriangulated_faces": 0,
+  "refined_untriangulated_faces_verified": true,
+  "mesh_check": "exact",
+  "brep_valid": true,
+  "warnings": [],
+  "reasons": []
+}
+-- analyze_printability --
+0 findings — part looks printable
+
+{"findings": []}
+

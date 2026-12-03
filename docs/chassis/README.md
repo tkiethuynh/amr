@@ -1,9 +1,9 @@
 # Ackermann Chassis, Motors, Encoders & Steering Servo
 
 ## Chassis Specifications
-- **Base Plate (`NO. 1`)**: **`2.0 mm` flat stamped metal plate** with mounting holes only (flat plate, no raised steps/ribs). Calibrated against the owner's 2D CAD drawings (`X_NO2_FRONT = 124.5 mm`, `72.6 mm` front nose width, `58.0 × 25.0 mm` front hole grid, `78.7 mm` mid span, `87.0 mm` `NO. 14` sector standoff span, `48.0 × 88.0 mm` rear motor bulkhead)
-- **Upper Plate (`NO. 2`)**: Stock acrylic upper deck (`100.0 → 72.6 mm` tapered profile with `12 × 45 mm` rear motor-plug cutout and `13.75 × 9.0 mm` `KCD11` switch cutout; replaced in AMR v2 by the custom 3D-printed `exo_lower_tub`, while retaining `NO. 1`, `NO. 14` sector arms on `NO. 22` brass standoffs, and `NO. 23` `30.0 mm` brass standoffs)
-- **Dimensions**: `251 × 182 × 65 mm` (stock rolling chassis; `188.5 mm` overall v2 exo-cage height — was `158.5 mm`, which is the LiDAR platform bottom `133.5 + 25.0 mm`, not the overall height)
+- **Base Plate (`NO. 1`)**: **`2.0 mm` flat stamped metal plate** with mounting holes only (flat plate, no raised steps/ribs). Calibrated against the owner's 2D CAD drawings (`124.5 mm` front datum [was `X_NO2_FRONT` — renamed in round 16 when the stock `NO. 2` plate it was calibrated from was discarded 2026-12-02; the datum value is unchanged], `72.6 mm` front nose width, `58.0 × 25.0 mm` front hole grid, `78.7 mm` mid span, `87.0 mm` `NO. 14` sector standoff span, `48.0 × 88.0 mm` rear motor bulkhead)
+- **Upper Plate (`NO. 2`) — DISCARDED 2026-12-02, history only**: Stock acrylic upper deck (`100.0 → 72.6 mm` tapered profile; replaced in AMR v3 by the custom 3D-printed `exo_lower_tub`, retaining `NO. 1`, `NO. 14` sector arms on `NO. 22` brass standoffs, and `NO. 23` stock `30.0 mm` brass standoffs topped by **`6× exo_no23_shim_8mm` (`8.0 mm` printable PETG shim washers)** for `38.0 mm` effective height). The physical acrylic plate was discarded by Liam 2026-12-02 and removed from CAD; do not build or fit it.
+- **Dimensions**: `251 × 182 × 65 mm` (stock rolling chassis; `198.5 mm` overall v3 cleanup exo-cage height)
 - **Weight**: `605 g`
 - **Recommended Payload**: `300 g`
 - **Turning Radius**: `350 mm`
@@ -15,8 +15,8 @@
 - **Operating Voltage**: `6 – 14.4 V`
 - **Speed**: `3000 RPM @ 12 V` (No-load theoretical speed `2.27 m/s`: 3000/4.5 = 666.7 RPM × π × 0.065 m; reference/loaded speed `1.6 m/s @ 12 V`, 49.2 rad/s ≈ 2110 RPM effective)
 - **Gearbox Ratio**: `1 : 4.5` (`12T` pinion → `54T` spur gear `NO. 7`; pinion tooth count measured by Liam 2026-11-30)
-- **Rear Axle (`NO. 8`)**: Two independent `Ø4.0 mm` wheel shafts (one per wheel), from the motor-bracket bearing (`Y = ±49.0 mm`) to the wheel outer face (`Y = ±91.0 mm`) — NOT a single through-axle. The kit is dual-motor independent drive, so a through-axle would lock the wheels together. (The CAD model previously used one through-axle, radius `2.8 mm`, which passed through both `RS365` cans — `702 mm³` — and both Hall PCBs; corrected 2026-11-30.)
-- **Motor Position**: `RS365` can centre `(X = 11.0, Z = 37.0 mm)` — axle `Z = 32.5 mm` plus a `4.5 mm` offset. The `4.5 mm` is an offset, NOT the `1:4.5` gear ratio (the numbers coincide); centre `Z ≈ 37.3 mm` is confirmed by the chassis rear-view drawing, and the can fits `Z 23.25–50.75 mm` between `NO. 1` top (`21.0 mm`) and `NO. 2` bottom (`51.0 mm`) — 0.25 mm to the tub floor (static steel can vs PETG floor; measure the real can top on assembly). The motor pinion is **12T** (measured by Liam 2026-11-30), so `54/12 = 4.5` matches the gearbox ratio — but the pinion is still not modelled in CAD and the mesh is still unverified: the modelled centre distance motor shaft `(11.0, 37.0)` to wheel axle `(0.0, 32.5)` is `hypot(11.0, 4.5) = 11.885 mm`, giving module `m = 2×11.885/(12+54) = 0.360 mm`, which is NOT a standard module (`0.35 → 11.55 mm`, `0.4 → 13.20 mm`), and the modelled gear dia `32.0 mm` cannot be the pitch diameter (`54T` at `m = 0.36` has pitch dia `19.4 mm`; `32.0` as pitch dia would need centre distance `19.6 mm`). So either the `32.0 mm` is an envelope, not a pitch diameter, or the modelled motor/axle positions are off. Measure the `54T` gear pitch diameter (or tip diameter) and the real shaft-to-axle centre distance on hardware before trusting the mesh.
+- **Rear Axle (`NO. 8`)**: Two independent `Ø4.0 mm` wheel shafts (one per wheel), from the motor-bracket bearing (`Y = ±49.0 mm`) to the wheel outer face (`Y = ±91.0 mm`) — NOT a single through-axle. The kit is dual-motor independent drive, so a through-axle would lock the wheels together. Each rear motor also carries a stationary `Ø27.5 × 1.6 mm` Hall-encoder PCB (`|Y| = 14.6..16.2`), spinning `Ø20.2 × 3.2 mm` ferrite encoder disc (`|Y| = 9.2..12.4`, `Z = 29.25..49.45 mm`), and spinning `Ø8.0 × 7.2 mm` shaft hub (`|Y| = 6.6..13.8 mm`) — verify before assembly that the `PA2.0-6P` sockets point upward (`+Z`) toward the widened `21.0 × 38.0 mm` tub encoder slot.
+- **Motor Position**: `RS365` can centre `(X = 15.12, Z = 39.35 mm)` — axle `Z = 32.5 mm` plus a `6.85 mm` offset (can top is 32.1 mm above `NO. 1` top, caliper-measured by Liam 2026-12-01: can centre `Z = 21.0 + 32.1 − 27.5/2 = 39.35`). The can fits `Z 25.6–53.1 mm` between `NO. 1` top (`21.0 mm`) and the v3 tub floor bottom (`59.0 mm`) — **`5.90 mm`** clearance to the tub floor. The motor pinion is **12T** (tip dia `6.7 mm`), meshing with the **54T** gear (`54/12 = 4.5`) at `16.6 mm` centre distance (measured by Liam 2026-12-02: `33.8 mm` caliper across the meshed pair; standard m0.5 gearing: `16.5 mm` theoretical + `0.1 mm` backlash). **Unmodified stock `NO. 6` brackets:** the stock `NO. 6` brackets hold this factory `16.6 mm` centre distance directly (`~15.12 mm` vs axle `X = 0.0` in CAD); do NOT file or slot the `NO. 6` brackets (the brief Round 18 "+2.91 mm filing" note was a CAD-delta misinterpretation and is removed; re-cut fit-test #9 `fit_test_gear` verifies the `16.6 mm` mesh directly on the stock hardware).
 - **Rated Current**: `0.5 A`
 - **Power**: `5 W`
 
@@ -32,16 +32,16 @@
 - **Torque**: `10 kg/cm`
 
 ## Included Hardware BOM (`NO. 1` to `NO. 34` — Complete Chassis Kit)
-- **Additional External Passives Required**: **`1000 µF / 25 V`** + `1 µF` decoupling capacitors at each `LM18200` driver (`VCC–GND`) must still be sourced separately (an optional inline **`10 A` fuse** can also be added on the 3S positive lead; pack has internal BMS and `KCD11` has no built-in fuse).
+- **Additional External Passives & Switch Required**: **`1000 µF / 25 V`** + `1 µF` decoupling capacitors at each `LM18200` driver (`VCC–GND`) and a **`15 A` `E-TEN1021` / `KN3C-101` SPST 2-pin screw-terminal toggle switch** (`Ø12.2 mm` M12 bushing on `+Y` wing `(65.0, +66.0)`, replacing the under-rated stock `KCD11`) must be sourced separately. The **`10 A` inline MINI fuse is REQUIRED** on the 3S positive lead (`(50.2, -59.5)`) — not optional, it is the only over-current protection on the battery lead; the pack's internal BMS is **unverified (assumed, not confirmed)** — do not rely on it (see `docs/WIRING.md`).
 
 | Item | Component | Qty | Notes |
 | :--- | :--- | :---: | :--- |
 | `NO. 1` | Metal lower chassis plate | 1 | `2.0 mm` flat stamped metal with holes only (`NO. 1` retained unchanged in v2) |
-| `NO. 2` | Acrylic upper chassis plate | 1 | Kit reference plate (`stock_acrylic_plate_no2.step`; replaced by `exo_lower_tub` in v2) |
+| `NO. 2` | Acrylic upper chassis plate | — (discarded) | DISCARDED 2026-12-02 — thrown away by Liam; replaced by `exo_lower_tub` atop `6× exo_no23_shim_8mm` (`8.0 mm` washers over `30 mm` `NO. 23` standoffs) and `4× exo_rear_spacer_35mm`. Do not fit. |
 | `NO. 3` | `65 mm` rubber wheels | 4 | Hex-hub type |
 | `NO. 4` | Foam bumper | 1 | Front anti-collision bumper |
 | `NO. 5` | `RS365` DC motors + encoders | 2 | Includes `PA2.0-6P` Dupont harnesses |
-| `NO. 6` | Motor mounting brackets | 2 | Left + right (`3.0 mm` flange height -> use `4× exo_rear_spacer_27mm` on rear bulkhead) |
+| `NO. 6` | Motor mounting brackets | 2 | Left + right (`3.0 mm` flange height -> use `4× exo_rear_spacer_35mm` on rear bulkhead) |
 | `NO. 7` | `54T` spur gears | 2 | Rear drive gears |
 | `NO. 8` | Rear wheel shafts | 2 | `Ø4 mm` |
 | `NO. 9` | Flanged bearings (`MF84ZZ`) | 4 | `4 mm` ID × `8 mm` OD |
@@ -51,11 +51,11 @@
 | `NO. 13` | L-shaped servo brackets | 2 | Bolt `MG996R` horizontally to flat `2 mm` base |
 | `NO. 14` | Fan-shaped sector plates | 2 | Front upper kingpin support arms (`87.0 mm` standoff span) |
 | `NO. 15` | Ball-joint tie rods | 2 | One long + one short set |
-| `NO. 16`–`NO. 32` | Steering knuckles, kingpins, bearings, nuts, `NO. 22`/`NO. 23` (`30 mm`) brass standoffs, screws, locknuts, E-clips, cross wrench | — | Complete mechanical assembly & fastener hardware |
+| `NO. 16`–`NO. 32` | Steering knuckles, kingpins, bearings, nuts, `NO. 22`/`NO. 23` brass standoffs (stock `NO. 23` are 30 mm — v3 uses stock 30.0 mm + `6× exo_no23_shim_8mm` PETG shim washers above them = 38.0 mm effective; no 38 mm standoffs needed), screws, locknuts, E-clips, cross wrench | — | Complete mechanical assembly & fastener hardware |
 | `NO. 33` | Encoder pull-up resistors | 2 | External Hall encoder pull-ups (verify resistance with multimeter; wire to Pico `3V3(OUT)`) |
-| `NO. 34` | `KCD11` mini rocker power switch | 1 | Snap-in **`13.75 × 9.0 mm`** unfused switch (mounts in right `-Y` wing cutout of `exo_lower_tub`; confirm DC contact rating and pair with `XT30` + internal-BMS pack or optional inline fuse) |
+| `NO. 34` | `KCD11` mini rocker power switch | — (not used) | Replaced in v3.1 by a heavy-duty **`15 A` `E-TEN1021` / `KN3C-101` SPST 2-pin screw-terminal toggle switch** (`Ø12.2 mm` bore at `(65.0, +66.0)` on `+Y` wing of `exo_lower_tub`, eliminating any DIY MOSFET stripboard); the **10 A inline MINI fuse is REQUIRED** at `(50.2, -59.5)` ahead of the switch |
 
-> **Stock-kit switch fit (tight):** in the stock kit the `KCD11` body (`13.3 × 8.5 mm`, width confirmed ~8.5 mm by Liam 2026-11-30) clears the `(35, −44)` `NO. 23` standoff by `~0.50 mm`, with that standoff a `4.7 mm` across-flats hex (measured by Liam 2026-11-30, NOT 5.5 mm) installed with a flat facing the switch, and the switch sitting `0.1 mm` toward `+Y` inside its cutout. "Around 8.5 mm" means the gap could be ~0.4 mm if the real body is 8.6 mm — still clear, but check on assembly.
+> **Stock-kit switch fit (tight) — HISTORY ONLY, discarded plate:** in the stock kit the `KCD11` body (`13.3 × 8.5 mm`, width confirmed ~8.5 mm by Liam 2026-11-30) clears the `(35, −44)` `NO. 23` standoff by `~0.50 mm`, with that standoff a `4.7 mm` across-flats hex (measured by Liam 2026-11-30, NOT 5.5 mm) installed with a flat facing the switch, and the switch sitting `0.1 mm` toward `+Y` inside its cutout. "Around 8.5 mm" means the gap could be ~0.4 mm if the real body is 8.6 mm — still clear on the stock plate, but that plate was discarded 2026-12-02; do not apply this to the v2 tub-wing switch (27.7 mm from the nearest standoff).
 
 ## Diagrams
 - [chassis_dimensions_and_specs.jpg](chassis_dimensions_and_specs.jpg)

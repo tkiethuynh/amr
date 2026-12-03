@@ -27,9 +27,10 @@ def make_hex_standoff_no23(sx: float, sy: float, z0: float, h: float, label: str
     corner radius). The standoff must be installed with a flat facing any
     neighbour it nearly touches — see the KCD11 note in params.py.
     The standoff is modelled with a dia-3.2 mm through-bore (finding 1):
-    the real NO. 23 is threaded, and the tub anchor bolts (M3 x 8) thread
-    into its top; the bore is the clearance representation, as in the rear
-    spacers (the fit-test standoff already had this bore).
+    the real NO. 23 is threaded, and the tub anchor bolts (M3 x 10, round
+    13 C1: was M3 x 8) thread into its top; the bore is the clearance
+    representation, as in the rear spacers (the fit-test standoff already
+    had this bore).
     """
     with b3d.BuildPart() as bp:
         with b3d.BuildSketch():
@@ -53,61 +54,6 @@ def make_stock_metal_base_no1(z_offset: float = 0.0) -> b3d.Part:
     if z_offset != 0.0:
         part = b3d.Pos(0.0, 0.0, z_offset) * part
     return _color_part(part, "NO1_stock_metal_base_2mm", (0.20, 0.22, 0.25))
-
-
-def make_stock_acrylic_plate_no2(z_offset: float = 0.0) -> b3d.Part:
-    """Calibrated stock acrylic upper plate NO. 2 matching user's 2D CAD drawing (stock kit reference)."""
-    x_front = p.X_NO2_FRONT                              # 124.5 mm
-    x_bend = x_front - 38.5                              # 86.0 mm
-    dx_slant = math.sqrt(28.0**2 - (50.0 - 36.3) ** 2)   # 24.42 mm
-    x_rear_bend = x_bend - dx_slant                      # 61.58 mm
-    x_rear = x_rear_bend - 43.0                          # 18.58 mm
-    x_mid_holes = p.MID_OUTBOARD_HOLES[0][0]             # 59.44 mm - matches NO.1 mid holes (was x_rear + 43.5 = 62.08 mm, 2.64 mm off, larger than the M3 hole radius)
-    outline = [
-        (x_rear, -50.0),
-        (x_rear_bend, -50.0),
-        (x_bend, -36.3),
-        (x_front, -36.3),
-        (x_front, 36.3),
-        (x_bend, 36.3),
-        (x_rear_bend, 50.0),
-        (x_rear, 50.0),
-    ]
-    mount_holes = [
-        (x_front - 4.0, -29.0),
-        (x_front - 4.0, 29.0),
-        (x_front - 29.0, -29.0),
-        (x_front - 29.0, 29.0),
-        (x_mid_holes, -39.35),
-        (x_mid_holes, 39.35),
-        (35.0, -44.0),
-        (35.0, 44.0),  # matches NO.1 REAR_BULKHEAD_HOLES (was (x_rear + 5.5, +/-42.0) = (24.08, +/-42.0)); the (-13.0, +/-44.0) pair is off-plate (NO.2 X_min = 18.58) and is not a NO.2 hole
-    ]
-    with b3d.BuildPart() as bp:
-        with b3d.BuildSketch():
-            b3d.Polygon(outline, align=None)
-            b3d.fillet(b3d.vertices(), radius=2.5)
-            # Rear 12 x 45 mm U-notch for upward PA2.0-6P motor plugs
-            with b3d.Locations((x_rear + 6.0, 0.0)):
-                b3d.Rectangle(12.0, 45.0, mode=b3d.Mode.SUBTRACT)
-            # Snap-in KCD11 NO. 34 rocker switch cutout (13.75 x 9.0 mm) on rear-right wing
-            with b3d.Locations(p.NO2_SWITCH_CENTER):
-                b3d.RectangleRounded(p.NO34_CUTOUT_L, p.NO34_CUTOUT_W, p.NO34_CUTOUT_R, mode=b3d.Mode.SUBTRACT)
-            # Center longitudinal slot + 4x diagonal zip-tie slots from user 2D CAD
-            with b3d.Locations((x_rear + 22.0, 0.0)):
-                b3d.SlotOverall(width=20.0, height=3.0, rotation=0.0, mode=b3d.Mode.SUBTRACT)
-            for sy in (-1.0, 1.0):
-                with b3d.Locations((x_front - 48.0, sy * 21.0)):
-                    b3d.SlotOverall(width=30.0, height=3.0, rotation=sy * 45.0, mode=b3d.Mode.SUBTRACT)
-                with b3d.Locations((x_rear + 32.0, sy * 26.0)):
-                    b3d.SlotOverall(width=20.0, height=3.0, rotation=-sy * 52.0, mode=b3d.Mode.SUBTRACT)
-            with b3d.Locations(*mount_holes):
-                b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
-        b3d.extrude(amount=p.NO2_THICKNESS)
-    part = bp.part
-    if z_offset != 0.0:
-        part = b3d.Pos(0.0, 0.0, z_offset) * part
-    return _color_part(part, "NO2_stock_acrylic_plate", (0.14, 0.15, 0.17), alpha=0.86)
 
 
 @functools.lru_cache(maxsize=1)
@@ -181,10 +127,33 @@ def make_stock_hardware_refs(steer_deg: float = 0.0) -> Dict[str, b3d.Shape]:
         rw.label = f"NO3_rear_wheel_{side}"
         refs[f"rear_wheel_{side}"] = rw
 
+        # 54T gear + 12T brass pinion + motor shaft, MEASURED geometry
+        # (blind round 6, closes old Critical C1; round 13, AGY C12):
+        # gear tip dia 27.7 mm, pinion tip dia 6.7 mm, centre distance
+        # 16.6 mm (pinion centre (15.12, 39.35) = the can centre -
+        # concentric Ø2.3 mm shaft per motor_dimensions.png, no gearbox
+        # output offset). Standard m0.5 toy gearing (tips imply m ~ 0.5,
+        # theoretical centre 16.5 mm; measured 16.6 mm, 0.1 mm backlash).
+        # Round 18: the old 14.0 mm centre was a wrong measurement -
+        # fit-test #9 failed on it. Modelled as ONE mesh compound per side: the
+        # solid-cylinder overlap is tooth interleaving, NOT a clash
+        # (the build checks pairs of top-level children only). The shaft
+        # stub runs from the bracket outer face (Y 53.0) to the pinion
+        # inner face (Y 58.25); the through-bracket portion is inside
+        # the bracket wall (bore simplification, as for the axle).
+        # Outboard check: wheel inner face Y 63.85 - bracket outer face
+        # Y 49.0 = 14.85 mm, matching Liam's measured 14.9 mm (2026-12-01).
         gear = b3d.Pos(0.0, sy * p.GEAR_54T_Y, wheel_r) * b3d.Cylinder(
             radius=p.GEAR_54T_D / 2.0, height=5.5, rotation=(90, 0, 0)
         )
-        refs[f"gear_{side}"] = _color_part(gear, f"NO7_gear_54T_{side}", (0.88, 0.86, 0.80))
+        pinion = b3d.Pos(p.MOTOR_X_CENTER, sy * p.GEAR_54T_Y, p.MOTOR_PINION_Z) * b3d.Cylinder(
+            radius=p.MOTOR_PINION_TIP_D / 2.0, height=p.MOTOR_PINION_THICK, rotation=(90, 0, 0)
+        )
+        shaft = b3d.Pos(p.MOTOR_X_CENTER, sy * (53.0 + 58.25) / 2.0, p.MOTOR_PINION_Z) * b3d.Cylinder(
+            radius=p.MOTOR_SHAFT_D / 2.0, height=58.25 - 53.0, rotation=(90, 0, 0)
+        )
+        mesh = b3d.Compound(children=[gear, pinion, shaft])
+        refs[f"gear_{side}"] = _color_part(mesh, f"NO7_gear_54T_{side}", (0.88, 0.86, 0.80))
 
         # RS365 motor (NO. 5): can extends inward from Y = +/-49 to Y = +/-16.6
         can = b3d.Pos(p.MOTOR_X_CENTER, sy * (p.MOTOR_Y_OUTER - p.MOTOR_CAN_LEN / 2.0), p.MOTOR_Z_CENTER) * b3d.Cylinder(
@@ -192,20 +161,43 @@ def make_stock_hardware_refs(steer_deg: float = 0.0) -> Dict[str, b3d.Shape]:
         )
         refs[f"motor_can_{side}"] = _color_part(can, f"NO5_RS365_can_{side}", (0.72, 0.74, 0.78))
 
-        pcb = b3d.Pos(p.MOTOR_X_CENTER, sy * (p.MOTOR_Y_OUTER - p.MOTOR_CAN_LEN - 1.0), p.MOTOR_Z_CENTER) * b3d.Cylinder(
-            radius=p.MOTOR_PCB_D / 2.0, height=2.0, rotation=(90, 0, 0)
+        pcb_y = sy * (p.MOTOR_Y_OUTER - p.MOTOR_CAN_LEN - p.MOTOR_PCB_GAP_Y - p.MOTOR_PCB_THICK / 2.0)
+        pcb = b3d.Pos(p.MOTOR_X_CENTER, pcb_y, p.MOTOR_Z_CENTER) * b3d.Cylinder(
+            radius=p.MOTOR_PCB_D / 2.0, height=p.MOTOR_PCB_THICK, rotation=(90, 0, 0)
         )
         refs[f"motor_pcb_{side}"] = _color_part(pcb, f"NO5_Hall_PCB_{side}", (0.12, 0.50, 0.25))
 
-        # White PA2.0-6P Dupont socket pointing UPWARD (+Z) on inner PCB face
+        # Spinning Ø20.2 x 3.2 mm ferrite encoder disc (|Y| = 9.2..12.4, Z = 29.25..49.45) + Ø8.0 x 7.2 mm hub (|Y| = 6.6..13.8)
+        disc = b3d.Pos(p.MOTOR_X_CENTER, sy * p.MOTOR_ENC_DISC_Y_CENTER, p.MOTOR_Z_CENTER) * b3d.Cylinder(
+            radius=p.MOTOR_ENC_DISC_D / 2.0, height=p.MOTOR_ENC_DISC_THICK, rotation=(90, 0, 0)
+        )
+        hub = b3d.Pos(p.MOTOR_X_CENTER, sy * p.MOTOR_ENC_HUB_Y_CENTER, p.MOTOR_Z_CENTER) * b3d.Cylinder(
+            radius=p.MOTOR_ENC_HUB_D / 2.0, height=p.MOTOR_ENC_HUB_LEN, rotation=(90, 0, 0)
+        )
+        refs[f"motor_enc_disc_{side}"] = _color_part(
+            b3d.Compound(children=[disc, hub]), f"NO5_enc_disc_{side}", (0.28, 0.20, 0.16)
+        )
+
+        # White PA2.0-6P Dupont socket pointing UPWARD (+Z) on inner PCB face.
+        # Round 13, AGY C12: socket height 10.3 mm above the can (drawing
+        # total 37.8 - can 27.5), so the box is 10.3 tall, top Z 63.4
+        # (was 9.0 tall, top 62.1). The mated plug + cable bend adds
+        # 8-12 mm above the socket (Z ~71-75); it does NOT enter the
+        # J2_CABLE_BELOW / PICO_USB_SOUTH airspaces in 3D (the plug is
+        # at X 11.37..18.87, Y +/-5.85..15.35: 0.85 mm clear of J2 in Y,
+        # 5.37 mm clear of Pico-south in X) - dress the bend west/south,
+        # away from Buck #1 (1.13 mm clear in X).
         jst_y = sy * (p.MOTOR_Y_OUTER - p.MOTOR_CAN_LEN - 6.0)
-        jst = b3d.Pos(p.MOTOR_X_CENTER, jst_y, p.MOTOR_Z_CENTER + p.MOTOR_CAN_D / 2.0 + 4.5) * b3d.Box(
-            2.0 * p.ENCODER_JST_HALF_X, 2.0 * p.ENCODER_JST_HALF_Y, 9.0
+        jst = b3d.Pos(p.MOTOR_X_CENTER, jst_y, p.MOTOR_Z_CENTER + p.MOTOR_CAN_D / 2.0 + 5.15) * b3d.Box(
+            2.0 * p.ENCODER_JST_HALF_X, 2.0 * p.ENCODER_JST_HALF_Y, 10.3
         )
         refs[f"motor_jst_{side}"] = _color_part(jst, f"NO5_PA2_6P_{side}", (0.94, 0.94, 0.96))
 
         # Motor mounting bracket NO. 6 side base flange (Z = 21..24 mm)
-        bracket_wall = b3d.Pos(p.MOTOR_X_CENTER, sy * (p.MOTOR_Y_OUTER + 2.0), p.NO1_Z_TOP + 12.0) * b3d.Box(54.0, 4.0, 24.0)
+        # Bracket foot bores sit on NO. 1 bulkhead holes (-13/+35); the stock
+        # NO. 6 bracket itself holds the RS365 motor at its factory 16.6 mm mesh
+        # (~15.12 mm motor axis in CAD).
+        bracket_wall = b3d.Pos(p.MOTOR_BRACKET_X, sy * (p.MOTOR_Y_OUTER + 2.0), p.NO1_Z_TOP + 12.0) * b3d.Box(54.0, 4.0, 24.0)
         # NO. 6 bracket foot with dia-3.2 bores at the rear-bulkhead holes
         # (finding 1): the tub anchor through-bolts pass through the foot
         # (the real bracket mounts to NO. 1 through these holes).
@@ -216,7 +208,7 @@ def make_stock_hardware_refs(steer_deg: float = 0.0) -> Dict[str, b3d.Shape]:
                     with b3d.Locations((_hx, 0.0)):
                         b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
             b3d.extrude(amount=p.MOTOR_BRACKET_FLANGE_H)
-        bracket_foot = b3d.Pos(p.MOTOR_X_CENTER, sy * 44.0, p.NO1_Z_TOP) * bp_foot.part
+        bracket_foot = b3d.Pos(p.MOTOR_BRACKET_X, sy * 44.0, p.NO1_Z_TOP) * bp_foot.part
         refs[f"motor_bracket_{side}"] = _color_part(
             b3d.Compound(children=[bracket_wall, bracket_foot]),
             f"NO6_motor_bracket_{side}",
@@ -346,35 +338,75 @@ def make_stock_hardware_refs(steer_deg: float = 0.0) -> Dict[str, b3d.Shape]:
     return refs
 
 
-def make_rocker_switch_no34(cx: float, cy: float, z_plate_top: float) -> b3d.Shape:
-    """KCD11 mini rocker switch (NO. 34: 13.75 x 9.0 mm cutout; body 13.3 x 8.5 mm).
+def make_toggle_switch_eten1021(cx: float, cy: float, z_plate_top: float) -> b3d.Shape:
+    """Heavy-duty 15 A SPST 2-pin screw-terminal toggle switch (E-TEN1021 / KN3C-101).
 
-    In the stock kit the solid is placed at NO34_SWITCH_SOLID_CENTER, 0.1 mm
-    toward +Y inside its cutout, so the body clears the (35, -44) NO.23 hex
-    standoff by ~0.50 mm (standoff installed flat-toward-switch; 4.7 mm A/F
-    measured by Liam 2026-11-30, was 0.10 mm at 5.5 mm A/F). See params.py.
+    Mounted through Ø12.2 mm bore at SW_ETEN_CENTER (65.0, +66.3) on +Y wing:
+      - M12x0.75 threaded bushing (Ø12.0 mm, Z = z_bot..z_top + 4.5)
+      - Top 14.0 mm A/F hex nut (Z = z_top..z_top + 2.5, flat normal to Y) + bat lever (to z_top + 20.0)
+      - Under-floor 1.5 mm backing nut/washer + 29.0 x 15.8 x 19.0 mm body + 2x M3/M4 screw terminals
     """
-    bezel = b3d.Pos(cx, cy, z_plate_top + 1.6) * b3d.Box(p.NO34_BEZEL_L, p.NO34_BEZEL_W, 3.2)
-    body = b3d.Pos(cx, cy, z_plate_top - 5.25) * b3d.Box(p.NO34_BODY_L, p.NO34_BODY_W, p.NO34_BODY_H)
-    return _color_part(b3d.Compound(children=[bezel, body]), "NO34_rocker_switch_KCD11", (0.85, 0.15, 0.15))
+    z_bot = z_plate_top - p.EXO_FLOOR_T
+    bx, by, bz = p.SW_ETEN_BODY_SIZE
+    lx, ly, lz = p.SW_ETEN_LUG_SIZE
+    parts: list[b3d.Shape] = []
+
+    bushing = b3d.Pos(cx, cy, (z_bot - p.SW_ETEN_BACKNUT_T + z_plate_top + 4.5) / 2.0) * b3d.Cylinder(
+        radius=p.SW_ETEN_BUSHING_D / 2.0,
+        height=(z_plate_top + 4.5) - (z_bot - p.SW_ETEN_BACKNUT_T),
+    )
+    parts.append(_color_part(bushing, "eten1021_bushing_m12", (0.78, 0.80, 0.84)))
+
+    with b3d.BuildPart() as bp_nut_top:
+        with b3d.BuildSketch(b3d.Plane.XY.offset(z_plate_top)):
+            with b3d.Locations((cx, cy)):
+                b3d.RegularPolygon(radius=p.SW_ETEN_NUT_AF / math.sqrt(3.0), side_count=6)
+                b3d.Circle(radius=p.SW_ETEN_BUSHING_D / 2.0, mode=b3d.Mode.SUBTRACT)
+        b3d.extrude(amount=p.SW_ETEN_NUT_T)
+    parts.append(_color_part(bp_nut_top.part, "eten1021_hex_nut_top", (0.80, 0.82, 0.86)))
+
+    with b3d.BuildPart() as bp_nut_bot:
+        with b3d.BuildSketch(b3d.Plane.XY.offset(z_bot - p.SW_ETEN_BACKNUT_T)):
+            with b3d.Locations((cx, cy)):
+                b3d.RegularPolygon(radius=p.SW_ETEN_NUT_AF / math.sqrt(3.0), side_count=6)
+                b3d.Circle(radius=p.SW_ETEN_BUSHING_D / 2.0, mode=b3d.Mode.SUBTRACT)
+        b3d.extrude(amount=p.SW_ETEN_BACKNUT_T)
+    parts.append(_color_part(bp_nut_bot.part, "eten1021_locknut_bot", (0.80, 0.82, 0.86)))
+
+    lever = b3d.Pos(cx, cy, z_plate_top + p.SW_ETEN_NUT_T + p.SW_ETEN_LEVER_H / 2.0) * b3d.Cylinder(
+        radius=p.SW_ETEN_LEVER_D / 2.0, height=p.SW_ETEN_LEVER_H
+    )
+    parts.append(_color_part(lever, "eten1021_bat_lever", (0.84, 0.86, 0.90)))
+
+    z_body_top = z_bot - p.SW_ETEN_BACKNUT_T
+    body = b3d.Pos(cx, cy, z_body_top - bz / 2.0) * b3d.Box(bx, by, bz)
+    parts.append(_color_part(body, "eten1021_body", (0.68, 0.22, 0.16)))
+
+    z_lug_ctr = z_body_top - bz - lz / 2.0
+    for sx in (-1.0, 1.0):
+        lug = b3d.Pos(cx + sx * p.SW_ETEN_LUG_DX, cy, z_lug_ctr) * b3d.Box(lx, ly, lz)
+        parts.append(_color_part(lug, f"eten1021_screw_lug_{'in' if sx < 0 else 'out'}", (0.82, 0.68, 0.26)))
+
+    return _color_part(b3d.Compound(children=parts), "ETEN1021_toggle_switch_15A", (0.68, 0.22, 0.16))
 
 
 def make_stock_kit_assembly(steer_deg: float = 0.0) -> b3d.Compound:
-    """Assemble calibrated stock NO. 1-NO. 34 kit reference (flat metal NO. 1 + acrylic NO. 2)."""
+    """Assemble calibrated stock NO. 1 kit reference (flat metal NO. 1 + stock hardware).
+
+    Stock NO. 2 acrylic plate was discarded (2026-12-02) and is omitted.
+    v2 replaces the extra 3.0 mm stack height using 6x printable 3.0 mm
+    PETG shim washers (exo_no23_shim_3mm, Z 51..54) above the 6x NO. 23
+    standoffs (which live in make_full_amr_assembly via make_exo_electronics_refs).
+    """
     children: list[b3d.Shape] = [
         make_stock_metal_base_no1(z_offset=p.NO1_Z_BOT),
-        make_stock_acrylic_plate_no2(z_offset=p.NO2_Z_BOT),
-        # Switch solid at NO34_SWITCH_SOLID_CENTER (32.58, -36.9), 0.1 mm toward
-        # +Y inside its cutout (cutout centre (32.58, -37.0)); see params.py.
-        make_rocker_switch_no34(p.NO34_SWITCH_SOLID_CENTER[0], p.NO34_SWITCH_SOLID_CENTER[1], p.NO2_Z_BOT + p.NO2_THICKNESS),
     ]
-    # 10x NO.23 standoffs on the NO.1 hole lists (was 8, with (35, +/-42.0)
-    # 2.0 mm off the NO.1 rear holes and the (-13.0, +/-44.0) pair missing).
-    standoff_coords = p.REAR_BULKHEAD_HOLES + p.MID_OUTBOARD_HOLES + p.FRONT_BULKHEAD_HOLES
+    # 6x NO.23 standoffs at the mid/front mount holes, 30.0 mm tall (NO1_Z_TOP 21.0 to Z 51.0).
+    standoff_coords = p.MID_OUTBOARD_HOLES + p.FRONT_BULKHEAD_HOLES
     for i, (sx, sy) in enumerate(standoff_coords):
-        z0 = p.NO1_Z_TOP + (p.MOTOR_BRACKET_FLANGE_H if abs(sx - 35.0) < 0.1 else 0.0)
-        h = p.NO2_Z_BOT - z0
-        children.append(make_hex_standoff_no23(sx, sy, z0, h, f"NO23_brass_standoff_{i}"))
+        children.append(
+            make_hex_standoff_no23(sx, sy, p.NO1_Z_TOP, p.NO23_STANDOFF_STOCK_H, f"NO23_brass_standoff_{i}")
+        )
 
     children.extend(make_stock_hardware_refs(steer_deg=steer_deg).values())
     return b3d.Compound(label="stock_kit_assembly", children=children)

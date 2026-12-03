@@ -40,8 +40,8 @@ def make_camera_v2_mount(z_offset: float = 0.0) -> b3d.Part:
     base_x0 = 108.0
     base_x1 = wall_x0 + wall_t                          # 135.5 mm
     base_half_y = 28.0
-    wall_half_y = 15.0
-    wall_h = p.PICAM_PCB_Z_BOT_LOCAL + p.PICAM_PCB_H + 1.64   # 31.5 mm -> Z_world = 126.5 mm (95.0 + 31.5, < 130.5 crown)
+    wall_half_y = p.PICAM_WALL_HALF_Y
+    wall_h = p.PICAM_PCB_Z_BOT_LOCAL + p.PICAM_PCB_H + 1.64   # 31.5 mm -> Z_world = 129.5 mm (98.0 + 31.5, < 133.5 crown)
 
     with b3d.BuildPart() as bp:
         # 1. Flat 3.0 mm base flange bolted to CAM_BAY_REAR_M3 & CAM_BAY_FRONT_M3
@@ -60,13 +60,17 @@ def make_camera_v2_mount(z_offset: float = 0.0) -> b3d.Part:
                 b3d.Rectangle(wall_t, 2.0 * wall_half_y)
         b3d.extrude(amount=wall_h - 3.0)
 
-        # 3. 2x 45-deg triangular side gussets (clear of M2 nuts & front M3 heads)
+        # 3. 2x 45-deg triangular side gussets (inside +/-14.2 faceplate, lowered for M2 nut-driver clearance)
         for sy in (-1.0, 1.0):
-            y_hi = 14.2 if sy > 0 else -11.5
+            y_hi = p.PICAM_WALL_HALF_Y if sy > 0 else -(p.PICAM_WALL_HALF_Y - 2.7)
             gus_plane = b3d.Plane(origin=(0.0, y_hi, 0.0), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
             with b3d.BuildSketch(gus_plane):
                 b3d.Polygon(
-                    [(wall_x0 - 10.0, 3.0), (wall_x0, 3.0), (wall_x0, 13.0)],
+                    [
+                        (wall_x0 - (p.PICAM_GUSSET_Z_TOP - 3.0), 3.0),
+                        (wall_x0, 3.0),
+                        (wall_x0, p.PICAM_GUSSET_Z_TOP),
+                    ],
                     align=None,
                 )
             b3d.extrude(amount=2.7)
@@ -118,7 +122,7 @@ def make_realsense_d435i_mount(z_offset: float = 0.0) -> b3d.Part:
     wall_x0 = p.D435_X_BACK - 3.0                       # 115.5 mm
     wall_x1 = p.D435_X_BACK                             # 118.5 mm
     half_y = 28.5
-    wall_h = 19.5                                       # Z_world = 95.0..114.5 (95.0 + 19.5; rear M3 at Z_local = 12.5)
+    wall_h = 19.5                                       # Z_world = 98.0..117.5 (rear M3 at Z_local = 12.5)
 
     with b3d.BuildPart() as bp:
         with b3d.BuildSketch():

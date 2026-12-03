@@ -7,15 +7,18 @@
   <xacro:arg name="use_mesh" default="true"/>
   <xacro:arg name="mesh_prefix" default="package://amr_description/meshes"/>
   <xacro:arg name="loaded_stack" default="true"/>
+  <xacro:arg name="camera_mode" default="pi_cam_v2"/> <!-- pi_cam_v2 | realsense_d435i -->
   <xacro:arg name="include_gazebo" default="true"/>
   <xacro:arg name="controllers_file" default="$(find amr_description)/config/amr_controllers.yaml"/>
   <xacro:arg name="lidar_yaw" default="0.0"/>
+  <xacro:arg name="imu_yaw" default="${-pi/2}"/>
 
   <!-- ======================================================================= -->
   <!-- Physical & Kinematic Properties (SI units: meters, kilograms, radians)  -->
-  <!-- Calibrated from docs/chassis/chassis_dimensions_and_specs.jpg           -->
-  <!-- Loaded 4-deck stack = 1.520 kg; unloaded Deck 0 base = 0.605 kg         -->
+  <!-- Calibrated from v3.1 Cleanup Sculpted Exo-Cage CAD (cad/src/params.py)  -->
+  <!-- Loaded v3.1 stack = 1.440 kg (incl. 0.170 kg lidar + wheels); base = 0.640 kg -->
   <!-- ======================================================================= -->
+  <xacro:property name="is_d435i"            value="${'$(arg camera_mode)' == 'realsense_d435i'}"/>
   <xacro:property name="wheel_radius"        value="0.0325"/>
   <xacro:property name="wheel_width"         value="0.02715"/> <!-- (182 - 127.7)/2 mm -->
   <xacro:property name="wheelbase"           value="0.1370"/>
@@ -195,50 +198,128 @@
   </joint>
 
   <link name="base_link">
-    <!-- Loaded 4-Deck Stack (1.520 kg total incl. 0.170 kg lidar_body_link) vs Unloaded Deck 0 (0.605 kg) -->
+    <!-- Loaded v3.1 Exo-Cage (1.440 kg total incl. 0.170 kg lidar + wheels) vs Unloaded NO. 1 base (0.640 kg) -->
     <!-- Explicit parallel-axis composite inertia tensors -->
     <xacro:if value="$(arg loaded_stack)">
       <inertial>
-        <origin xyz="0.0535 0.0 0.0378" rpy="0 0 0"/>
-        <mass value="1.130"/>
-        <inertia ixx="0.00320" ixy="0.0" ixz="0.00049"
-                 iyy="0.00520" iyz="0.0" izz="0.00394"/>
+        <origin xyz="0.0560 0.0 0.0320" rpy="0 0 0"/>
+        <mass value="1.180"/>
+        <inertia ixx="0.00295" ixy="0.0" ixz="0.00042"
+                 iyy="0.00485" iyz="0.0" izz="0.00385"/>
       </inertial>
     </xacro:if>
     <xacro:unless value="$(arg loaded_stack)">
       <inertial>
-        <origin xyz="0.065 0.0 0.002" rpy="0 0 0"/>
-        <mass value="0.385"/>
-        <inertia ixx="0.00043" ixy="0.0" ixz="0.0"
-                 iyy="0.00193" iyz="0.0" izz="0.00230"/>
+        <origin xyz="0.0620 0.0 0.0020" rpy="0 0 0"/>
+        <mass value="0.420"/>
+        <inertia ixx="0.00046" ixy="0.0" ixz="0.0"
+                 iyy="0.00205" iyz="0.0" izz="0.00245"/>
       </inertial>
     </xacro:unless>
 
-    <!-- Custom Deck 0 base plate (STL mesh or tapered box fallback) -->
+    <!-- v3.1 Exo-Cage STL meshes (stock steel NO. 1 + printable PETG enclosure) or box fallbacks -->
     <xacro:if value="$(arg use_mesh)">
       <visual>
         <origin xyz="0.0 0.0 ${plate_z_offset}" rpy="0 0 0"/>
         <geometry>
-          <mesh filename="$(arg mesh_prefix)/base_chassis_plate.stl" scale="0.001 0.001 0.001"/>
+          <mesh filename="$(arg mesh_prefix)/stock_metal_base_no1.stl" scale="0.001 0.001 0.001"/>
         </geometry>
-        <material name="petg_orange"/>
+        <material name="metal_grey"/>
       </visual>
+      <xacro:if value="$(arg loaded_stack)">
+        <visual>
+          <origin xyz="0.0 0.0 0.0265" rpy="0 0 0"/>
+          <geometry>
+            <mesh filename="$(arg mesh_prefix)/exo_lower_tub.stl" scale="0.001 0.001 0.001"/>
+          </geometry>
+          <material name="petg_orange"/>
+        </visual>
+        <visual>
+          <origin xyz="0.0 0.0 0.0695" rpy="0 0 0"/>
+          <geometry>
+            <mesh filename="$(arg mesh_prefix)/exo_upper_deck.stl" scale="0.001 0.001 0.001"/>
+          </geometry>
+          <material name="petg_orange"/>
+        </visual>
+        <xacro:if value="${is_d435i}">
+          <visual>
+            <origin xyz="0.0 0.0 0.0725" rpy="0 0 0"/>
+            <geometry>
+              <mesh filename="$(arg mesh_prefix)/realsense_d435i_mount.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <material name="petg_orange"/>
+          </visual>
+        </xacro:if>
+        <xacro:unless value="${is_d435i}">
+          <visual>
+            <origin xyz="0.0 0.0 0.0725" rpy="0 0 0"/>
+            <geometry>
+              <mesh filename="$(arg mesh_prefix)/camera_v2_mount.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <material name="petg_orange"/>
+          </visual>
+        </xacro:unless>
+        <visual>
+          <origin xyz="0.0 0.0 0.1080" rpy="0 0 0"/>
+          <geometry>
+            <mesh filename="$(arg mesh_prefix)/exo_lidar_crown.stl" scale="0.001 0.001 0.001"/>
+          </geometry>
+          <material name="petg_orange"/>
+        </visual>
+      </xacro:if>
     </xacro:if>
     <xacro:unless value="$(arg use_mesh)">
       <visual>
-        <origin xyz="0.0365 0.0 ${plate_z_offset + 0.0035}" rpy="0 0 0"/>
+        <origin xyz="0.0410 0.0 -0.0125" rpy="0 0 0"/>
         <geometry>
-          <box size="0.109 0.104 0.007"/>
+          <box size="0.118 0.104 0.002"/>
         </geometry>
-        <material name="petg_orange"/>
+        <material name="metal_grey"/>
       </visual>
       <visual>
-        <origin xyz="0.1155 0.0 ${plate_z_offset + 0.0035}" rpy="0 0 0"/>
+        <origin xyz="0.1300 0.0 -0.0125" rpy="0 0 0"/>
         <geometry>
-          <box size="0.049 0.070 0.007"/>
+          <box size="0.060 0.048 0.002"/>
         </geometry>
-        <material name="petg_orange"/>
+        <material name="metal_grey"/>
       </visual>
+      <xacro:if value="$(arg loaded_stack)">
+        <visual>
+          <origin xyz="0.0020 0.0 0.0480" rpy="0 0 0"/>
+          <geometry>
+            <box size="0.065 0.110 0.043"/>
+          </geometry>
+          <material name="petg_orange"/>
+        </visual>
+        <visual>
+          <origin xyz="0.0650 0.0 0.0480" rpy="0 0 0"/>
+          <geometry>
+            <box size="0.061 0.149 0.043"/>
+          </geometry>
+          <material name="petg_orange"/>
+        </visual>
+        <visual>
+          <origin xyz="0.1100 0.0 0.0480" rpy="0 0 0"/>
+          <geometry>
+            <box size="0.029 0.0726 0.043"/>
+          </geometry>
+          <material name="petg_orange"/>
+        </visual>
+        <visual>
+          <origin xyz="0.0645 0.0 0.08875" rpy="0 0 0"/>
+          <geometry>
+            <box size="0.149 0.121 0.0385"/>
+          </geometry>
+          <material name="petg_orange"/>
+        </visual>
+        <visual>
+          <origin xyz="0.0470 0.0 0.1095" rpy="0 0 0"/>
+          <geometry>
+            <box size="0.114 0.120 0.003"/>
+          </geometry>
+          <material name="petg_orange"/>
+        </visual>
+      </xacro:if>
     </xacro:unless>
 
     <!-- Front foam bumper (3 mm carrier tongue under linkage + 14 mm forward blade) -->
@@ -257,100 +338,81 @@
       <material name="foam_dark"/>
     </visual>
 
-    <!-- Dual rear DC geared motors (Ø27.5 x 42.4 mm, centered at Z_ground = 37.0 mm) -->
+    <!-- Dual rear RS365 motors (Ø27.5 x 32.4 mm can, X = 15.12 mm, Z_ground = 39.35 mm) -->
     <visual>
-      <origin xyz="0.011 0.0278 0.0045" rpy="${pi/2} 0 0"/>
+      <origin xyz="0.01512 0.0328 0.00685" rpy="${pi/2} 0 0"/>
       <geometry>
-        <cylinder radius="0.01375" length="0.0424"/>
+        <cylinder radius="0.01375" length="0.0324"/>
       </geometry>
       <material name="metal_grey"/>
     </visual>
     <visual>
-      <origin xyz="0.011 -0.0278 0.0045" rpy="${pi/2} 0 0"/>
+      <origin xyz="0.01512 -0.0328 0.00685" rpy="${pi/2} 0 0"/>
       <geometry>
-        <cylinder radius="0.01375" length="0.0424"/>
+        <cylinder radius="0.01375" length="0.0324"/>
       </geometry>
       <material name="metal_grey"/>
     </visual>
 
-    <!-- Horizontal lay-down steering servo (41 x 40 x 20 mm, X in [99.5, 140.5], Z_ground 28..48 mm) -->
+    <!-- Horizontal MG996R steering servo (41 x 40 x 20 mm, X in [84.5, 125.5], Z_ground = 22.5..42.5 mm) -->
     <visual>
-      <origin xyz="0.120 0.0 0.0055" rpy="0 0 0"/>
+      <origin xyz="0.1050 0.0 0.0000" rpy="0 0 0"/>
       <geometry>
         <box size="0.041 0.040 0.020"/>
       </geometry>
       <material name="servo_charcoal"/>
     </visual>
 
-    <!-- Upper-stack visual geometry when loaded_stack=true (Deck 1, Deck 2, Jetson, Camera, Deck 3) -->
+    <!-- Reference battery, Jetson Nano 2GB & camera body visuals when loaded_stack=true -->
     <xacro:if value="$(arg loaded_stack)">
-      <!-- 3S 18650 battery pack (Z_ground = 22.2..41.2 mm) -->
+      <!-- 3S 18650 battery pack (55.0 x 70.0 x 22.0 mm, X in [29.2, 84.2], Z_ground = 21..43 mm) -->
       <visual>
-        <origin xyz="0.058 0.0 -0.0008" rpy="0 0 0"/>
+        <origin xyz="0.0567 0.0 -0.0005" rpy="0 0 0"/>
         <geometry>
-          <box size="0.058 0.070 0.019"/>
+          <box size="0.055 0.070 0.022"/>
         </geometry>
         <material name="battery_blue"/>
       </visual>
-      <!-- Deck 1 plate (Z_ground = 66..69 mm) + electronics core (Z_ground = 69..97 mm) -->
+      <!-- NVIDIA Jetson Nano 2GB (80 x 100 x 28.5 mm on 4 mm M2.5 standoffs, Z_ground = 109..137.5 mm) -->
       <visual>
-        <origin xyz="0.043 0.0 0.0350" rpy="0 0 0"/>
+        <origin xyz="0.0580 0.0 0.09075" rpy="0 0 0"/>
         <geometry>
-          <box size="0.140 0.104 0.003"/>
-        </geometry>
-        <material name="petg_orange"/>
-      </visual>
-      <visual>
-        <origin xyz="0.043 0.0 0.0505" rpy="0 0 0"/>
-        <geometry>
-          <box size="0.110 0.085 0.028"/>
-        </geometry>
-        <material name="foam_dark"/>
-      </visual>
-      <!-- Deck 2 plate (Z_ground = 109..112 mm) + Jetson Nano 2GB (80 x 100 x 29 mm on 5 mm M2.5 standoffs, Z = 117..146 mm) -->
-      <visual>
-        <origin xyz="0.043 0.0 0.0780" rpy="0 0 0"/>
-        <geometry>
-          <box size="0.140 0.104 0.003"/>
-        </geometry>
-        <material name="petg_orange"/>
-      </visual>
-      <visual>
-        <origin xyz="0.043 0.0 0.0990" rpy="0 0 0"/>
-        <geometry>
-          <box size="0.080 0.100 0.029"/>
+          <box size="0.080 0.100 0.0285"/>
         </geometry>
         <material name="servo_charcoal"/>
       </visual>
-      <!-- RPi Camera V2 on Deck 2 front edge (Z_ground = 112..136 mm) -->
-      <visual>
-        <origin xyz="0.118 0.0 0.0915" rpy="0 0 0"/>
-        <geometry>
-          <box size="0.016 0.025 0.024"/>
-        </geometry>
-        <material name="lidar_dark"/>
-      </visual>
-      <!-- Deck 3 LiDAR bridge plate (140 x 104 x 3 mm, Z_ground = 152..155 mm) -->
-      <visual>
-        <origin xyz="0.043 0.0 0.1210" rpy="0 0 0"/>
-        <geometry>
-          <box size="0.140 0.104 0.003"/>
-        </geometry>
-        <material name="petg_orange"/>
-      </visual>
+      <!-- Forward Camera Nose (RealSense D435i or RPi Camera V2) -->
+      <xacro:if value="${is_d435i}">
+        <visual>
+          <origin xyz="0.1310 0.0 0.0850" rpy="0 0 0"/>
+          <geometry>
+            <box size="0.025 0.090 0.025"/>
+          </geometry>
+          <material name="metal_grey"/>
+        </visual>
+      </xacro:if>
+      <xacro:unless value="${is_d435i}">
+        <visual>
+          <origin xyz="0.1391 0.0 0.09043" rpy="0 0 0"/>
+          <geometry>
+            <box size="0.008 0.025 0.02386"/>
+          </geometry>
+          <material name="lidar_dark"/>
+        </visual>
+      </xacro:unless>
     </xacro:if>
 
-    <!-- Collision: tapered two-box chassis plate (clears steered front wheels at +/-0.44 rad) -->
+    <!-- Collision: tapered NO. 1 plate + bumper + motors + servo (clears rear tires & steered front tires at +/-0.44 rad) -->
     <collision>
-      <origin xyz="0.0365 0.0 ${plate_z_offset + 0.0035}" rpy="0 0 0"/>
+      <origin xyz="0.0410 0.0 -0.0125" rpy="0 0 0"/>
       <geometry>
-        <box size="0.109 0.104 0.007"/>
+        <box size="0.118 0.104 0.002"/>
       </geometry>
     </collision>
     <collision>
-      <origin xyz="0.1155 0.0 ${plate_z_offset + 0.0035}" rpy="0 0 0"/>
+      <origin xyz="0.1300 0.0 -0.0125" rpy="0 0 0"/>
       <geometry>
-        <box size="0.049 0.070 0.007"/>
+        <box size="0.060 0.048 0.002"/>
       </geometry>
     </collision>
 
@@ -368,44 +430,72 @@
       </geometry>
     </collision>
 
-    <!-- Collision: raised front steering servo + brackets (Z_ground = 26..50 mm) & rear motors (Z_ground = 23..51 mm) -->
+    <!-- Collision: rear RS365 motors (Z_ground = 25.6..53.1 mm) & front steering servo (Z_ground = 22.5..42.5 mm) -->
     <collision>
-      <origin xyz="0.120 0.0 0.0055" rpy="0 0 0"/>
+      <origin xyz="0.01512 0.0 0.00685" rpy="0 0 0"/>
       <geometry>
-        <box size="0.041 0.059 0.024"/>
+        <box size="0.028 0.098 0.0275"/>
       </geometry>
     </collision>
     <collision>
-      <origin xyz="0.011 0.0 0.0045" rpy="0 0 0"/>
+      <origin xyz="0.1050 0.0 0.0000" rpy="0 0 0"/>
       <geometry>
-        <box size="0.028 0.098 0.028"/>
+        <box size="0.041 0.048 0.020"/>
       </geometry>
     </collision>
 
-    <!-- Collision: lower battery/electronics + Deck 1/2/Jetson + forward camera + Deck 3 bridge when loaded_stack=true -->
+    <!-- Collision: v3.1 battery + exo_lower_tub (3 X bands) + exo_upper_deck + camera nose + exo_lidar_crown when loaded_stack=true -->
     <xacro:if value="$(arg loaded_stack)">
       <collision>
-        <origin xyz="0.043 0.0 0.0140" rpy="0 0 0"/>
+        <origin xyz="0.0567 0.0 -0.0005" rpy="0 0 0"/>
         <geometry>
-          <box size="0.110 0.072 0.042"/>
+          <box size="0.055 0.070 0.022"/>
         </geometry>
       </collision>
       <collision>
-        <origin xyz="0.043 0.0 0.0755" rpy="0 0 0"/>
+        <origin xyz="0.0020 0.0 0.0480" rpy="0 0 0"/>
         <geometry>
-          <box size="0.140 0.104 0.078"/>
+          <box size="0.065 0.110 0.043"/>
         </geometry>
       </collision>
       <collision>
-        <origin xyz="0.1195 0.0 0.0915" rpy="0 0 0"/>
+        <origin xyz="0.0650 0.0 0.0480" rpy="0 0 0"/>
         <geometry>
-          <box size="0.013 0.026 0.024"/>
+          <box size="0.061 0.149 0.043"/>
         </geometry>
       </collision>
       <collision>
-        <origin xyz="0.043 0.0 0.1210" rpy="0 0 0"/>
+        <origin xyz="0.1100 0.0 0.0480" rpy="0 0 0"/>
         <geometry>
-          <box size="0.140 0.104 0.006"/>
+          <box size="0.029 0.0726 0.043"/>
+        </geometry>
+      </collision>
+      <collision>
+        <origin xyz="0.0645 0.0 0.08875" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.149 0.121 0.0385"/>
+        </geometry>
+      </collision>
+      <xacro:if value="${is_d435i}">
+        <collision>
+          <origin xyz="0.1310 0.0 0.0850" rpy="0 0 0"/>
+          <geometry>
+            <box size="0.025 0.090 0.025"/>
+          </geometry>
+        </collision>
+      </xacro:if>
+      <xacro:unless value="${is_d435i}">
+        <collision>
+          <origin xyz="0.1400 0.0 0.0905" rpy="0 0 0"/>
+          <geometry>
+            <box size="0.012 0.028 0.028"/>
+          </geometry>
+        </collision>
+      </xacro:unless>
+      <collision>
+        <origin xyz="0.0470 0.0 0.1095" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.114 0.120 0.003"/>
         </geometry>
       </collision>
     </xacro:if>
@@ -419,39 +509,44 @@
   <xacro:front_steered_wheel side="right" reflect="-1"/>
 
   <!-- ======================================================================= -->
-  <!-- Upper Deck & Sensor Frames (REP-103 / REP-105, uniform 40 mm standoffs) -->
+  <!-- v3.1 Exo-Cage Deck & Sensor Frames (REP-103 / REP-105, 0.00 mm CAD sync) -->
   <!-- ======================================================================= -->
   <xacro:if value="$(arg loaded_stack)">
-    <!-- Deck 1 Mounting Reference Frame (40 mm standoffs above 7 mm bosses -> Z_ground = 66 mm) -->
+    <!-- Deck 1 exo_lower_tub Floor Top Reference Frame (Z_ground = 62.0 mm) -->
     <link name="deck1_mount_link"/>
     <joint name="deck1_mount_joint" type="fixed">
       <parent link="base_link"/>
       <child link="deck1_mount_link"/>
-      <origin xyz="0.043 0.0 ${plate_z_offset + 0.047}" rpy="0 0 0"/>
+      <origin xyz="0.0 0.0 0.0295" rpy="0 0 0"/>
     </joint>
 
-    <!-- MPU6050 IMU Frame on Deck 1 (Z_ground = 77 mm) -->
+    <!-- MPU6050 (GY-521) IMU Frame on exo_lower_tub (world: 0.0780, -0.0145, 0.0688; rotated 90 deg CW -> header +Y) -->
     <link name="imu_link"/>
     <joint name="imu_joint" type="fixed">
       <parent link="deck1_mount_link"/>
       <child link="imu_link"/>
-      <origin xyz="0.0 0.0 0.011" rpy="0 0 0"/>
+      <origin xyz="0.0780 -0.0145 0.0068" rpy="0 0 $(arg imu_yaw)"/>
     </joint>
 
-    <!-- Deck 2 Mounting Reference Frame (3 mm plate + 40 mm standoffs -> Z_ground = 109 mm) -->
+    <!-- Deck 2 exo_upper_deck Floor Top Reference Frame (Z_ground = 105.0 mm) -->
     <link name="deck2_mount_link"/>
     <joint name="deck2_mount_joint" type="fixed">
       <parent link="deck1_mount_link"/>
       <child link="deck2_mount_link"/>
-      <origin xyz="0.0 0.0 0.043" rpy="0 0 0"/>
+      <origin xyz="0.0 0.0 0.0430" rpy="0 0 0"/>
     </joint>
 
-    <!-- Raspberry Pi Camera V2 (IMX219) on Deck 2 Front Edge (X_base = 0.125 m, Z_ground = 124 mm) -->
+    <!-- Forward Camera Frame on exo_upper_deck Nose (RealSense D435i: Z_ground 117.5 mm; Pi Cam V2: Z_ground 125.4 mm) -->
     <link name="camera_link"/>
     <joint name="camera_joint" type="fixed">
       <parent link="deck2_mount_link"/>
       <child link="camera_link"/>
-      <origin xyz="0.082 0.0 0.015" rpy="0 0 0"/>
+      <xacro:if value="${is_d435i}">
+        <origin xyz="0.1435 0.0 0.0125" rpy="0 0 0"/>
+      </xacro:if>
+      <xacro:unless value="${is_d435i}">
+        <origin xyz="0.1444 0.0 0.0204" rpy="0 0 0"/>
+      </xacro:unless>
     </joint>
 
     <link name="camera_optical_frame"/>
@@ -461,44 +556,44 @@
       <origin xyz="0.0 0.0 0.0" rpy="${-pi/2} 0 ${-pi/2}"/>
     </joint>
 
-    <!-- Deck 3 LiDAR Bridge Frame (3 mm plate + 40 mm standoffs -> Z_ground = 152 mm) -->
+    <!-- Deck 3 exo_lidar_crown Top Reference Frame (Z_ground = 143.5 mm) -->
     <link name="deck3_mount_link"/>
     <joint name="deck3_mount_joint" type="fixed">
       <parent link="deck2_mount_link"/>
       <child link="deck3_mount_link"/>
-      <origin xyz="0.0 0.0 0.043" rpy="0 0 0"/>
+      <origin xyz="0.0 0.0 0.0385" rpy="0 0 0"/>
     </joint>
 
-    <!-- SLAMTEC RPLIDAR A1M8 Scan Frame (3 mm plate + 15 mm M2.5 risers + 24 mm plane -> Z_ground = 194 mm) -->
+    <!-- SLAMTEC RPLIDAR A1M8-R5 Scan Frame (world: 0.0580, 0.0, 0.1925; crown top + 49.0 mm) -->
     <link name="laser_frame"/>
     <joint name="laser_joint" type="fixed">
       <parent link="deck3_mount_link"/>
       <child link="laser_frame"/>
-      <origin xyz="0.0 0.0 0.042" rpy="0 0 $(arg lidar_yaw)"/>
+      <origin xyz="0.0580 0.0 0.0490" rpy="0 0 $(arg lidar_yaw)"/>
     </joint>
 
-    <!-- Rotating RPLIDAR A1M8 Physical Body (rotates with lidar_yaw around laser_frame) -->
+    <!-- Rotating RPLIDAR A1M8-R5 Physical Body (Z_ground = 144.5..198.5 mm, +1.0 mm clear above crown collision) -->
     <link name="lidar_body_link">
-      <xacro:box_inertia m="0.170" x="0.097" y="0.070" z="0.051" xyz="-0.013 0.0 -0.0195"/>
+      <xacro:box_inertia m="0.170" x="0.097" y="0.070" z="0.055" xyz="-0.013 0.0 -0.0215"/>
       <visual>
-        <origin xyz="0.0 0.0 -0.0085" rpy="0 0 0"/>
+        <origin xyz="0.0 0.0 -0.00625" rpy="0 0 0"/>
         <geometry>
-          <cylinder radius="0.035" length="0.029"/>
+          <cylinder radius="0.035" length="0.0245"/>
         </geometry>
         <material name="lidar_dark"/>
       </visual>
       <visual>
-        <origin xyz="-0.036 0.0 -0.0270" rpy="0 0 0"/>
+        <origin xyz="-0.022 0.0 -0.03175" rpy="0 0 0"/>
         <geometry>
-          <box size="0.051 0.044 0.036"/>
+          <box size="0.082 0.060 0.0305"/>
         </geometry>
         <material name="lidar_dark"/>
       </visual>
-      <!-- Collision trimmed above Deck 3 collision top (Z_ground = 157..200 mm, +0.5 mm clearance) -->
+      <!-- Collision trimmed above exo_lidar_crown collision top (Z_ground = 144.5..198.5 mm, +1.0 mm clearance) -->
       <collision>
-        <origin xyz="-0.013 0.0 -0.0155" rpy="0 0 0"/>
+        <origin xyz="-0.013 0.0 -0.0210" rpy="0 0 0"/>
         <geometry>
-          <box size="0.097 0.070 0.043"/>
+          <box size="0.097 0.070 0.054"/>
         </geometry>
       </collision>
     </link>
@@ -634,24 +729,46 @@
       </gazebo>
 
       <gazebo reference="camera_link">
-        <sensor name="rpi_camera_v2" type="camera">
-          <always_on>true</always_on>
-          <update_rate>30</update_rate>
-          <topic>/camera/image_raw</topic>
-          <gz_frame_id>camera_optical_frame</gz_frame_id>
-          <camera>
-            <horizontal_fov>1.085</horizontal_fov>
-            <image>
-              <width>640</width>
-              <height>480</height>
-              <format>R8G8B8</format>
-            </image>
-            <clip>
-              <near>0.05</near>
-              <far>20.0</far>
-            </clip>
-          </camera>
-        </sensor>
+        <xacro:if value="${is_d435i}">
+          <sensor name="realsense_d435i" type="rgbd_camera">
+            <always_on>true</always_on>
+            <update_rate>30</update_rate>
+            <topic>/camera/image_raw</topic>
+            <gz_frame_id>camera_optical_frame</gz_frame_id>
+            <camera>
+              <horizontal_fov>1.518</horizontal_fov>
+              <image>
+                <width>1280</width>
+                <height>720</height>
+                <format>R8G8B8</format>
+              </image>
+              <clip>
+                <near>0.10</near>
+                <far>10.0</far>
+              </clip>
+            </camera>
+          </sensor>
+        </xacro:if>
+        <xacro:unless value="${is_d435i}">
+          <sensor name="rpi_camera_v2" type="camera">
+            <always_on>true</always_on>
+            <update_rate>30</update_rate>
+            <topic>/camera/image_raw</topic>
+            <gz_frame_id>camera_optical_frame</gz_frame_id>
+            <camera>
+              <horizontal_fov>1.085</horizontal_fov>
+              <image>
+                <width>640</width>
+                <height>480</height>
+                <format>R8G8B8</format>
+              </image>
+              <clip>
+                <near>0.05</near>
+                <far>20.0</far>
+              </clip>
+            </camera>
+          </sensor>
+        </xacro:unless>
       </gazebo>
     </xacro:if>
   </xacro:if>

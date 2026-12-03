@@ -15,28 +15,30 @@ hard-coded twice. Run inside Docker (amr-build123d-mcp:latest):
 
 Outputs (all uncommitted, test-only):
   cad/stl/fit_test/fit_test_<name>.stl   one STL per piece (for validation)
-  cad/3mf/fit_test_plate.3mf             ONE plain 3MF, all 8 pieces on one
+  cad/3mf/fit_test_plate.3mf             ONE plain 3MF, all 11 pieces on one
                                          180x180 mm plate (geometry only --
                                          the core 3MF spec carries no slicer
                                          settings)
   cad/3mf/fit_test_plate_bambu.3mf       ONE Bambu Studio project 3MF: same
                                          plate + Metadata/project_settings.config
-                                         with the PETG R3D settings preset.
+                                         with the PETG R3D settings preset
+                                         plus per-object 4 mm outer brims on
+                                         fit_test_stack & fit_test_spacer.
                                          Uses Bambu Studio 2.x key names
                                          (wall_loops, top_shell_layers,
                                          bottom_shell_layers) with an expanded
-                                         ~95-key config, but is still NOT
-                                         verified to open in Bambu Studio (no
-                                         Studio on this server); if Studio
-                                         rejects the config it still loads the
-                                         geometry -- apply the settings from
-                                         docs/FIT_TEST.md.
+                                         config, but is still NOT verified to
+                                         open in Bambu Studio (no Studio on
+                                         this server); if Studio rejects the
+                                         config it still loads the geometry --
+                                         apply the settings from docs/FIT_TEST.md.
 
-Print settings (docs/FIT_TEST.md): PETG R3D, single colour, 0.3 mm layer,
-10% gyroid infill, 2 wall loops, 3 top / 3 bottom shell layers, no support,
-nozzle 250 C, bed 70 C (Bambu Generic PETG @BBL A1M baseline is 255 C /
-70 C; 250 C is the top of the 240-250 C range for R3D PETG - if your
-spool states a different range, follow the spool).
+Print settings (docs/FIT_TEST.md): PETG R3D, single colour, 0.20 mm layer
+(0.20 mm initial layer), 10% gyroid infill, 2 wall loops, Arachne wall
+generator, 4 top / 4 bottom shell layers, no support, outer_only 4 mm brim on
+fit_test_stack and fit_test_spacer, nozzle 250 C, bed 70 C (Bambu Generic
+PETG @BBL A1M baseline is 255 C / 70 C; 250 C is the top of the 240-250 C
+range for R3D PETG - if your spool states a different range, follow the spool).
 """
 
 from __future__ import annotations
@@ -44,7 +46,6 @@ from __future__ import annotations
 import json
 import math
 import sys
-import uuid
 import zipfile
 from pathlib import Path
 
@@ -63,23 +64,23 @@ THREEMF_DIR = CAD_DIR / "3mf"
 PETG_DENSITY_G_CM3 = 1.27  # Generic PETG density (Bambu profile value)
 
 # --- plate layout: (name, min-corner x, min-corner y), 180x180 mm bed -------
-# Pieces are placed by bounding-box min corner; gaps between neighbours >= 7 mm
-# (measured from the rebuilt 3MF bboxes; the tightest gap is the KCD11 piece
-# to the M3-insert piece, 7.0 mm - see the fit-test build log).
+# 11 pieces placed by bounding-box min corner; minimum inter-piece gap 3.0 mm
+# and >= 5.5 mm clearance around fit_test_stack & fit_test_spacer so their 4 mm
+# outer brims never collide with neighbours. Plate spans X 3.5..176.5, Y 3.5..176.0
+# (173.0 x 172.5 mm); 2 mm skirt stays inside 180 x 180 mm.
 PLATE_LAYOUT: dict[str, tuple[float, float]] = {
-    "fit_test_lidar_legs": (5.0, 5.0),
-    "fit_test_jetson": (90.0, 5.0),
-    "fit_test_bucks": (5.0, 78.0),
-    "fit_test_kcd11": (70.0, 112.0),
-    "fit_test_stc_tray": (5.0, 133.0),
-    "fit_test_stack": (53.0, 133.0),
-    "fit_test_m3_insert": (84.0, 135.0),
-    "fit_test_lmd": (114.0, 134.0),
+    "fit_test_lidar_legs": (3.5, 3.5),
+    "fit_test_bucks": (3.5, 80.5),
+    "fit_test_stc_tray": (3.5, 145.5),
+    "fit_test_jetson": (108.5, 3.5),
+    "fit_test_spacer": (83.0, 83.0),
+    "fit_test_stack": (54.0, 150.0),
+    "fit_test_kcd11": (116.5, 156.0),
+    "fit_test_lmd": (112.5, 109.5),
+    "fit_test_m3_insert": (81.5, 109.0),
+    "fit_test_gear": (81.5, 124.5),
+    "fit_test_no1_pitch": (90.0, 139.5),
 }
-# Plate bbox after the blind-round-5 rework: X 5..178, Y 5..174 (173 x 169 mm).
-# Tightest gap is 3.0 mm (fit_test_stack <-> fit_test_kcd11 in Y) - the
-# pieces are separate objects with no brim, so 3.0 mm is enough; the
-# overlap check in main() still fails the build if any two pieces touch.
 
 
 def make_fit_test_stc_tray() -> b3d.Part:
@@ -116,7 +117,7 @@ def make_fit_test_stc_tray() -> b3d.Part:
                 with b3d.Locations((0.0, sy)):
                     b3d.Rectangle(4.5, 2.2, mode=b3d.Mode.SUBTRACT)
         b3d.extrude(amount=p.EXO_CROWN_T)
-        # 2. L-corner retention walls, 5.0 mm high (exact copy of the crown)
+        # 2. L-corner retention walls, 4.5 mm high (exact copy of the crown)
         with b3d.BuildSketch(b3d.Plane.XY.offset(p.EXO_CROWN_T)):
             b3d.Rectangle(outer_x, outer_y)
             b3d.Rectangle(p.STC_TRAY_INNER_X, p.STC_TRAY_INNER_Y, mode=b3d.Mode.SUBTRACT)
@@ -134,58 +135,60 @@ def make_fit_test_stc_tray() -> b3d.Part:
 
 
 def make_fit_test_bucks() -> b3d.Part:
-    """XL4015 + LM2596 buck footprints, with real clearance + retention.
+    """XH-M249 (Buck #1) + VOKTTA LM2596S (Buck #2) exact 3.5 mm 4-sided rails & crosswise ties.
 
-    Base plate 60 x 50 x 3.0 mm. Finding 14: the old pockets were exactly
-    54.0 x 23.0 / 45.0 x 20.0 (0.0 mm clearance - a PCB that size cannot drop
-    in) and the 1.0 mm "wall" between them was an artefact: the real tub has
-    the bucks on a FLAT floor with a 1.0 mm AIR gap, no wall. New pockets are
-    55.0 x 23.5 / 46.0 x 20.5: 0.5 mm/side clearance in X (length - the tub
-    has 1.0 mm IMU gaps in X to give) and 0.25 mm/side in Y (width - the most
-    that fits: 0.5 mm/side in Y would close the 1.0 mm inter-buck gap
-    entirely). Blind round 5, minor m2: the pockets grew 0.5 mm in X only.
-    2.0 mm deep = the 2.0 mm VHB
-    pad thickness, so a buck on its pad sits flush. The 0.5 mm ridge left
-    between the two pockets is NOT a real tub wall - it is only the floor
-    left between two clearance pockets in this test plate; the real gap is
-    1.0 mm of air. Retention tested here is the real one: 2.0 mm VHB pad +
-    1 zip-tie per buck through the 4x 6.0 x 3.2 mm floor slots at +/-13.0 mm
-    from each buck centre, offset 8.0 mm toward the inter-buck gap (tie
-    slots, NOT mounting holes - finding 10; blind round 2, finding 22: the
-    tie runs in the clear lane beside the modelled 12 x 12 mm centre
-    inductor, NOT over it - 0.75 mm clear of the inductor, 0.75 mm inside
-    the Buck #2 PCB edge; verify the real modules' inductor position).
-    GATE (blind round 5, minor m2): the 54x23 / 45x20 module sizes and the
-    centred 12x12 inductor are listing values, unverified on Liam's
-    modules. If a real module does not drop into its pocket, or its
-    inductor sits off-centre so the tie cannot pass beside it, measure the
-    module and report - do not force it.
+    74.0 x 62.0 mm coupon on a flat 3.0 mm floor (overall height 6.5 mm incl. 3.5 mm rails):
+      - Buck #1 (XH-M249, centered at (0.0, +12.0)): exact 4-sided 3.5 mm drop-in locator rails
+        + 2x crosswise zip-tie slots (4.5 x 2.2 mm) at (-22.5, -4.10) & (-22.5, +28.10),
+        matching X = 30.0 mm on exo_lower_tub.
+      - Buck #2 (VOKTTA LM2596S 43.5 x 21.0 mm, rotated -90 deg at (+10.5, -19.5)): exact 4-sided
+        3.5 mm drop-in locator rails + crosswise waist zip-tie slot (4.5 x 2.2 mm) at (+16.5, -6.75)
+        paired with edge-wrap over the Y = -31.0 mm coupon edge (matching Y = +8.5 mm / X = 124.5 mm
+        nose edge-wrap on exo_lower_tub).
     """
+    b1_cx, b1_cy = 0.0, 12.0
+    b2_cx, b2_cy = 10.5, -19.7
+    b1_slots = [
+        (b1_cx + sx - p.BUCK1_CENTER[0], b1_cy + sy - p.BUCK1_CENTER[1])
+        for sx, sy in p.BUCK1_ZIP_SLOTS
+    ]
+    b2_slot = (b2_cx + (p.BUCK2_ZIP_Y - p.BUCK2_CENTER[1]), -5.70)
     with b3d.BuildPart() as bp:
-        # 1. 1.0 mm pocket floor slab, with the 4x zip-tie slots
-        # (6.0 x 3.2 mm at +/-13.0 mm from each buck centre, offset 8.0 mm
-        # toward the inter-buck gap - p.BUCK_TIE_Y_OFFSET, finding 22)
-        # cut through it.
-        # (Subtract shapes must share the sketch of the additive extrude.)
+        # 1. Solid 3.0 mm flat floor with crosswise zip-tie slots cut cleanly through.
         with b3d.BuildSketch():
-            b3d.Rectangle(60.0, 50.0)
-            for cx, cy in ((0.0, 12.0 - p.BUCK_TIE_Y_OFFSET), (-5.0, -10.5 + p.BUCK_TIE_Y_OFFSET)):
-                for dx in (-13.0, 13.0):
-                    with b3d.Locations((cx + dx, cy)):
-                        b3d.SlotOverall(width=p.BUCK_SLOT_LEN, height=p.BUCK_SLOT_W,
-                                        rotation=0.0, mode=b3d.Mode.SUBTRACT)
-        b3d.extrude(amount=1.0)
-        # 2. 2.0 mm top layer: outer plate minus the two clearance pockets
-        # (55.0 x 23.5 / 46.0 x 20.5 = PCB + 0.5 mm/side in X, + 0.25 mm/side
-        # in Y - blind round 5, minor m2: the X slack is new, the Y slack
-        # cannot grow without closing the 1.0 mm inter-buck gap).
-        with b3d.BuildSketch(b3d.Plane.XY.offset(1.0)):
-            b3d.Rectangle(60.0, 50.0)
-            with b3d.Locations((0.0, 12.0)):
-                b3d.Rectangle(p.BUCK1_SIZE[0] + 1.0, p.BUCK1_SIZE[1] + 0.5, mode=b3d.Mode.SUBTRACT)
-            with b3d.Locations((-5.0, -10.5)):
-                b3d.Rectangle(p.BUCK2_SIZE[0] + 1.0, p.BUCK2_SIZE[1] + 0.5, mode=b3d.Mode.SUBTRACT)
-        b3d.extrude(amount=2.0)
+            b3d.Rectangle(74.0, 62.0)
+            with b3d.Locations(*b1_slots, b2_slot):
+                b3d.SlotOverall(width=p.BUCK_SLOT_LEN, height=p.BUCK_SLOT_W,
+                                rotation=0.0, mode=b3d.Mode.SUBTRACT)
+        b3d.extrude(amount=3.0)
+
+        # 2. Exact 3.5 mm tall 4-sided Buck #1 & Buck #2 drop-in locator rails (Z = 3.0..6.5).
+        def _b1_rect(_tup):
+            (_x0, _x1, _y0, _y1, _z0, _z1) = _tup
+            with b3d.Locations((
+                b1_cx + (_x0 + _x1) / 2.0 - p.BUCK1_CENTER[0],
+                b1_cy + (_y0 + _y1) / 2.0 - p.BUCK1_CENTER[1],
+            )):
+                b3d.Rectangle(_x1 - _x0, _y1 - _y0)
+
+        def _b2_rect(_tup):
+            # -90 deg rigid transform from tub (dx, dy) -> coupon (+dy, -dx)
+            (_x0, _x1, _y0, _y1, _z0, _z1) = _tup
+            dx_mid = (_x0 + _x1) / 2.0 - p.BUCK2_CENTER[0]
+            dy_mid = (_y0 + _y1) / 2.0 - p.BUCK2_CENTER[1]
+            with b3d.Locations((b2_cx + dy_mid, b2_cy - dx_mid)):
+                b3d.Rectangle(_y1 - _y0, _x1 - _x0)
+
+        with b3d.BuildSketch(b3d.Plane.XY.offset(3.0)):
+            _b1_rect(p.BUCK1_CRADLE_WEST_WALL)
+            _b1_rect(p.BUCK1_CRADLE_NORTH_WALL)
+            _b1_rect(p.BUCK1_CRADLE_SOUTH_WALL)
+            _b1_rect(p.BUCK1_CRADLE_EAST_WALL)
+            _b2_rect(p.BUCK2_CRADLE_WEST_WALL)
+            _b2_rect(p.BUCK2_CRADLE_SOUTH_WALL)
+            _b2_rect(p.BUCK2_CRADLE_NW_WALL)
+            _b2_rect(p.BUCK2_CRADLE_NE_WALL)
+        b3d.extrude(amount=p.BUCK1_RAIL_H)
     return bp.part
 
 
@@ -201,16 +204,16 @@ def make_fit_test_m3_insert() -> b3d.Part:
     3.0 mm base. Pocket-up for printing (no support). In the real part the
     pocket faces DOWN (insert pressed in from the underside of the tub/deck);
     the fit is identical, only flipped.
-    Insert: brass M3 heat-set, OD 4.2 x 5.0 mm (STACK_INSERT_OD/LEN),
+    Insert: brass M3 heat-set, OD 4.2 x 8.0 mm (STACK_INSERT_OD/LEN),
     press-fit pocket dia 4.0 mm. Bolt: M3 x 45 lower / M3 x 40 upper.
-    Seating depth (blind round 5, minor m5): the pocket is 8.0 mm deep
-    for a 5.0 mm insert - press the insert ALL the way in until it bottoms
+    Seating depth (blind round 8): the pocket is 8.0 mm deep for an
+    8.0 mm insert - press the insert ALL the way in until it bottoms
     on the pocket floor (the dia-4.0 to dia-3.2 step at the base), so the
-    insert occupies the DEEP 5.0 mm and its face ends up 3.0 mm below the
-    block face, exactly as in the real pillar (insert Z = 54..59 in a
-    Z = 51..59 pocket). Verify with a caliper: insert face 3.0 mm below
-    the block face. An insert pressed flush with the face is seated 3.0 mm
-    shallow - it still takes the bolt, but it does not match the model.
+    insert fills the pocket and its face ends up FLUSH with the block
+    face, exactly as in the real pillar (insert Z = 54..62 in a
+    Z = 54..62 pocket). Verify with a caliper: insert face flush (0.0 mm)
+    with the block face. (Was 3.0 mm below the face at the old 5.0 mm
+    insert, blind round 5 minor m5.)
     """
     with b3d.BuildPart() as bp:
         # 1. Base 26 x 12 x 3.0 mm with the two dia-3.2 mm clearance holes
@@ -239,78 +242,47 @@ def make_fit_test_m3_insert() -> b3d.Part:
 
 
 def make_fit_test_kcd11() -> b3d.Part:
-    """KCD11 switch cutout in the v2 tub, as it really is.
+    """E-TEN1021 15 A toggle switch Ø12.2 mm bore & wing zip-tie slots coupon.
 
-    Finding 15: the old piece reproduced STOCK NO.2 geometry - cutout at
-    (32.58, -37.0) with the (35, -44) NO.23 standoff 7.0 mm away - and called
-    it a v2 test. The v2 tub switch is at (65.0, -66.5) and has NO standoff
-    within 20 mm (nearest NO.23 is (59.44, -39.35), 27.7 mm away). This piece
-    tests the v2 geometry: the 13.75 x 9.0 mm R0.4 cutout, its real v2
-    neighbours - the DC5521 zip-tie slots at local (+12.5, 0) / (+23.5, 0),
-    the fuse-holder zip-tie slots at local (-14.0, +3.5) / (-14.0, -2.5)
-    (4.88 mm from the cutout edge, as in the tub: fuse slot X = 51.0 is
-    -14.0 from the switch centre X = 65.0, slot edge 53.25, cutout edge
-    58.125), and the wing edge at local Y = -8.0, 3.5 mm from the cutout
-    edge (wing edge Y = -74.5). The second fuse-slot pair (X = 41.0, i.e.
-    local -24.0) now fits too (blind round 4: plate widened 48 -> 60 mm),
-    so both pairs are tested here. Plate 60 x 18 x 3.0 mm. There is
-    deliberately NO standoff on this piece.
+    Plate 60.0 x 20.0 x 3.0 mm centered at (1.0, 1.0) (X [-29, +31], Y [-9, +11]):
+      * E-TEN1021 Ø12.2 mm M12x0.75 bushing bore at (+16.0, +1.0) (3.9 mm rim; open top for 14 mm A/F nut).
+      * DC5521 zip-tie slots (2.2 x 4.5 mm) at (-9.0, 0.0) and (+2.0, 0.0) (X = 59.0 / 70.0).
+      * Fuse-holder zip-tie slots (4.5 x 2.2 mm) at X = 44.5 / 53.4, Y = -63.0 / -69.0.
     """
     with b3d.BuildPart() as bp:
         with b3d.BuildSketch():
             with b3d.Locations((1.0, 1.0)):
-                b3d.RectangleRounded(60.0, 18.0, 1.0)
-            b3d.RectangleRounded(p.NO34_CUTOUT_L, p.NO34_CUTOUT_W,
-                                 p.NO34_CUTOUT_R, mode=b3d.Mode.SUBTRACT)
-            # DC5521 zip-tie slots (2.2 x 4.5 mm) east of the cutout
-            for sx in (12.5, 23.5):
-                with b3d.Locations((sx, 0.0)):
-                    b3d.SlotOverall(width=4.5, height=2.2, rotation=90.0, mode=b3d.Mode.SUBTRACT)  # 2.2 (X) x 4.5 (Y): SlotOverall needs width > height
-            # Fuse-holder zip-tie slots (4.5 x 2.2 mm) west of the cutout
-            # (blind round 2, finding 11): the real tub slots are at X = 41.0
-            # / 51.0, i.e. local -24.0 / -14.0 from the switch centre (65.0).
-            # Blind round 4: both pairs now fit on the 60 mm plate (slot X
-            # -26.25..-21.75 and -16.25..-11.75 vs plate X -29..31).
-            for sx in (-24.0, -14.0):
-                for sy in (3.5, -2.5):
-                    with b3d.Locations((sx, sy)):
-                        b3d.SlotOverall(width=4.5, height=2.2, rotation=0.0, mode=b3d.Mode.SUBTRACT)
+                b3d.RectangleRounded(60.0, 20.0, 1.0)
+            with b3d.Locations((16.0, 1.0)):
+                b3d.Circle(radius=p.SW_ETEN_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
+            for zx, zy in p.DC5521_ZIP_SLOTS:
+                with b3d.Locations((zx - 68.0, zy + 66.5)):
+                    b3d.SlotOverall(width=4.5, height=2.2, rotation=90.0, mode=b3d.Mode.SUBTRACT)
+            for fx, fy in p.FUSE_ZIP_SLOTS:
+                with b3d.Locations((fx - 68.0, fy + 66.5)):
+                    b3d.SlotOverall(width=4.5, height=2.2, rotation=0.0, mode=b3d.Mode.SUBTRACT)
         b3d.extrude(amount=3.0)
     return bp.part
 
 
 def make_fit_test_lidar_legs() -> b3d.Part:
-    """RPLIDAR A1M8-R5 leg-pair mounting holes, BOTH pairs, real spacings.
+    """RPLIDAR A1M8-R5 leg-pair mounting holes & widened 7-pin header slot.
 
-    Finding 16: the old piece tested only the front pair (56.0 mm) and its
-    60 x 16 mm plate left 0.65 mm end walls around the dia-2.7 holes. The
-    rotated rework tested both spans (56.0 / 40.0 mm) but placed the pairs
-    18.0 mm apart in local Y - the real front-to-rear pair separation
-    (86.0 - 16.0 = 70.0 mm) was never tested (blind round 2, finding 12).
-    This piece is NOT rotated: the 4 holes sit at their true relative
-    positions - front pair (+35.0, +/-28.0), rear pair (-35.0, +/-20.0)
-    about the pair centre (51.0, 0.0) - so it tests all three dimensions
-    at once: front span 56.0 mm, rear span 40.0 mm, pair separation
-    70.0 mm. Plate 80 x 68 x 3.0 mm (the 70.0 mm separation needs an
-    80 mm plate; the per-piece size budget in main() is 90 mm for this
-    reason). End walls are 3.65 mm in X and 4.65 mm in Y. Holes stay
-    dia-2.7 mm (M25_HOLE_D): 0.1 mm radial clearance for M2.5 is the
-    standard M2.5 clearance fit and matches the crown holes - if the
-    screws bind, the crown holes bind too.
-    Leg attachment (blind round 5, minor m4): the legs are ASSUMED
-    male-female M2.5 - the factory leg's male stud (dia 2.5 mm, 5.0 mm,
-    p.LIDAR_LEG_STUD_L) is now modelled on the leg in
-    electronics.make_rplidar_a1m8. Push each real leg's stud through its
-    dia-2.7 hole here: if a stud does not pass, the crown holes bind too.
-    If a real leg has NO stud (female-female), the fallback applies:
-    M2.5x8 screws from below the crown into the leg bottoms
-    (see docs/ASSEMBLY.md) - report which kind your legs are.
+    Plate 80 x 74 x 3.0 mm centered at (0.0, 3.0) (X in [-40, +40], Y in [-34, +40]):
+      * Front pair (+35.0, +/-28.0), rear pair (-35.0, +/-20.0) (56.0 / 40.0 mm spans,
+        70.0 mm separation; dia-2.7 mm M2.5 clearance holes).
+      * Actual crown LIDAR_7PIN_SLOT (27.6 x 15.0 mm R2.5 at relative (0.4, 28.0)) cut
+        through so the real RPLIDAR legs AND downward 7-pin header + mating plug test together.
     """
     with b3d.BuildPart() as bp:
         with b3d.BuildSketch():
-            b3d.Rectangle(80.0, 68.0)
+            with b3d.Locations((0.0, 3.0)):
+                b3d.Rectangle(80.0, 74.0)
             with b3d.Locations((35.0, 28.0), (35.0, -28.0), (-35.0, 20.0), (-35.0, -20.0)):
                 b3d.Circle(radius=p.M25_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
+            sx, sy, sw, sh, sr = p.LIDAR_7PIN_SLOT
+            with b3d.Locations((sx - 51.0, sy)):
+                b3d.RectangleRounded(sw, sh, sr, mode=b3d.Mode.SUBTRACT)
         b3d.extrude(amount=3.0)
     return bp.part
 
@@ -343,17 +315,18 @@ def make_fit_test_jetson() -> b3d.Part:
 
 
 def make_fit_test_lmd() -> b3d.Part:
-    """LM18200 driver mounting slots, true pitch (blind round 5, m11).
+    """LM18200 driver mounting slots, true pitch (blind round 5, m11; blind round 6: real pitch).
 
-    4x 45-deg diagonal M3 slots at the real 52.5 x 28.5 mm pitch
-    (LMD_PITCH_X/Y), slot 6.8 x 3.3 mm (LMD_DIAG_SLOT_LEN/W), same
-    rotation rule as the tub floor (45 deg if sx*sy > 0, else -45 deg).
-    Plate 64 x 40 x 3.0 mm (3.35 mm walls). Put a real LM18200 driver
+    4x 45-deg diagonal M3 slots at the real 49.4 x 29.1 mm pitch
+    (LMD_PITCH_X/Y — caliper-measured 2026-12-01; the old piece tested the
+    wrong CAD pitch 52.5 x 28.5 mm), slot 6.8 x 3.3 mm (LMD_DIAG_SLOT_LEN/W),
+    same rotation rule as the tub floor (45 deg if sx*sy > 0, else -45 deg).
+    Plate 64 x 44 x 3.0 mm (3.7 mm walls). Put a real LM18200 driver
     PCB on it: its 4 mounting holes must land on the slots at once.
     """
     with b3d.BuildPart() as bp:
         with b3d.BuildSketch():
-            b3d.Rectangle(64.0, 40.0)
+            b3d.Rectangle(64.0, 44.0)
             for sx in (-1.0, 1.0):
                 for sy in (-1.0, 1.0):
                     ang = 45.0 if (sx * sy > 0.0) else -45.0
@@ -365,28 +338,25 @@ def make_fit_test_lmd() -> b3d.Part:
 
 
 def make_fit_test_stack() -> b3d.Part:
-    """Stack-bolt engagement at the real 44.0 / 41.5 mm heights (blind round 5, m11).
+    """Stack-bolt engagement at the real 46.0 / 41.5 mm heights (blind round 5, m11).
 
     One 26 x 12 x 3.0 mm base carrying both real stack pillars: a 9x9 mm
-    tower 44.0 mm tall (lower stack: tub floor 3.0 + pillar 38.0 + deck
+    tower 46.0 mm tall (lower stack: tub floor 3.0 + pillar 40.0 + deck
     floor 3.0) and an 8x8 mm tower 41.5 mm tall (upper stack: crown floor
     3.0 + roof pillar 35.5 + deck floor 3.0). Each tower has the real
     dia-4.0 mm insert pocket 8.0 mm deep at the top and a dia-3.2 mm bore
     through the rest and the base. Pocket-up for printing (no support);
     the fit is the same flipped as the M3 piece.
     Test: press a brass M3 insert into each pocket until it bottoms on
-    the pocket floor (insert face 3.0 mm below the tower top, as in the
-    M3 piece), then drive the real bolts in from the TOP - M3 x 45 in the
-    44.0 mm tower, M3 x 40 in the 41.5 mm tower. Check the tip depth
+    the pocket floor (insert face flush with the tower top),
+    then drive the real bolts in from the TOP - M3 x 45 in the
+    46.0 mm tower, M3 x 40 in the 41.5 mm tower. Check the tip depth
     from the base bottom face with a caliper probe through the dia-3.2
-    hole: lower tip 2.0 mm above the base bottom (= 1.0 mm below the
-    tower bottom, the real 1.0 mm protrusion past the tub floor),
+    hole: lower tip 4.0 mm above the base bottom (= 1.0 mm inside the
+    46.0 mm tower, zero protrusion past the tub bottom),
     upper tip 4.5 mm above the base bottom (no protrusion past the
-    tower). The tip depth is the discriminating measurement: the insert
-    sits at the top of this flipped piece, so any bolt threads it - a
-    wrong bolt length shows up only as a wrong tip depth (off by more
-    than ~0.5 mm) or a tip protruding below the base. Do not substitute
-    bolt lengths: M3 x 45 lower / M3 x 40 upper per docs/ASSEMBLY.md.
+    tower). Do not substitute bolt lengths: M3 x 45 lower / M3 x 40 upper
+    per docs/ASSEMBLY.md.
     """
     with b3d.BuildPart() as bp:
         # 1. Base 26 x 12 x 3.0 mm with the two dia-3.2 mm exit holes
@@ -406,8 +376,8 @@ def make_fit_test_stack() -> b3d.Part:
                 with b3d.Locations((cx, 0.0)):
                     b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
         b3d.extrude(amount=33.5)
-        # 3. Z = 36.5..39.0: upper tower enters its dia-4.0 pocket; lower
-        # tower continues its dia-3.2 bore
+        # 3. Z = 36.5..41.0: upper tower enters its dia-4.0 pocket (41.5 mm tall);
+        # lower tower continues its dia-3.2 bore up to 41.0 (46.0 mm tall total).
         with b3d.BuildSketch(b3d.Plane.XY.offset(36.5)):
             with b3d.Locations((-7.0, 0.0)):
                 b3d.Rectangle(9.0, 9.0)
@@ -417,9 +387,9 @@ def make_fit_test_stack() -> b3d.Part:
                 b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
             with b3d.Locations((7.5, 0.0)):
                 b3d.Circle(radius=p.STACK_INSERT_BORE_D / 2.0, mode=b3d.Mode.SUBTRACT)
-        b3d.extrude(amount=2.5)
-        # 4. Z = 39.0..44.5: both towers in their dia-4.0 pockets
-        with b3d.BuildSketch(b3d.Plane.XY.offset(39.0)):
+        b3d.extrude(amount=4.5)
+        # 4. Z = 41.0..44.5: both towers in their dia-4.0 pockets
+        with b3d.BuildSketch(b3d.Plane.XY.offset(41.0)):
             with b3d.Locations((-7.0, 0.0)):
                 b3d.Rectangle(9.0, 9.0)
             with b3d.Locations((7.5, 0.0)):
@@ -427,19 +397,110 @@ def make_fit_test_stack() -> b3d.Part:
             for cx in (-7.0, 7.5):
                 with b3d.Locations((cx, 0.0)):
                     b3d.Circle(radius=p.STACK_INSERT_BORE_D / 2.0, mode=b3d.Mode.SUBTRACT)
-        b3d.extrude(amount=5.5)
-        # 5. Z = 44.5..47.0: lower tower only, dia-4.0 pocket to the top
+        b3d.extrude(amount=3.5)
+        # 5. Z = 44.5..49.0: lower tower only, dia-4.0 pocket to the top (46.0 mm tall)
         with b3d.BuildSketch(b3d.Plane.XY.offset(44.5)):
             with b3d.Locations((-7.0, 0.0)):
                 b3d.Rectangle(9.0, 9.0)
             with b3d.Locations((-7.0, 0.0)):
                 b3d.Circle(radius=p.STACK_INSERT_BORE_D / 2.0, mode=b3d.Mode.SUBTRACT)
-        b3d.extrude(amount=2.5)
+        b3d.extrude(amount=4.5)
+    return bp.part
+
+
+def make_fit_test_gear() -> b3d.Part:
+    """Gear-mesh centre-distance gauge: 54T/12T at the measured 16.6 mm centre.
+
+    Round 18 (2026-12-02): the old 14.0 mm centre was a WRONG measurement -
+    this piece FAILED on hardware (the only one of 10 that failed) and Liam
+    re-measured 33.8 mm caliper across the meshed pair: 33.8 - (27.7+6.7)/2
+    = 16.6 mm. The mesh is standard m0.5 gearing (theoretical centre
+    16.5 mm, measured 16.6 mm = 0.1 mm backlash). This piece tests the one
+    CAD number the mesh depends on: the 16.6 mm motor-shaft-to-wheel-axle
+    centre distance. Plate 26 x 12 x 3.0 mm with two holes at (+/-8.3, 0) -
+    16.6 mm apart (holes follow p.GEAR_CENTRE_DIST): a dia-2.5 mm hole at
+    +8.3 for the motor shaft (0.1 mm radial clearance on the dia-2.3 mm
+    RS365 shaft, p.MOTOR_SHAFT_D - round 13, AGY C12: the old dia-4.2 mm
+    hole + dia-4.0 mm pin could not hold the real 12T pinion, whose bore
+    is 2.3 mm) and a dia-4.2 mm hole at -8.3 for the rear axle (0.1 mm
+    radial clearance on the dia-4.0 mm axle, p.REAR_AXLE_D). Both holes
+    still fit the 26 mm plate: axle hole spans -10.4..-6.2, motor hole
+    spans 7.05..9.55 (plate edges +/-13.0). Test: slide a dia-2.3 mm pin
+    (a 2.3 mm drill-bit shank) through the +8.3 hole and a dia-4.0 mm pin
+    (an M4 bolt works) through the -8.3 hole, fit the real 12T pinion on
+    the 2.3 mm pin and the real 54T gear on the 4.0 mm pin, and turn by
+    hand - smooth turning confirms the 16.6 mm centre. If
+    the pinion cannot come off the motor shaft, the mesh is already proven by
+    hand-turning on the car; this piece then only gauges the centre distance
+    (measure 16.6 mm between hole centres with a caliper).
+    """
+    with b3d.BuildPart() as bp:
+        with b3d.BuildSketch():
+            b3d.Rectangle(26.0, 12.0)
+            # Round 13, AGY C12: the two holes are DIFFERENT diameters -
+            # +8.3 is the motor hole (dia-2.5 for the Ø2.3 mm shaft),
+            # -8.3 is the axle hole (dia-4.2 for the Ø4.0 mm rear axle).
+            for cx, dia in ((-p.GEAR_CENTRE_DIST / 2.0, p.REAR_AXLE_D + 0.2),
+                            (p.GEAR_CENTRE_DIST / 2.0, p.MOTOR_SHAFT_D + 0.2)):
+                with b3d.Locations((cx, 0.0)):
+                    b3d.Circle(radius=dia / 2.0, mode=b3d.Mode.SUBTRACT)
+        b3d.extrude(amount=3.0)
+    return bp.part
+
+
+def make_fit_test_spacer() -> b3d.Part:
+    """Rear-spacer print check: 10 mm section of the 30 mm rounded-stadium spacer column.
+
+    Base 20 x 12 x 3.0 mm, 6.0 x 9.0 x 1.0 mm pad on top, 6.0 x 8.0 mm (R = 2.8)
+    stadium column section 10.0 mm tall on the pad (2.4 mm Y-walls), dia-3.2
+    bore through all (14.0 mm). Overall 20 x 12 x 14.0 mm.
+    """
+    with b3d.BuildPart() as bp:
+        # 1. Base 20 x 12 x 3.0 mm with the dia-3.2 mm exit hole
+        with b3d.BuildSketch():
+            b3d.Rectangle(20.0, 12.0)
+            b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
+        b3d.extrude(amount=3.0)
+        # 2. 6.0 x 9.0 x 1.0 mm pad on the base, bore continues
+        with b3d.BuildSketch(b3d.Plane.XY.offset(3.0)):
+            b3d.Rectangle(p.EXO_REAR_SPACER_PAD_X, p.EXO_REAR_SPACER_PAD_Y)
+            b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
+        b3d.extrude(amount=p.EXO_REAR_SPACER_PAD_H)
+        # 3. 6.0 x 8.0 mm stadium column section 10.0 mm tall on the pad, bore continues
+        with b3d.BuildSketch(b3d.Plane.XY.offset(3.0 + p.EXO_REAR_SPACER_PAD_H)):
+            b3d.RectangleRounded(p.EXO_REAR_SPACER_D, p.EXO_REAR_SPACER_COL_Y, p.EXO_REAR_SPACER_COL_R)
+            b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
+        b3d.extrude(amount=10.0)
+    return bp.part
+
+
+def make_fit_test_no1_pitch() -> b3d.Part:
+    """Stock NO. 1 rear-bulkhead to mid-outboard slot pitch verification coupon.
+
+    18.0 x 36.5 x 3.0 mm plate (rotated +90 deg so the long pitch axis runs in Y),
+    copying the relative pitch from NO. 1 rear-bulkhead hole (35.0, -44.0) to
+    exo_lower_tub mid-outboard slot (EXO_TUB_MID_SLOT_X = 61.2, -39.35):
+    +26.2 mm in tub X, +4.65 mm in tub Y, 8.0 x 3.3 mm slot (M3 range 58.85..63.55 mm).
+    Bolt onto bare NO. 1 rear & mid holes together before printing exo_lower_tub.
+    """
+    with b3d.BuildPart() as bp:
+        with b3d.BuildSketch():
+            b3d.RectangleRounded(18.0, 36.5, 1.5)
+            with b3d.Locations((2.325, 35.0 - 49.35)):
+                b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
+            with b3d.Locations((-2.325, p.EXO_TUB_MID_SLOT_X - 49.35)):
+                b3d.SlotOverall(
+                    width=p.EXO_TUB_MID_SLOT_LEN,
+                    height=p.EXO_TUB_MID_SLOT_W,
+                    rotation=90.0,
+                    mode=b3d.Mode.SUBTRACT,
+                )
+        b3d.extrude(amount=3.0)
     return bp.part
 
 
 def build_fit_test_parts() -> dict[str, b3d.Part]:
-    """Build all 8 test pieces (local coords, Z=0 on the bed)."""
+    """Build all 11 test pieces (local coords, Z=0 on the bed)."""
     return {
         "fit_test_stc_tray": make_fit_test_stc_tray(),
         "fit_test_bucks": make_fit_test_bucks(),
@@ -449,6 +510,9 @@ def build_fit_test_parts() -> dict[str, b3d.Part]:
         "fit_test_jetson": make_fit_test_jetson(),
         "fit_test_lmd": make_fit_test_lmd(),
         "fit_test_stack": make_fit_test_stack(),
+        "fit_test_gear": make_fit_test_gear(),
+        "fit_test_spacer": make_fit_test_spacer(),
+        "fit_test_no1_pitch": make_fit_test_no1_pitch(),
     }
 
 
@@ -464,7 +528,7 @@ def _place_on_plate(parts: dict[str, b3d.Part]) -> dict[str, b3d.Part]:
 
 
 # ---------------------------------------------------------------------------
-# 3MF writing (string XML -- ElementTree mangles the p: namespace prefix,
+# 3MF writing (string XML -- ElementTree mangles namespace prefixes,
 # so Bambu 3MF files must be built as strings; see the Bambu skill notes)
 # ---------------------------------------------------------------------------
 
@@ -503,13 +567,15 @@ def _rels() -> str:
     )
 
 
+# Round 13, AGY M13: valid Core 3MF only - no Production Extension: the
+# old head declared requiredextensions="p" while emitting p:UUID
+# attributes, so both 3MF files were invalid schema. The p: namespace
+# and the p:UUID item attributes are gone (plain <item objectid="N"/>).
 _MODEL_HEAD = (
     '<?xml version="1.0" encoding="UTF-8"?>\n'
     '<model unit="millimeter" xml:lang="en-US"\n'
     '  xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"\n'
-    '  xmlns:BambuStudio="http://schemas.bambulab.com/package/2021"\n'
-    '  xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06"\n'
-    '  requiredextensions="p">\n'
+    '  xmlns:BambuStudio="http://schemas.bambulab.com/package/2021">\n'
     '  <metadata name="Application">{app}</metadata>\n'
     "  <resources>\n"
 )
@@ -525,39 +591,45 @@ PROJECT_SETTINGS: dict = {
     # keys (perimeters / top_solid_layers / bottom_solid_layers /
     # fill_density:"10%") and only 33 keys vs ~368 in a real Studio project,
     # so Studio would likely fall back to defaults. This file now uses the
-    # current names (wall_loops, top_shell_layers, bottom_shell_layers,
-    # sparse_infill_density as a number) and a realistic expanded set (~95
-    # keys). It is still NOT verified to open in Bambu Studio - no Studio on
+    # current names (wall_loops, top_shell_layers, bottom_shell_layers)
+    # and a realistic expanded set (~93 keys). Round 13, AGY M13: values
+    # are STRINGIFIED the way Studio writes project_settings.config
+    # ("layer_height": "0.3", "sparse_infill_density": "10%",
+    # "nozzle_temperature": ["250"]) - the old raw JSON numbers
+    # (0.3, 10, [250]) are not what Studio expects - and the blank
+    # machine/filament *_gcode overrides are gone (they are not emitted
+    # at all; a blank override could omit homing/level/purge/shutdown).
+    # It is still NOT verified to open in Bambu Studio - no Studio on
     # this server - so if Studio rejects it, use the plain 3MF + the table
     # in docs/FIT_TEST.md. Do not claim a Studio verification that was not done.
     "printer_model": "Bambu Lab A1 mini",
     "printer_variant": "0.4",
     "printer_settings_id": "Bambu Lab A1 mini 0.4 nozzle",
-    "print_settings_id": "AMR fit-test 0.30mm PETG",
+    "print_settings_id": "AMR fit-test 0.20mm PETG",
     "filament_settings_id": ["Generic PETG @BBL A1M"],
     "print_compatible_printers": ["Bambu Lab A1 mini 0.4 nozzle"],
     "curr_bed_type": "Textured PEI Plate",
     "print_sequence": "by_layer",
-    "nozzle_diameter": [0.4],
-    "layer_height": 0.3,
-    "initial_layer_print_height": 0.3,
+    "nozzle_diameter": ["0.4"],
+    "layer_height": "0.2",
+    "initial_layer_print_height": "0.2",
     "adaptive_layer_height": "0",
-    "wall_loops": 2,
-    "wall_generator": "classic",
+    "wall_loops": "2",
+    "wall_generator": "arachne",
     "only_one_wall_top": "0",
     "only_one_wall_first_layer": "0",
     "detect_thin_wall": "1",
     "detect_overhang_wall": "1",
-    "top_shell_layers": 3,
-    "bottom_shell_layers": 3,
-    "top_shell_thickness": 0.9,
-    "bottom_shell_thickness": 0.9,
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "top_shell_thickness": "0.8",
+    "bottom_shell_thickness": "0.8",
     "top_surface_pattern": "monotonic",
     "bottom_surface_pattern": "monotonic",
     "top_surface_density": "100%",
     "bottom_surface_density": "100%",
     "internal_solid_infill_pattern": "monotonic",
-    "sparse_infill_density": 10,
+    "sparse_infill_density": "10%",
     "sparse_infill_pattern": "gyroid",
     "sparse_infill_anchor": "400%",
     "sparse_infill_anchor_max": "20",
@@ -567,77 +639,81 @@ PROJECT_SETTINGS: dict = {
     "bridge_density": "100%",
     "seam_position": "aligned",
     "seam_placement": "nearest",
-    "elefant_foot_compensation": 0,
-    "xy_contour_compensation": 0,
-    "hole_compensation": 0,
+    "elefant_foot_compensation": "0",
+    "xy_contour_compensation": "0",
+    "hole_compensation": "0",
     "arc_fitting": "0",
     "ironing_type": "no_ironing",
     "enable_support": "0",
     "support_type": "normal(auto)",
-    "support_threshold_angle": 30,
-    "support_top_z_distance": 0.2,
-    "support_bottom_z_distance": 0.2,
+    "support_threshold_angle": "30",
+    "support_top_z_distance": "0.2",
+    "support_bottom_z_distance": "0.2",
     "support_material": "0",
     "enable_raft": "0",
     "brim_type": "no_brim",
-    "brim_width": 0,
-    "skirt_loops": 1,
-    "skirt_height": 1,
-    "skirt_distance": 2,
-    "default_speed": 100,
-    "outer_wall_speed": 50,
-    "inner_wall_speed": 80,
-    "sparse_infill_speed": 120,
-    "internal_solid_infill_speed": 100,
-    "top_surface_speed": 50,
-    "initial_layer_speed": 30,
-    "initial_layer_infill_speed": 50,
-    "travel_speed": 200,
-    "travel_speed_z": 12,
+    "brim_width": "0",
+    "skirt_loops": "1",
+    "skirt_height": "1",
+    "skirt_distance": "2",
+    "default_speed": "100",
+    "outer_wall_speed": "50",
+    "inner_wall_speed": "80",
+    "sparse_infill_speed": "120",
+    "internal_solid_infill_speed": "100",
+    "top_surface_speed": "50",
+    "initial_layer_speed": "30",
+    "initial_layer_infill_speed": "50",
+    "travel_speed": "200",
+    "travel_speed_z": "12",
     "enable_overhang_speed": "1",
-    "overhang_1_4_speed": 20,
-    "overhang_2_4_speed": 15,
-    "overhang_3_4_speed": 10,
-    "overhang_4_4_speed": 10,
+    "overhang_1_4_speed": "20",
+    "overhang_2_4_speed": "15",
+    "overhang_3_4_speed": "10",
+    "overhang_4_4_speed": "10",
     "filament_type": ["PETG"],
     "filament_vendor": ["Generic"],
     "filament_colour": ["#808080"],
     "filament_density": ["1.27"],
     "filament_diameter": ["1.75"],
-    "filament_flow_ratio": [0.95],
-    "filament_max_volumetric_speed": [8],
-    "filament_minimal_purge_on_wipe_tower": [15],
-    "filament_retraction_length": [0.8],
-    "filament_z_hop": [0.4],
+    "filament_flow_ratio": ["0.95"],
+    "filament_max_volumetric_speed": ["8"],
+    "filament_minimal_purge_on_wipe_tower": ["15"],
+    "filament_retraction_length": ["0.8"],
+    "filament_z_hop": ["0.4"],
     "filament_z_hop_types": ["Auto Lift"],
-    "nozzle_temperature": [250],
-    "nozzle_temperature_initial_layer": [250],
-    "bed_temperature": [70],
-    "first_layer_bed_temperature": [70],
-    "textured_plate_temp": [70],
-    "hot_plate_temp": [70],
-    "cooling_fan_speed_min": [30],
-    "cooling_fan_speed_max": [80],
-    "close_fan_the_first_x_layers": [2],
-    "full_fan_speed_layer": [4],
-    "chamber_temperature": [0],
-    "filament_end_gcode": [""],
-    "filament_start_gcode": [""],
-    "machine_start_gcode": [""],
-    "machine_end_gcode": [""],
+    "nozzle_temperature": ["250"],
+    "nozzle_temperature_initial_layer": ["250"],
+    "bed_temperature": ["70"],
+    "first_layer_bed_temperature": ["70"],
+    "textured_plate_temp": ["70"],
+    "hot_plate_temp": ["70"],
+    "cooling_fan_speed_min": ["30"],
+    "cooling_fan_speed_max": ["80"],
+    "close_fan_the_first_x_layers": ["2"],
+    "full_fan_speed_layer": ["4"],
+    "chamber_temperature": ["0"],
     "printable_area": ["0x0,180x0,180x180,0x180"],
-    "printable_height": 180,
+    "printable_height": "180",
 }
 
 
 def _model_settings_xml(names: list[str]) -> str:
     objs = ""
+    brim_parts = {"fit_test_stack", "fit_test_spacer"}
     for i, name in enumerate(names, start=1):
+        brim_meta = (
+            '      <metadata key="brim_type" value="outer_only"/>\n'
+            '      <metadata key="brim_width" value="4"/>\n'
+            if name in brim_parts
+            else ""
+        )
         objs += (
             f'    <object id="{i}">\n'
             f'      <metadata key="name" value="{name}"/>\n'
             '      <metadata key="extruder" value="1"/>\n'
-            f'      <part id="{i}" subtype="normal_part">\n'
+            + brim_meta
+            + f'      <part id="{i}" subtype="normal_part">\n'
             f'        <metadata key="name" value="{name}"/>\n'
             '        <metadata key="extruder" value="1"/>\n'
             "      </part>\n"
@@ -664,13 +740,13 @@ def _slice_info_xml() -> str:
 
 
 def _write_plain_3mf(path: Path, meshes: dict[str, tuple[list, list]]) -> None:
-    """Standard core 3MF: 8 objects inline in 3dmodel.model, one plate."""
+    """Standard core 3MF: 11 objects inline in 3dmodel.model, one plate."""
     names = list(meshes)
     objs = "".join(
         _mesh_xml(i + 1, *meshes[n]) for i, n in enumerate(names)
     )
     items = "".join(
-        f'<item objectid="{i + 1}" p:UUID="{uuid.uuid4()}"/>'
+        f'<item objectid="{i + 1}"/>'
         for i in range(len(names))
     )
     model = (
@@ -697,7 +773,7 @@ def _write_bambu_3mf(path: Path, meshes: dict[str, tuple[list, list]]) -> None:
         _mesh_xml(i + 1, *meshes[n]) for i, n in enumerate(names)
     )
     items = "".join(
-        f'<item objectid="{i + 1}" p:UUID="{uuid.uuid4()}"/>'
+        f'<item objectid="{i + 1}"/>'
         for i in range(len(names))
     )
     model = (
@@ -721,8 +797,8 @@ def _write_bambu_3mf(path: Path, meshes: dict[str, tuple[list, list]]) -> None:
 def _estimate_filament_g(meshes: dict[str, tuple]) -> tuple[float, float]:
     """Estimate printed filament mass (grams) WITHOUT a slicer.
 
-    Method (estimate, +/-25%): shells = top+bottom faces x 0.9 mm
-    (3 layers x 0.3 mm) + side faces x 0.84 mm (2 wall loops x 0.42 mm);
+    Method (estimate, +/-25%): shells = top+bottom faces x 0.8 mm
+    (4 layers x 0.2 mm) + side faces x 0.84 mm (2 wall loops x 0.42 mm);
     the rest of the solid volume prints at 10% gyroid infill. Density
     1.27 g/cm3 (PETG). This is an estimate, not a slicer number -- Bambu
     Studio shows the exact weight after slicing.
@@ -738,9 +814,9 @@ def _estimate_filament_g(meshes: dict[str, tuple]) -> tuple[float, float]:
         nz = abs(m.face_normals[:, 2])
         a_tb = float(m.area_faces[nz > 0.9].sum()) / 100.0  # cm2
         a_side = float(m.area_faces[nz < 0.5].sum()) / 100.0  # cm2
-        v_shell = a_tb * 0.09 + a_side * 0.084  # cm3
+        v_shell = a_tb * 0.08 + a_side * 0.084  # cm3
         # Shells cannot exceed the solid volume (thin parts are mostly
-        # shell: 3+3 layers of 0.3 mm already fill 1.8 mm of a 3 mm plate).
+        # shell: 4+4 layers of 0.2 mm already fill 1.6 mm of a 3 mm plate).
         v_shell = min(v_shell, v_solid)
         v_infill = (v_solid - v_shell) * 0.10
         total_g += (v_shell + v_infill) * PETG_DENSITY_G_CM3
@@ -814,15 +890,15 @@ def main() -> int:
             nt = sum(len(o.find("m:mesh/m:triangles", ns)) for o in objs)
             print(f"  [{label}] objects={len(objs)} build_items={len(items)} "
                   f"vertices={nv} triangles={nt}")
-            if len(objs) != 8 or len(items) != 8:
-                raise AssertionError(f"{label} 3MF does not contain 8 objects")
+            if len(objs) != 11 or len(items) != 11:
+                raise AssertionError(f"{label} 3MF does not contain 11 objects")
             if label == "bambu":
                 cfg = json.loads(z.read("Metadata/project_settings.config"))
                 print(f"  [bambu] project_settings: {len(cfg)} keys "
                       f"layer_height={cfg['layer_height']} "
                       f"wall_loops={cfg['wall_loops']} "
                       f"top/bottom={cfg['top_shell_layers']}/{cfg['bottom_shell_layers']} "
-                      f"infill={cfg['sparse_infill_density']}% {cfg['sparse_infill_pattern']} "
+                      f"infill={cfg['sparse_infill_density']} {cfg['sparse_infill_pattern']} "
                       f"support={cfg['enable_support']} "
                       f"nozzle={cfg['nozzle_temperature']}C bed={cfg['bed_temperature']}C "
                       f"filament={cfg['filament_type']}")
@@ -837,29 +913,36 @@ def main() -> int:
                                "bottom_solid_layers", "fill_density"):
                     if legacy in cfg:
                         raise AssertionError(f"superseded Bambu key still present: {legacy}")
-                if not isinstance(cfg["sparse_infill_density"], (int, float)):
-                    raise AssertionError("sparse_infill_density must be a number in Studio 2.x")
+                # Round 13, AGY M13: blank gcode overrides must be gone.
+                for gone in ("machine_start_gcode", "machine_end_gcode",
+                             "filament_start_gcode", "filament_end_gcode"):
+                    if gone in cfg:
+                        raise AssertionError(f"blank gcode override still emitted: {gone}")
+                # Round 13, AGY M13: Studio writes stringified values -
+                # sparse_infill_density is the string "10%", not the
+                # number 10 (the old isinstance check enforced the wrong
+                # type and would have failed this build).
+                if cfg["sparse_infill_density"] != "10%":
+                    raise AssertionError("sparse_infill_density must be the string \"10%\" in Studio 2.x")
                 print("  [bambu] Studio 2.x key names OK (wall_loops / top_shell_layers / "
                       "bottom_shell_layers); NOT verified to open in Bambu Studio itself.")
     # Best-effort re-import of the plain 3MF with trimesh (needs networkx
-    # and lxml, which the image lacks -- install them in the same container
-    # run with `python3 -m pip install -q networkx lxml` first; if
+    # and lxml -- in cad/docker/Dockerfile for the next image build; for
+    # the current image install them in the same container run first:
+    # `python3 -m pip install -q --user networkx lxml` (verified
+    # 2026-12-02, round 14 worker C: networkx 3.7 + lxml 6.2.1, as
+    # -u 1001:1001; the root form without --user also works). If
     # unavailable, the XML-level checks above still stand).
-    try:
-        import networkx  # noqa: F401
-        import io as _io
+    import networkx  # noqa: F401
+    import io as _io
 
-        scene = trimesh.load(_io.BytesIO(plain_path.read_bytes()), file_type="3mf")
-        geoms = getattr(scene, "geometry", None)
-        print(f"  [re-import] plain 3MF loads in trimesh: "
-              f"{len(geoms)} geometries" if geoms is not None else
-              "  [re-import] plain 3MF loads as a single mesh")
-        if geoms is not None and len(geoms) != 8:
-            raise AssertionError("re-imported 3MF does not have 8 geometries")
-    except ImportError:
-        print("  [re-import] skipped: networkx/lxml not installed in this "
-              "container (pip install networkx lxml in the same run to "
-              "enable it)")
+    scene = trimesh.load(_io.BytesIO(plain_path.read_bytes()), file_type="3mf")
+    geoms = getattr(scene, "geometry", None)
+    print(f"  [re-import] plain 3MF loads in trimesh: "
+          f"{len(geoms)} geometries" if geoms is not None else
+          "  [re-import] plain 3MF loads as a single mesh")
+    if geoms is not None and len(geoms) != 11:
+        raise AssertionError("re-imported 3MF does not have 11 geometries")
     boxes = {}
     for name, part in placed.items():
         bb = part.bounding_box()

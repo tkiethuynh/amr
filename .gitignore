@@ -1,0 +1,5 @@
+# Blind round 13, AGY L16 — generated/untracked, do not commit.
+__pycache__/
+*.pyc
+cad/tests/*.log
+.DS_Store

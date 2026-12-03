@@ -35,7 +35,9 @@ RUN pip install --no-cache-dir --upgrade pip && \
         "build123d-mcp==0.3.91" \
         "cadquery-ocp-novtk==8.0.1.1.0" \
         "vtk==9.7.2" \
-        "resvg-py==0.5.0"
+        "resvg-py==0.5.0" \
+        "networkx==3.7" \
+        "lxml==6.2.1"
 
 WORKDIR /home/ubuntu/ws/amr
 
