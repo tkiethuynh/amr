@@ -380,10 +380,10 @@ SERVO_THICK_Z = 20.0                          # Caliper-measured 20.0 mm tall ab
 SERVO_Z_BOT = NO1_Z_TOP                       # 21.0 mm (flat on NO. 1 -> top Z = 41.0 mm, 18.0 mm below tub)
 SERVO_FLANGE_X = 108.0                        # Estimated ~2.5 mm side mounting bracket flanges at FRONT_BULKHEAD_HOLES
 SERVO_FLANGE_T = 2.5                          # Estimated black servo-bracket flange thickness (front 4 NO.23 shims ~5.5 mm)
-SERVO_SPLINE_X = 128.0                        # Spline at front (+X) end of flat servo on -Y (right) side
-SERVO_SPLINE_Y = -22.5
+SERVO_SPLINE_X = 128.0                        # Spline on front (+X) face of flat servo, offset +Y (+10.25 mm)
+SERVO_SPLINE_Y = 10.25
 SERVO_SPLINE_Z = SERVO_Z_BOT + 10.0           # 31.0 mm
-SERVO_HORN_BALL_R = 13.0                      # Ball joint at Y = -35.5, Z = 31.0 mm (100% below tub)
+SERVO_HORN_BALL_R = 13.0                      # Upward horn ball joint at Z = 44.0 mm (15.0 mm below tub)
 
 # NO. 14 fan sector arm plates supported by NO. 22 brass standoffs at NO1_SECTOR_STANDOFF_HOLES
 SECTOR_THICKNESS = 3.0

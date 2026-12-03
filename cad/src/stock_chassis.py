@@ -271,7 +271,7 @@ def make_stock_hardware_refs(steer_deg: float = 0.0) -> Dict[str, b3d.Shape]:
     servo_cz = p.SERVO_Z_BOT + p.SERVO_THICK_Z / 2.0
     servo_body = b3d.Pos(servo_cx, 0.0, servo_cz) * b3d.Box(p.SERVO_LEN_X, p.SERVO_WIDTH_Y, p.SERVO_THICK_Z)
     servo_spline = b3d.Pos(p.SERVO_SPLINE_X, p.SERVO_SPLINE_Y, p.SERVO_SPLINE_Z) * b3d.Cylinder(
-        radius=3.0, height=5.0, rotation=(90, 0, 0)
+        radius=3.0, height=5.0, rotation=(0, 90, 0)
     )
     refs["servo_body"] = _color_part(
         b3d.Compound(children=[servo_body, servo_spline]),
@@ -296,15 +296,15 @@ def make_stock_hardware_refs(steer_deg: float = 0.0) -> Dict[str, b3d.Shape]:
 
     horn = (
         b3d.Pos(p.SERVO_SPLINE_X, p.SERVO_SPLINE_Y, p.SERVO_SPLINE_Z)
-        * b3d.Rot(0, steer_deg, 0)
+        * b3d.Rot(steer_deg, 0, 0)
         * b3d.Pos(0.0, 0.0, 6.5)
-        * b3d.Box(6.5, 2.5, 19.0)
+        * b3d.Box(2.5, 6.5, 19.0)
     )
     refs["servo_horn"] = _color_part(horn, "NO12_servo_horn_upward", (0.85, 0.85, 0.88))
 
     s_rad = math.radians(steer_deg)
-    hx = p.SERVO_SPLINE_X + p.SERVO_HORN_BALL_R * math.sin(s_rad)
-    hy = p.SERVO_SPLINE_Y
+    hx = p.SERVO_SPLINE_X
+    hy = p.SERVO_SPLINE_Y - p.SERVO_HORN_BALL_R * math.sin(s_rad)
     hz = p.SERVO_SPLINE_Z + p.SERVO_HORN_BALL_R * math.cos(s_rad)
     drag_link = _cylinder_between(b3d.Vector(hx, hy, hz), knuckle_arm_pts["right"] + b3d.Vector(0.0, 0.0, 2.0), 1.7)
     refs["drag_link"] = _color_part(drag_link, "NO15_drag_link_short", (0.76, 0.78, 0.82))
