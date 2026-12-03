@@ -73,8 +73,6 @@ PLATE_LAYOUT: dict[str, tuple[float, float]] = {
     "fit_test_bucks": (3.5, 80.5),
     "fit_test_stc_tray": (3.5, 145.5),
     "fit_test_jetson": (108.5, 3.5),
-    "fit_test_spacer": (83.0, 83.0),
-    "fit_test_stack": (54.0, 150.0),
     "fit_test_kcd11": (116.5, 156.0),
     "fit_test_lmd": (112.5, 109.5),
     "fit_test_m3_insert": (81.5, 109.0),
@@ -153,15 +151,19 @@ def make_fit_test_bucks() -> b3d.Part:
     ]
     b2_slot = (29.8, -5.20)
     with b3d.BuildPart() as bp:
-        # 1. Solid 3.0 mm flat floor with crosswise zip-tie slots cut cleanly through.
+        # 1. Lightened 2.0 mm flat floor with crosswise zip-tie slots & interior weight-relief windows.
         with b3d.BuildSketch():
             b3d.Rectangle(74.0, 62.0)
             with b3d.Locations(*b1_slots, b2_slot):
                 b3d.SlotOverall(width=p.BUCK_SLOT_LEN, height=p.BUCK_SLOT_W,
                                 rotation=0.0, mode=b3d.Mode.SUBTRACT)
-        b3d.extrude(amount=3.0)
+            with b3d.Locations((b1_cx, b1_cy)):
+                b3d.RectangleRounded(54.0, 18.0, 3.0, mode=b3d.Mode.SUBTRACT)
+            with b3d.Locations((b2_cx, b2_cy)):
+                b3d.RectangleRounded(34.0, 12.0, 2.5, mode=b3d.Mode.SUBTRACT)
+        b3d.extrude(amount=2.0)
 
-        # 2. Exact 3.5 mm tall 4-sided Buck #1 & Buck #2 drop-in locator rails (Z = 3.0..6.5).
+        # 2. Exact 3.5 mm tall 4-sided Buck #1 & Buck #2 drop-in locator rails (Z = 2.0..5.5).
         def _b1_rect(_tup):
             (_x0, _x1, _y0, _y1, _z0, _z1) = _tup
             with b3d.Locations((
@@ -178,7 +180,7 @@ def make_fit_test_bucks() -> b3d.Part:
             with b3d.Locations((b2_cx + dy_mid, b2_cy - dx_mid)):
                 b3d.Rectangle(_y1 - _y0, _x1 - _x0)
 
-        with b3d.BuildSketch(b3d.Plane.XY.offset(3.0)):
+        with b3d.BuildSketch(b3d.Plane.XY.offset(2.0)):
             _b1_rect(p.BUCK1_CRADLE_WEST_WALL)
             _b1_rect(p.BUCK1_CRADLE_NORTH_WALL)
             _b1_rect(p.BUCK1_CRADLE_SOUTH_WALL)
@@ -278,12 +280,14 @@ def make_fit_test_lidar_legs() -> b3d.Part:
         with b3d.BuildSketch():
             with b3d.Locations((0.0, 3.0)):
                 b3d.Rectangle(80.0, 74.0)
+            with b3d.Locations((0.0, -4.5)):
+                b3d.RectangleRounded(54.0, 44.0, 4.0, mode=b3d.Mode.SUBTRACT)
             with b3d.Locations((35.0, 28.0), (35.0, -28.0), (-35.0, 20.0), (-35.0, -20.0)):
                 b3d.Circle(radius=p.M25_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
             sx, sy, sw, sh, sr = p.LIDAR_7PIN_SLOT
             with b3d.Locations((sx - 51.0, sy)):
                 b3d.RectangleRounded(sw, sh, sr, mode=b3d.Mode.SUBTRACT)
-        b3d.extrude(amount=3.0)
+        b3d.extrude(amount=2.0)
     return bp.part
 
 
@@ -305,12 +309,13 @@ def make_fit_test_jetson() -> b3d.Part:
     with b3d.BuildPart() as bp:
         with b3d.BuildSketch():
             b3d.Rectangle(68.0, 102.0)
+            b3d.RectangleRounded(44.0, 70.0, 4.0, mode=b3d.Mode.SUBTRACT)
             for jx in (p.JETSON_SLOT_XS[0] - 51.0, p.JETSON_SLOT_XS[1] - 51.0):
                 for sy in (-1.0, 1.0):
                     with b3d.Locations((jx, sy * p.JETSON_SLOT_Y_MID)):
                         b3d.SlotOverall(width=p.JETSON_SLOT_LEN, height=p.JETSON_SLOT_W,
                                         rotation=90.0, mode=b3d.Mode.SUBTRACT)
-        b3d.extrude(amount=3.0)
+        b3d.extrude(amount=2.0)
     return bp.part
 
 
@@ -327,13 +332,14 @@ def make_fit_test_lmd() -> b3d.Part:
     with b3d.BuildPart() as bp:
         with b3d.BuildSketch():
             b3d.Rectangle(64.0, 44.0)
+            b3d.RectangleRounded(36.0, 18.0, 3.0, mode=b3d.Mode.SUBTRACT)
             for sx in (-1.0, 1.0):
                 for sy in (-1.0, 1.0):
                     ang = 45.0 if (sx * sy > 0.0) else -45.0
                     with b3d.Locations((sx * p.LMD_PITCH_X / 2.0, sy * p.LMD_PITCH_Y / 2.0)):
                         b3d.SlotOverall(width=p.LMD_DIAG_SLOT_LEN, height=p.LMD_DIAG_SLOT_W,
                                         rotation=ang, mode=b3d.Mode.SUBTRACT)
-        b3d.extrude(amount=3.0)
+        b3d.extrude(amount=2.0)
     return bp.part
 
 
@@ -497,7 +503,7 @@ def make_fit_test_no1_pitch() -> b3d.Part:
 
 
 def build_fit_test_parts() -> dict[str, b3d.Part]:
-    """Build all 11 test pieces (local coords, Z=0 on the bed)."""
+    """Build 9 fast, weight-optimized test pieces (max Z = 11.0 mm, ~25-30 min on A1 mini)."""
     return {
         "fit_test_stc_tray": make_fit_test_stc_tray(),
         "fit_test_bucks": make_fit_test_bucks(),
@@ -506,9 +512,7 @@ def build_fit_test_parts() -> dict[str, b3d.Part]:
         "fit_test_lidar_legs": make_fit_test_lidar_legs(),
         "fit_test_jetson": make_fit_test_jetson(),
         "fit_test_lmd": make_fit_test_lmd(),
-        "fit_test_stack": make_fit_test_stack(),
         "fit_test_gear": make_fit_test_gear(),
-        "fit_test_spacer": make_fit_test_spacer(),
         "fit_test_no1_pitch": make_fit_test_no1_pitch(),
     }
 
@@ -882,8 +886,8 @@ def main() -> int:
             nt = sum(len(o.find("m:mesh/m:triangles", ns)) for o in objs)
             print(f"  [{label}] objects={len(objs)} build_items={len(items)} "
                   f"vertices={nv} triangles={nt}")
-            if len(objs) != 11 or len(items) != 11:
-                raise AssertionError(f"{label} 3MF does not contain 11 objects")
+            if len(objs) != len(parts) or len(items) != len(parts):
+                raise AssertionError(f"{label} 3MF does not contain {len(parts)} objects")
             if label == "bambu":
                 cfg = json.loads(z.read("Metadata/project_settings.config"))
                 print(f"  [bambu] project_settings: {len(cfg)} keys "
@@ -933,8 +937,8 @@ def main() -> int:
     print(f"  [re-import] plain 3MF loads in trimesh: "
           f"{len(geoms)} geometries" if geoms is not None else
           "  [re-import] plain 3MF loads as a single mesh")
-    if geoms is not None and len(geoms) != 11:
-        raise AssertionError("re-imported 3MF does not have 11 geometries")
+    if geoms is not None and len(geoms) != len(parts):
+        raise AssertionError(f"re-imported 3MF does not have {len(parts)} geometries")
     boxes = {}
     for name, part in placed.items():
         bb = part.bounding_box()
