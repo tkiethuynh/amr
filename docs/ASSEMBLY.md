@@ -56,16 +56,13 @@ Insert wall thickness: lower pillar 9.0 x 9.0 mm -> 2.5 mm; roof pillar
 Press the inserts in from below with a soldering iron (or a heated
 M3 bolt as a pusher) before the tub / deck goes on the robot.
 
-Fit-test first (`fit_test` 11-piece kit in `docs/FIT_TEST.md`): `fit_test_stack` in
-`docs/FIT_TEST.md` §8 tests both stack heights (`46.0 mm` / `41.5 mm` total from `Z = 0`)
-with standard partially-threaded `ISO 4762` bolts driven upward from `Z = 0` into the
-top-pressed inserts (tip recessed `1.0 mm` / `1.5 mm` below tower top).
+Fit-test first (`fit_test` 9-piece fast kit in `docs/FIT_TEST.md`): `fit_test_m3_insert`
+tests both pillar heat-set insert pockets (`9 × 9 mm` lower & `8 × 8 mm` roof, `Ø4.0 mm × 8.0 mm`),
+and check `M3 × 45` / `M3 × 40` bolt lengths directly with calipers.
 
-## Tub anchor fasteners (finding 1) — specified 2026-11-30
+## Tub anchor fasteners (`r26`/`r27` hardware-aligned)
 
-The tub is clamped to NO.1 at all 10 stock anchor points with **M3
-button-head screws (ISO 7380-1, A2 stainless, 2 mm Allen key)** + **M3
-washers (OD 7.0 x 0.5 mm)**, modelled in the CAD
+The tub is clamped to `NO. 1` at the **6 real `NO. 23` standoff positions** (`(-13, ±44)`, `(35, ±44)`, `(59.44, ±39.35)`) with **6× M3 × 16 button-head screws (ISO 7380-1, A2 stainless, 2 mm Allen key)** + **M3 washers (OD 7.0 × 0.5 mm)** through `6×` identical `exo_no23_shim_8mm` spacers into the stock `30.0 mm` `NO. 23` tops (modelled in CAD).
 (`cad/src/exo_chassis.py: make_tub_anchor_fastener_refs`) and covered by the
 build's interference checks. The shanks pass through modelled dia-3.2 bores
 (tub floor, 35 mm spacer, NO.6 bracket foot, NO.1, `exo_no23_shim_8mm`, NO.23 standoff).

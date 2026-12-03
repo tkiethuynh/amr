@@ -6,15 +6,15 @@ tiết PETG lớn. Bộ này chỉ để test, không phải chi tiết thật c
 ## File in
 
 Mở 1 trong 2 file này trong Bambu Studio (chỉ cần 1 file, in 1 lần là xong
-cả 11 miếng trên cùng 1 bàn in):
+cả 9 miếng đã tối ưu nhẹ/nhanh trên cùng 1 bàn in, cao tối đa `11.0 mm`):
 
 | File | Dùng khi nào |
 | ---- | ------------ |
 | `cad/3mf/fit_test_plate_bambu.3mf` | **Dùng file này trước.** Đây là file project của Bambu Studio, đã cài sẵn các thông số in bên dưới. |
 | `cad/3mf/fit_test_plate.3mf` | File 3MF thường, chỉ có hình học, không có thông số in. Dùng khi file Bambu không mở được — khi đó tự chỉnh thông số theo bảng bên dưới. |
 
-Cả 11 miếng nằm trên 1 bàn in, kích thước bàn in thực tế 173.0 × 172.5 mm (vừa
-khổ 180 × 180 mm của A1 mini). Không cần support cho miếng nào.
+Cả 9 miếng nằm trên 1 bàn in, kích thước bàn in thực tế 173.0 × 172.5 mm (vừa
+khổ 180 × 180 mm của A1 mini, cao tối đa `11.0 mm` — đã bỏ `#8 fit_test_stack` & `#10 fit_test_spacer` và khoét rỗng 4 tấm phẳng lớn để tiết kiệm >50% nhựa và ~70% thời gian in). Không cần support hay brim cho miếng nào.
 
 > Lưu ý: file Bambu chưa được kiểm tra mở thật trong Bambu Studio (trên máy
 > chủ không có Bambu Studio). File này dùng tên thông số Bambu Studio 2.x
@@ -37,7 +37,7 @@ khổ 180 × 180 mm của A1 mini). Không cần support cho miếng nào.
 | Infill | 10%, gyroid |
 | Thành (wall loops) | 2 |
 | Lớp trên / lớp dưới | 4 / 4 (`0.8 mm`) |
-| Brim | `outer_only` 4 mm riêng cho `#8 fit_test_stack` & `#10 fit_test_spacer` (`no_brim` cho 9 miếng phẳng còn lại) |
+| Brim | Không cần (`no_brim` — cả 9 miếng đều phẳng, cao tối đa `11.0 mm`) |
 | Support | Không dùng |
 
 **Lưu ý (v3.1):** thông số trên chỉ dùng cho **tấm fit-test** (miếng test, không chịu tải). In khung thật (tub / deck / crown / spacer / shim) dùng **`0.20 mm` layer, `Arachne`, 3 wall loops, 4 top / 4 bottom shells, infill 20% gyroid** (xem `cad/README.md`) — vì tổng khối lượng `1,57 kg` (`~965 g` tải trên khung `605 g`, gấp `3,2×` tải trọng danh định `300 g` của khung). Đừng in khung ở 10% / 2 loops rồi cho rằng đã đủ chắc; kiểm tra độ võng (flex test, `docs/ASSEMBLY.md`) phải chạy lại ở thông số mới.
@@ -47,7 +47,7 @@ Nhiệt độ lấy theo profile Generic PETG của Bambu Studio (255 °C / 70 �
 có profile riêng trong Bambu Studio — nếu trên cuộn nhựa của bạn ghi nhiệt
 độ khác thì theo cuộn nhựa đó). Bàn in 70 °C dùng cho tấm PEI nhám.
 
-Ước tính nhựa: **79.3 cm³** thể tích đặc (~**66.7 g** khi in 10% gyroid + shells, ±25% — đây là ước tính, không phải số của máy slicer; Bambu Studio sẽ hiện số gam và thời gian chính xác sau khi bạn bấm Slice). Thời gian in không ước tính được ở đây, Bambu Studio sẽ hiện sau khi Slice.
+Ước tính nhựa: **37.6 cm³** thể tích đặc (~**42.6 g** khi in 10% gyroid + shells, ±25% — giảm 53% thể tích nhựa và 76% số lớp so với bản 11 miếng; Bambu Studio sẽ hiện số gam và thời gian chính xác sau khi bấm Slice).
 
 ## Từng miếng test — đo cái gì, thế nào là đạt
 
