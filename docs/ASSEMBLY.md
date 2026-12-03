@@ -197,15 +197,13 @@ gets trapped under a floor/deck that has to come off again.
 1. **Build the stock chassis** (NO.1–NO.33 per `docs/chassis/README.md`; stock `NO. 34` `KCD11` is not used):
    base plate, motor brackets, motors, gears, wheels, steering, servo,
    battery tray. Leave the battery leads and the XT30 loose for step 3.
-   **Pre-print RS365 motor clocking check:** confirm both `RS365` end-cap `PA2.0-6P` Hall encoder sockets point **upward (`+Z`)** toward the tub floor slot (`EXO_TUB_ENCODER_SLOT`), and verify clear space around the spinning `Ø20.2 × 3.2 mm` ferrite encoder discs (`|Y| = 9.2..12.4`, `Z = 29.25..49.45`) and `Ø8.0 mm` hubs before locking down the `NO. 6` motor brackets.
+   **Pre-print RS365 motor clocking check (verified on real hardware `r26`):** both `RS365` end-cap `PA2.0-6P` Hall encoder sockets sit on the forward Hall PCB tabs pointing **forward (`+X`)** (`Z = 49.6..54.4 mm`, `4.60 mm` below the tub floor `59.0 mm`, `55.8 mm` clear to the flat `MG996R` servo). Bend both 6-wire harnesses immediately sideways (`±Y`) clear of the `55.0 mm` battery bay, then loop them rearward (`-X`) up through `EXO_TUB_ENCODER_SLOT` (`X = 1..22 mm`) to the Pico. Verify clear space around the spinning `Ø20.2 × 3.2 mm` ferrite encoder discs (`|Y| = 9.2..12.4`, `Z = 29.25..49.45`) and `Ø8.0 mm` hubs.
 2. **Trim the servo before the tub goes on (recommended, not ★).** With the servo powered from
    the Pico, find the true centre pulse (`SERVO_CENTER_US`, nominal 1500 µs)
    by stepping 10 µs at a time until the steering is exactly straight, then
    fit the horn on the correct spline (25 teeth, 14.4° per tooth). Record the
    measured centre in the firmware and in `docs/WIRING.md`. Correction to the
-   old text (finding 19): the horn (X 126.75–129.25, spline X = 128.0) sits
-   0.25 mm AHEAD of the tub nose (X_max = 126.5) and 10.50 mm BELOW the floor
-   (horn tip Z = 48.5 vs tub floor bottom Z = 59.0). A re-trim after the tub is on is reachable
+   old text (finding 19): the `MG996R` servo lies **flat** on `NO. 1` (`Z = 21.0..41.0 mm`, `18.0 mm` below the tub floor), with its `-Y` horn at `X = 128.0` (`Z = 44.0 mm` ball tip, `15.0 mm` below the tub floor, `0.25 mm` ahead of the `126.5 mm` tub nose). A re-trim after the tub is on is reachable
    from the front, not a near-full teardown. Trimming first is still
    recommended (the servo body itself is under the tub).
 3. **★ Position the battery, XT30 and fuse-holder lead before the tub goes on —
@@ -216,31 +214,15 @@ gets trapped under a floor/deck that has to come off again.
    wide (Y ±35) and the (59.44, -39.35) NO.23 standoff blocks its slide-in
    path from the -Y side once the tub is on.
 
-   **Tight-clearance warning:** the confirmed `55.0 mm` wide pack sits between the motor cans (west) and the servo (east) with `0.63 mm` total slack — west face `0.33 mm` clear of the can equator (can eastmost X 28.87 at Z 39.35), east face `0.30 mm` clear of the servo west face (84.5). Lower the pack **straight down** onto NO.1; do NOT slide it west during insertion (the west face must clear the full can profile all the way down) and do NOT push it east against the servo. Check both gaps on hardware before the tub goes on. The XT30 and the fuse holder
+   **Tight-clearance warning:** the confirmed `55.0 mm` wide pack sits between the forward-facing `PA2.0-6P` encoder plugs (`X_max = 28.7`) and the flat `MG996R` servo (`X = 84.5`) with **`55.8 mm` caliper-verified clearance** (`0.50 mm` west + `0.30 mm` east). Secure the pack to `NO. 1` with a strip of **Velcro / `3M Dual Lock`** (prevents `±Y` sliding during cornering and makes tub-off swap easy), bend the encoder wires sideways (`±Y`), and lower the pack **straight down** onto `NO. 1`. The XT30 and the fuse holder
    **can** be zip-tied afterwards — the XT30 sits in the open -Y side gap
    (38 mm: NO.1 top 21.0 → tub bottom 59.0) and the fuse holder is reachable
    from below with its cap down — so tie them at step 6, after the tub is
    seated.
 
    **Under-wing part check (before tub goes on):** confirm the real bought inline MINI fuse holder fits the modelled `16 × 25 × 14 mm` envelope (`Z 45..59`) and the mated `XT30` pair fits its `10.2 × 20.0 × 5.2 mm` envelope (`Z 53.8..59.0`) against the tub's `-Y` wing slots on arrival (`docs/WIRING.md` §1); record the real fuse holder X/Y: ___ × ___ mm, and mated XT30 pair X/Y: ___ × ___ mm.
-4. **Fit the anchors**: 4x printable `exo_rear_spacer_35mm` (`35.0 mm`) spacers on the rear motor brackets (`Z 24 → 59`)
-   and 6x stock NO.23 30 mm hex standoffs seated directly on NO.1 with **`6x exo_no23_shim_8mm` (`OD 7.0 × ID 3.2 × 8.0 mm` PETG shim spacers)** ABOVE them, under the tub floor (`38.0 mm` effective — no 38 mm standoff purchase; never put shims under the standoffs or the male studs detach from NO.1) on the mid/outboard + front bulkhead holes.
-   **★ Standoff orientation (finding 20, revised round 17): install each of the SIX
-   mid/front NO.23 standoffs — `(59.44, ±39.35)`, `(95.5, ±29)`, `(120.5, ±29)`
-   — with a hex FLAT facing ±Y (flat normal to Y).** The CAD models the
-   standoffs flat-normal-to-Y, so the model matches this install orientation;
-   keep the flat-facing install for all six. (History: the old text named a
-   `(35, -44)` standoff next to the switch — that position was REMOVED in
-   round 16 and now holds a printed 35 mm rear spacer; installing a standoff
-   there would overlap the spacer. The 0.50 mm switch-to-
-   standoff gap was the discarded stock NO.2 plate's geometry
-   — plate discarded 2026-12-02, round 16; in v3.1 the `E-TEN1021` switch sits on
-   the `+Y` wing at `(65.0, +66.0)`, >25 mm from the nearest standoff.) Push each standoff's **male M3 stud down through its NO.1 hole**, fit an
-   **M3 hex nut underneath** (5.5 mm A/F, 2.4 mm thick) and tighten it with
-   the 5.5 mm spanner while holding the hex with the 4.7 mm nut driver — the
-   standoff is now locked to NO.1 and will not spin when the M3 x 16 top bolt
-   is driven at step 6. (If the stock NO.23 standoffs are female-female, use
-   an M3 x 8 screw from below through NO.1 instead — see tub anchors above.)
+4. **Fit the 6 real `NO. 23` anchors (`r26`/`r27` hardware-aligned):** install **6× stock `NO. 23` `30.0 mm` brass hex standoffs** seated **directly on bare `NO. 1`** at the 6 real standoff holes — `(-13.0, ±44.0)`, `(35.0, ±44.0)`, and `(59.44, ±39.35)` — topped by **`6×` identical `exo_no23_shim_8mm` (`OD 7.0 × ID 3.2 × 8.0 mm` PETG shim spacers, `Z = 51..59 mm`)** (`38.0 mm` effective under tub; zero `exo_rear_spacer_35mm`, zero front standoffs at `(95.5/120.5, ±29)` which belong to the servo mount).
+   **★ Standoff orientation:** install all **6 `NO. 23` standoffs** with a hex FLAT facing `±Y` (flat normal to Y). Push each standoff's **male M3 stud down through its `NO. 1` hole**, fit an **M3 hex nut underneath** (`5.5 mm` A/F, `2.4 mm` thick) and tighten with a `5.5 mm` spanner while holding the hex with a `4.7 mm` nut driver so it cannot spin when driving the `M3 × 16` top bolts at step 6. (If any `NO. 23` standoff is female-female, use an `M3 × 8` screw from below through `NO. 1` instead.)
 5. **Pre-wire the tub WITHOUT the LM18200s** before it goes on:
    - **Mount the `+Y` `E-TEN1021` / `KN3C-101` `15 A` toggle switch (`(65.0, +66.0)`) FIRST (before the left `LM18200` goes on):** thread the `M12 × 0.75` bushing up from below through the `Ø12.2 mm` bore at `(65.0, +66.0)` with the `29.0 mm` switch body aligned along `X`, and tighten the top `14.0 mm` A/F hex nut inside the boxed `22.0 mm` wrench bay (`X ∈ [54.0, 76.0]`, `0.80 mm` outboard of `LMD_LEFT` in plan — tighten BEFORE fitting `LMD_LEFT`, which overhangs a `14 mm` socket). Clamp the two `16 AWG` `12 V` trunk leads (`IN` from the `10 A` MINI fuse onto the west screw lug `X = 56.0`; `OUT` toward the spine onto the east screw lug `X = 74.0`) under the bottom screw terminals and seal both live lugs with **molded silicone terminal boots or liquid electrical tape**.
    - **Fit Buck #1 (`XH-M249`, `(52.5, 8.15)`):** place the **mandatory `2.0 mm` silicone pad** (`65 × 27.7 mm`) inside the `3.5 mm`-tall 4-sided locator rails, drop the `XH-M249` straight in from above (output **west** using the `-Y` **2-pin `5 V` screw terminal** exiting cleanly between the two `PA2.0-6P` encoder plugs — **never use a straight USB-A plug**; `12 V` screw-terminal input **east**; verify on your physical `XH-M249` before wiring — do NOT flip `180°` without updating CAD, as flipping puts the `12 V` terminal across `BUCK1_ZIP_X = 30.0`; if your batch has `OUT` on `+Y`, solder `5 V` leads off underside pads or use angled ferrules into `Y ∈ [-5.85, +5.85]`), and secure it with **1 crosswise nylon zip-tie along `Y` at `X = 30.0 mm`** through slots `[(30.0, -7.95), (30.0, +24.25)]` (locking head north under tub). Wire the Jetson `J2` USB-C pigtail and **`1N5819` Schottky → Pico `VSYS` (Pin 39)** feed from the 2-pin `5 V` output terminal.
@@ -273,12 +255,7 @@ gets trapped under a floor/deck that has to come off again.
    dressed by hand). Dress the 12 V distribution now (`docs/WIRING.md`, `cad/src/electronics.py: make_power_distribution_12v`): battery pigtails to the XT30 `(76.0, -48.0)`, XT30 `-Y` exit → drop & west under DC5521 (`Z 43..47`) → `10 A` MINI fuse holder `(50.2, -59.5)` → north across battery (`X 46.7..50.7, Y -47.0..+58.1, Z 45.5..49.0`, `2.5 mm` over battery, `1.0 mm` under motor-wire centreline) → `+Y` `E-TEN1021` west screw lug (`X = 56.0`) at `(65.0, +66.0)` → switched `+12 V` from east screw lug (`X = 74.0`) → south under left `QSK3786` & east over battery/servo (`Z 45.5..49.0`) → `+Y` front-slot riser (`X 91..94, Y +3.5..+6.5`) → tub-top spine (`X 92..97`, `Z 66.5..69.0`). Leave spine ends loose with service slack for driver/buck terminations at step 7. The LM18200s go on at step 7 — their PCBs cover the
    tub anchor heads (step 6) and the top M12 nut of `E-TEN1021`, so they must not be fitted yet.
 
-6. **★ Bolt the tub down**: place the **`6x exo_no23_shim_8mm` (`OD 7.0 × ID 3.2 × 8.0 mm` PETG spacers)** atop the six NO. 23 standoffs. Then drive 10x **M3 button-head (ISO 7380) + M3 washers**
-   through the tub-floor anchor holes — 4x **M3 x 45** through-bolts at the
-   rear bulkhead points (hold the M3 hex nuts under NO.1 with the 5.5 mm
-   spanner) and 6x **M3 x 16** through the shim spacers into the tops of the NO.23 standoffs (4.5 mm engagement). Head +
-   washer stand 2.15 mm above the floor at the mid/front anchors (head top Z = 64.15, 1.35 mm below the LM18200 PCB bottoms); the rear heads sit in the 1.5 mm counterbore (head top Z = 62.65, 2.85 mm clear). The lower stack bolts at step 9 are a
-   separate set. **Rear-spacer torque care:** the 4 rear spacers are `35.0 mm` tall, **`6.0 × 8.0 mm` rounded stadium** PETG columns (`R 2.8 mm`, thickened `2.4 mm` Y-walls around the `Ø3.2 mm` bore) sitting flush (`0.00 mm`) on `6.0 × 9.0 × 1.0 mm` pads on the `NO.6` bracket feet — snug the M3 x 45 rear bolts by hand and do not over-torque: a crushed spacer shortens the stack and tilts the tub. **Post-routing hand-spin test (with tub seated & before locking the deck):** terminate the motor wires along `Z = 50.0..52.5 mm` above the spinning `Ø20.2 mm` ferrite discs, then **spin both rear wheels by hand** while inspecting under the rear bay to confirm the motor leads clear the spinning ferrite discs and `Ø8.0 mm` hubs (`16 AWG` `12 V` trunk stays completely forward of the motors over the battery). **Then, with the tub seated, zip-tie the XT30** through the
+6. **★ Bolt the tub down**: place the **`6× exo_no23_shim_8mm` (`OD 7.0 × ID 3.2 × 8.0 mm` PETG spacers)** atop all six `NO. 23` standoffs (`(-13, ±44)`, `(35, ±44)`, `(59.44, ±39.35)`). Drive **6× `M3 × 16` button-head screws (ISO 7380) + M3 washers** through the `3.0 mm` tub floor and `8.0 mm` shims into the `NO. 23` standoff tops (`4.5 mm` thread engagement; head top `Z = 64.15 mm`, `1.35 mm` below the `LM18200` PCB bottoms). **Front-nose care (deck OFF):** until the 4 corner pillars + `exo_upper_deck` are bolted on at step 9, `exo_lower_tub` cantilevers `67 mm` ahead of `(59.44, ±39.35)` — do not press down hard on Buck #2 / the front nose while the deck is off. **Post-routing hand-spin test (with tub seated & before locking the deck):** terminate the motor wires along `Z = 50.0..52.5 mm` above the spinning `Ø20.2 mm` ferrite discs, then **spin both rear wheels by hand** while inspecting under the rear bay to confirm the motor leads clear the spinning ferrite discs and `Ø8.0 mm` hubs (`16 AWG` `12 V` trunk stays completely forward of the motors over the battery). **Then, with the tub seated, zip-tie the XT30** through the
    tub-floor slots at `(69.5, -48.0)` / `(82.3, -48.0)` **and the fuse holder**
    through its wing slots (`(44.5, -63.0)` / `(53.4, -63.0)` / `(44.5, -69.0)` / `(53.4, -69.0)`), working from the open -Y side (no need to lift
    the tub). The XT30, fuse holder, and DC5521 jack all seat
@@ -338,7 +315,7 @@ Teardown depth: **none** = reachable from outside; **crown off** = remove
 | --- | --- | --- | --- |
 | Rear wheel | 1x circlip | none | Circlip pliers |
 | RPLIDAR A1M8-R5 | 4x M2.5 x 8 leg screws (verify leg thread depth >= 2.5 mm) | none | M2.5 driver |
-| Slamtec STC-A0317-R01 | 2x zip-ties | none | Side cutters |
+| Slamtec STC-A0317-R01 | 1x crosswise zip-tie (2 slots) | none | Side cutters |
 | Pi Camera V2 | 4x M2 x 10 + FFC | none | M2 driver |
 | RealSense D435i | 2x M3 x 5 rear + 1/4"-20 tripod screw (length <= 3.0 mm stack + measured socket depth, 12.0 mm max) + 2x M3 x 10 mount-to-deck bolts | none | M3 driver |
 | 10 A MINI fuse | Open holder cap from below, pull fuse | none | Fingers / fuse puller |
@@ -347,13 +324,13 @@ Teardown depth: **none** = reachable from outside; **crown off** = remove
 | Archer T2U Plus | Pull out of J10 | crown off | None |
 | Raspberry Pi Pico | 4x M2 x 4 | deck off | M2 driver |
 | LM18200 driver | 4x M3 x 5 + screw terminals (both sides identical) | deck off | M3 driver + 2.5–3 mm flat driver |
-| Tub anchor bolts | 10x M3 button-head (10 nuts under NO.1: 4 rear + 6 NO.23 studs) | tub off | 2 mm Allen + 5.5 mm spanner |
-| XH-M249 buck (Buck #1) | snip the single crosswise nylon zip-tie at `X = 30.0` (`(30.0, -7.95)` / `(30.0, +24.25)`), disconnect the east input and J2 leads, and lift straight out of the `3.5 mm` 4-sided locator rails | deck off | Side cutters |
-| VOKTTA LM2596S buck (Buck #2) | snip 1x crosswise zip-tie at `Y = -7.2` + lift straight out of the true 4-sided `3.5 mm` locator rails | deck off | Side cutters |
+| Tub anchor bolts | 6x M3 × 16 button-head into NO. 23 tops (**lift both LM18200s first** to uncover `(59.44, ±39.35)`) | deck off + both LM18200s lifted | 2 mm Allen |
+| XH-M249 buck (Buck #1) | snip the single crosswise nylon zip-tie at `X = 30.0` (`(30.0, -7.95)` / `(30.0, +24.25)`), disconnect the east input and J2 leads, and lift straight out of the `3.5 mm` 4-sided locator rails *(tip: J-hook replacement tie tip through the `16 mm` gap above battery)* | deck off | Side cutters |
+| VOKTTA LM2596S buck (Buck #2) | snip 1x crosswise zip-tie at `Y = -7.2` + lift straight out of the true 4-sided `3.5 mm` locator rails *(tip: J-hook replacement tie tip through the `18 mm` gap above servo)* | deck off | Side cutters |
 | E-TEN1021 15 A toggle switch | Loosen 2x bottom screw lugs under `+Y` wing + unscrew top `14 mm` A/F M12 nut (`(65.0, +66.0)`) | deck off + left LM18200 lifted (or needle-nose from `+Y` wrench bay) | 14 mm spanner + Phillips/flat driver |
 | MPU6050 IMU | 2x M3 x 5 | deck off | M3 driver |
-| 3S battery | 2x zip-ties | tub off | Side cutters |
-| MG996R servo | 2x screws + horn + link | tub off | Stock screws — size not recorded in the audit; confirm on hardware |
+| 3S battery | Lift off Velcro / `3M Dual Lock` pad on `NO. 1` | tub off (both LM18200s lifted first) | None |
+| MG996R servo | 4x M3 bracket screws + horn + drag link | tub off | Phillips driver |
 | RS365 motor | Motor-to-bracket screws (size TBD — measure on hardware) + gear | tub off | TBD |
 
 Notes:
@@ -386,10 +363,10 @@ deck goes on:
   from the tub-floor underside to the NO.1 top at the test point (caliper
   or ruler) before loading.
 - Load: a 500 g weight (e.g. a 500 ml water bottle) placed on (a) the Pico
-  rear corner (`X = -26`, `Y = 0`) and (b) each wing tip (`X = 65`,
-  `Y = +/-74`).
+  rear corner (`X = -26`, `Y = 0`), (b) each wing tip (`X = 65`,
+  `Y = +/-74`), and (c) the front nose (`X = 120, Y = 0`, **with upper deck bolted on** so the 3D box-frame carries the `67 mm` front cantilever).
 - Measure: deflection at the load point = gap change under load.
-- Accept: **≤ 0.5 mm** at the Pico corner, **≤ 1.0 mm** at each wing tip.
+- Accept: **≤ 0.5 mm** at the Pico corner, **≤ 1.0 mm** at each wing tip, **≤ 1.0 mm** at the front nose (deck on).
 - If the Pico corner fails (> 0.5 mm): re-print the tub with taller/thicker
   Pico ribs — `PICO_RIB_H` 8.0 → 12.0 mm, `PICO_RIB_T` 2.5 → 3.5 mm in
   `cad/src/params.py` — re-run the build, re-test. If it still fails, stop:
