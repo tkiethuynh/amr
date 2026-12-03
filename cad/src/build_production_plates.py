@@ -136,16 +136,20 @@ def build_multiplate_3mf(
             f"solid={vol_cm3:5.1f} cm^3 (~{vol_cm3 * 1.27:5.1f} g solid)"
         )
 
-    # 3D/3dmodel.model — place each plate's items offset by PLATE_STRIDE_X along +X
+    # 3D/3dmodel.model — Bambu Studio arranges plates in a 2-column grid:
+    # Plate 1: (0, 0), Plate 2: (+216, 0), Plate 3: (0, -216), Plate 4: (+216, -216)
     objs_xml = "".join(_mesh_xml(oid, *vt) for oid, _, _, vt, _ in all_objects)
     items_xml = ""
     for oid, pidx, _, _, _ in all_objects:
-        dx = (pidx - 1) * PLATE_STRIDE_X
-        if dx == 0.0:
+        col = (pidx - 1) % 2
+        row = (pidx - 1) // 2
+        dx = col * PLATE_STRIDE_X
+        dy = -row * PLATE_STRIDE_X
+        if dx == 0.0 and dy == 0.0:
             items_xml += f'    <item objectid="{oid}" printable="1"/>\n'
         else:
             items_xml += (
-                f'    <item objectid="{oid}" transform="1 0 0 0 1 0 0 0 1 {dx:.1f} 0 0" printable="1"/>\n'
+                f'    <item objectid="{oid}" transform="1 0 0 0 1 0 0 0 1 {dx:.1f} {dy:.1f} 0" printable="1"/>\n'
             )
     model_xml = (
         _MODEL_HEAD.format(app="BambuStudio-02.09.01.70")
