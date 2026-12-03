@@ -163,10 +163,10 @@ NO1_THICKNESS = 2.0
 NO1_Z_BOT = GROUND_CLEARANCE                  # 19.0 mm
 NO1_Z_TOP = NO1_Z_BOT + NO1_THICKNESS         # 21.0 mm
 NO1_OUTLINE_PTS = [
-    (-18.0, -52.0),
-    (80.0, -52.0),
-    (102.0, -36.3),
-    (120.5, -36.3),
+    (-18.0, -50.0),
+    (35.0, -50.0),
+    (100.0, -39.0),
+    (120.5, -39.0),
     (121.0, -47.0),
     (132.5, -55.0),
     (142.0, -55.0),
@@ -177,10 +177,10 @@ NO1_OUTLINE_PTS = [
     (142.0, 55.0),
     (132.5, 55.0),
     (121.0, 47.0),
-    (120.5, 36.3),
-    (102.0, 36.3),
-    (80.0, 52.0),
-    (-18.0, 52.0),
+    (120.5, 39.0),
+    (100.0, 39.0),
+    (35.0, 50.0),
+    (-18.0, 50.0),
 ]
 NO1_CORNER_R = 2.5
 
@@ -372,15 +372,15 @@ REAR_AXLE_Y_OUT = REAR_TRACK / 2.0 + WHEEL_W / 2.0  # 91.0 mm, wheel outer face
 MOTOR_BRACKET_FLANGE_H = 3.0                  # NO. 6 motor bracket flange on NO. 1 (Z = 21..24)
 
 # MG996R servo (NO. 11) mounted FLAT on NO. 1 (caliper-measured top = 20.0 mm above NO. 1 -> Z = 21.0..41.0),
-# with horn NO. 12 on -Y (right) side driving drag link directly below tub floor (18.0 mm clear of Z = 59.0).
-SERVO_X_REAR = 84.5                           # Body X in [84.5, 125.5]
-SERVO_LEN_X = 41.0
-SERVO_WIDTH_Y = 40.0
+# positioned between front wheels (photo-aligned r29: X in [104.0, 140.5], 40.7 mm wide across Y) with front +X horn.
+SERVO_X_REAR = 103.5                          # Body X in [103.5, 139.5] (0.5 mm ahead of 3S battery 103.0, 0.5 mm behind bumper carrier 140.0)
+SERVO_LEN_X = 36.0                            # MG996R case depth along X (base to spline shoulder)
+SERVO_WIDTH_Y = 40.7                          # MG996R body width across Y
 SERVO_THICK_Z = 20.0                          # Caliper-measured 20.0 mm tall above NO. 1
 SERVO_Z_BOT = NO1_Z_TOP                       # 21.0 mm (flat on NO. 1 -> top Z = 41.0 mm, 18.0 mm below tub)
-SERVO_FLANGE_X = 108.0                        # Estimated ~2.5 mm side mounting bracket flanges at FRONT_BULKHEAD_HOLES
-SERVO_FLANGE_T = 2.5                          # Estimated black servo-bracket flange thickness (front 4 NO.23 shims ~5.5 mm)
-SERVO_SPLINE_X = 128.0                        # Spline on front (+X) face of flat servo, offset +Y (+10.25 mm)
+SERVO_FLANGE_X = 121.0                        # Side L-bracket flanges along +/-Y sides of servo (X in [105.0, 137.0], clear of battery 103.0 & carrier 140.0)
+SERVO_FLANGE_T = 2.5                          # Black servo-bracket flange thickness
+SERVO_SPLINE_X = 142.0                        # Spline on front (+X) face of flat servo, offset +Y (+10.25 mm)
 SERVO_SPLINE_Y = 10.25
 SERVO_SPLINE_Z = SERVO_Z_BOT + 10.0           # 31.0 mm
 SERVO_HORN_BALL_R = 13.0                      # Upward horn ball joint at Z = 44.0 mm (15.0 mm below tub)
@@ -394,8 +394,8 @@ SECTOR_Z_BOT = 44.5                           # Z = 44.5..47.5 mm
 # the 70 mm side runs ACROSS the car (Y), 55 mm front-to-back (X), 22 mm tall, wires out the
 # car's RIGHT side (-Y, same side as the fuse holder and KCD11 switch). The pack is rotated
 # 90 deg from its modelled orientation and the bay resized for 55 x 70 x 22.
-BAT_CX = 56.7                                 # X in [29.2, 84.2] -> 0.33 mm west of RS365 can eastmost (28.87) & 0.30 mm east of servo west face (84.5).
-                                              # Battery width confirmed 55.0 mm by user (2026-12-02); 0.63 mm total X slack — drop vertically onto NO. 1.
+BAT_CX = 75.5                                 # Photo-aligned r29: X in [48.0, 103.0], centered between (77.7, +/-39.35) standoffs,
+                                              # 19.3 mm ahead of PA2.0-6P encoder plugs (28.7) & 1.0 mm behind MG996R servo (104.0).
 BAT_LEN_X = 55.0
 BAT_LEN_Y = 70.0                              # Y in [-35.0, +35.0] -> 1.64 mm clear of mid-standoff hex corners (2.00 mm to flats)
 BAT_HEIGHT_Z = 22.0                           # Z in [21.0, 43.0]
@@ -1073,8 +1073,8 @@ SERVO_CABLE_SOUTH_OUT = (109.0, 112.0, -26.8, -20.0, MOTOR_WIRE_Z_TOP_TOP + 0.5,
 SERVO_CABLE_EAST = (97.0, 112.0, -26.8, -24.0, MOTOR_WIRE_Z_TOP_TOP + 0.5, MOTOR_WIRE_Z_TOP_TOP + 3.5)
 SERVO_CABLE_JOG = (97.0, 98.8, -24.0, -10.0, MOTOR_WIRE_Z_TOP_TOP + 0.5, MOTOR_WIRE_Z_TOP_TOP + 3.5)
 SERVO_CABLE_DROP = (97.0, 98.8, -10.0, -7.0, MOTOR_WIRE_Z_TOP, MOTOR_WIRE_Z_TOP_TOP + 3.5)
-SERVO_CABLE_UNDER = (84.5, 98.8, -10.0, -7.0, MOTOR_WIRE_Z_TOP, EXO_LOWER_Z_BOT - 2.0)
-SERVO_CABLE_TO_SERVO = (84.5, 88.0, -10.0, -7.0, 42.5, EXO_LOWER_Z_BOT - 2.0)
+SERVO_CABLE_UNDER = (97.0, 107.5, -10.0, -7.0, MOTOR_WIRE_Z_TOP, EXO_LOWER_Z_BOT - 2.0)
+SERVO_CABLE_TO_SERVO = (104.0, 107.5, -10.0, -7.0, 41.5, EXO_LOWER_Z_BOT - 2.0)
 # Pico Micro-USB -> Jetson J9 USB 3.0: straight plug north out of the Pico
 # USB (the +Y Pico rib was moved to Y 36..38.5 for this - the old rib at
 # Y 27.5..30 blocked ANY plug, see PICO_RIB_Y_IN_POS), east under the deck
