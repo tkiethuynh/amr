@@ -300,7 +300,7 @@ def make_exo_lower_tub(z_offset: float = 0.0) -> b3d.Part:
     part = bp.part
     if z_offset != 0.0:
         part = b3d.Pos(0.0, 0.0, z_offset) * part
-    return _color_part(part, "exo_lower_tub_petg", (0.12, 0.48, 0.88))
+    return _color_part(part, "exo_lower_tub_petg", (0.76, 0.80, 0.84))
 
 
 def make_exo_upper_deck(z_offset: float = 0.0) -> b3d.Part:
@@ -619,7 +619,7 @@ def make_camera_mount_fastener_refs(camera_mode: str) -> b3d.Compound:
     return b3d.Compound(label="camera_mount_fasteners", children=parts)
 
 
-def make_exo_electronics_refs(camera_mode: str = "pi_cam_v2") -> Dict[str, b3d.Shape]:
+def make_exo_electronics_refs(camera_mode: str = "pi_cam_v2", include_routing: bool = True) -> Dict[str, b3d.Shape]:
     """Build hardware spacers, electronics modules, Wi-Fi dongle, camera & RPLIDAR at assembly Z."""
     if camera_mode not in ("pi_cam_v2", "realsense_d435i"):
         raise ValueError(f"Unsupported camera_mode={camera_mode!r}")
@@ -635,23 +635,16 @@ def make_exo_electronics_refs(camera_mode: str = "pi_cam_v2") -> Dict[str, b3d.S
         )
         refs[f"no23_shim_{idx}"] = b3d.Pos(sx, sy, p.NO1_Z_TOP + p.NO23_STANDOFF_STOCK_H) * make_exo_no23_shim_8mm()
 
-    # Tub anchor fasteners (finding 1) + 7-pin LiDAR harness keepout (finding 12)
+    # Tub anchor fasteners (finding 1) + optional wire/zip-tie routing keepouts
     refs.update(make_tub_anchor_fastener_refs())
-    refs["lidar_harness_7pin"] = make_lidar_harness()
-    # STC USB right-angle adapter + cable (finding 4) and motor power-wire
-    # routing envelope (finding 5), both blind round 2.
-    refs["stc_usb_adapter_cable"] = make_stc_usb_adapter_cable()
-    refs["motor_wire_routing"] = make_motor_wire_routing()
-    # Inter-level trunk cables (blind round 4, Major 10): Buck #1 -> J2,
-    # Buck #2 -> servo, Pico -> J9, IMU I2C -> Pico GP16/GP17.
-    refs["trunk_cables"] = make_trunk_cables()
-    # 12 V power distribution (blind round 5, Major M5) + J6 UART fallback
-    # cable (blind round 5, minor m8): modelled keepout envelopes, see
-    # params.py PWR_* / UART_* and electronics.make_power_distribution_12v
-    # / make_j6_uart_cable.
-    refs["power_12v"] = make_power_distribution_12v()
-    refs["j6_uart_cable"] = make_j6_uart_cable()
-    refs.update(make_ziptie_keepouts_dict())
+    if include_routing:
+        refs["lidar_harness_7pin"] = make_lidar_harness()
+        refs["stc_usb_adapter_cable"] = make_stc_usb_adapter_cable()
+        refs["motor_wire_routing"] = make_motor_wire_routing()
+        refs["trunk_cables"] = make_trunk_cables()
+        refs["power_12v"] = make_power_distribution_12v()
+        refs["j6_uart_cable"] = make_j6_uart_cable()
+        refs.update(make_ziptie_keepouts_dict())
     refs["camera_mount_fasteners"] = make_camera_mount_fastener_refs(camera_mode)
 
     # 2. Level-1 Electronics on exo_lower_tub (Z_top = 57.0 mm)
@@ -687,7 +680,11 @@ def make_exo_electronics_refs(camera_mode: str = "pi_cam_v2") -> Dict[str, b3d.S
     return refs
 
 
-def make_full_amr_assembly(steer_deg: float = 0.0, camera_mode: str = "pi_cam_v2") -> b3d.Compound:
+def make_full_amr_assembly(
+    steer_deg: float = 0.0,
+    camera_mode: str = "pi_cam_v2",
+    include_routing: bool = True,
+) -> b3d.Compound:
     """Assemble v2 Low-Profile Sculpted Exo-Cage AMR on stock 2.0 mm flat metal base NO. 1."""
     children: list[b3d.Shape] = [
         make_stock_metal_base_no1(z_offset=p.NO1_Z_BOT),
@@ -697,6 +694,6 @@ def make_full_amr_assembly(steer_deg: float = 0.0, camera_mode: str = "pi_cam_v2
     ]
     children.extend(make_stock_hardware_refs(steer_deg=steer_deg).values())
     children.extend(make_stack_fastener_refs().values())
-    children.extend(make_exo_electronics_refs(camera_mode=camera_mode).values())
+    children.extend(make_exo_electronics_refs(camera_mode=camera_mode, include_routing=include_routing).values())
     lbl = "full_amr_assembly" if camera_mode == "pi_cam_v2" else "full_amr_realsense_assembly"
     return b3d.Compound(label=lbl, children=children)

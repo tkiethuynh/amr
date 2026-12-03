@@ -79,7 +79,7 @@ def _make_wheel() -> b3d.Compound:
         rim = rim - spoke_cut
     hub = b3d.Cylinder(radius=5.2, height=p.WHEEL_W + 1.2, rotation=(90, 0, 0))
     _color_part(tire, "rubber_tire", (0.13, 0.13, 0.15))
-    _color_part(rim, "blue_spoked_rim", (0.14, 0.45, 0.88))
+    _color_part(rim, "peach_spoked_rim", (0.88, 0.72, 0.56))
     _color_part(hub, "hex_hub", (0.48, 0.50, 0.54))
     return b3d.Compound(children=[tire, rim, hub])
 

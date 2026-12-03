@@ -1485,6 +1485,11 @@ def main() -> int:
     full_asm_d435 = make_full_amr_assembly(steer_deg=0.0, camera_mode="realsense_d435i")
     verify_assemblies(stock_asm, full_asm_picam, full_asm_d435)
     verify_pulled_flush_underfloor()
+    # Export & render clean assemblies without chunky wire/zip-tie keepout boxes
+    show_routing = os.environ.get("AMR_SHOW_ROUTING", "").strip().lower() in ("1", "true", "yes")
+    if not show_routing:
+        full_asm_picam = make_full_amr_assembly(steer_deg=0.0, camera_mode="pi_cam_v2", include_routing=False)
+        full_asm_d435 = make_full_amr_assembly(steer_deg=0.0, camera_mode="realsense_d435i", include_routing=False)
     export_cad_files(parts, stock_asm, full_asm_picam, full_asm_d435)
     # PNG renders are OFF by default (AMR_RENDER=1 to render): phase 5
     # costs ~4-5 min on arm64 (fixed in round 19).
