@@ -212,8 +212,8 @@ def make_fit_test_m3_insert() -> b3d.Part:
     8.0 mm insert - press the insert ALL the way in until it bottoms
     on the pocket floor (the dia-4.0 to dia-3.2 step at the base), so the
     insert fills the pocket and its face ends up FLUSH with the block
-    face, exactly as in the real pillar (insert Z = 54..62 in a
-    Z = 54..62 pocket). Verify with a caliper: insert face flush (0.0 mm)
+    face, exactly as in the real pillar (insert Z = 56..64 in a
+    Z = 56..64 pocket). Verify with a caliper: insert face flush (0.0 mm)
     with the block face. (Was 3.0 mm below the face at the old 5.0 mm
     insert, blind round 5 minor m5.)
     """

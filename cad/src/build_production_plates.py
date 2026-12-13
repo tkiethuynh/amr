@@ -1,16 +1,17 @@
 """Generate ONE multi-plate Bambu Studio .3mf project file for the Bambu Lab A1 mini (180x180x180 mm).
 
-Packs all 10 production PETG parts (Pi Cam V2 build — zero test kit, zero obsolete spacers)
+Packs all 4 production PETG parts (Pi Cam V2 build — zero test kit, zero obsolete spacers,
+round 30: the 6x printed NO. 23 shims are deleted, replaced by bought 35 mm standoffs;
+round 31: IMU remodelled GY-521 -> GY-9250, tub holes moved, no other part changes)
 into 3 plates inside a single .3mf project file with production structural settings baked in:
   - 0.20 mm layer height, Arachne walls, 3 wall loops, 4 top / 4 bottom shells
-  - 20% gyroid infill, no supports, PETG 250 C nozzle / 70 C bed
-  - 4 mm outer brim enabled ONLY on the 6x NO. 23 8mm shims
+  - 20% gyroid infill, no supports, PETG 250 C nozzle / 70 C bed, no brim
 
 Output:
-  cad/3mf/amr_production_a1mini.3mf
+  cad/3mf/amr_production_a1mini_r31_35mm.3mf
     Plate 1 ("Plate 1 - Lower Tub"):         01_Lower_Tub
     Plate 2 ("Plate 2 - Upper Deck"):        02_Upper_Deck
-    Plate 3 ("Plate 3 - Crown + Cam + Shims"): 03_LiDAR_Crown, 04_PiCam_V2_Mount, 05_NO23_Shim_8mm_1..6
+    Plate 3 ("Plate 3 - Crown + Cam"):       03_LiDAR_Crown, 04_PiCam_V2_Mount
 """
 
 from __future__ import annotations
@@ -82,7 +83,7 @@ def _load_and_place_stl(
 def build_multiplate_3mf(
     out_path: Path,
     plates: list[tuple[str, list[tuple[str, str, float, float, float]]]],
-    brim_prefixes: tuple[str, ...] = ("05_NO23_Shim_8mm",),
+    brim_prefixes: tuple[str, ...] = (),
 ) -> None:
     all_objects: list[tuple[int, int, str, tuple[list, list], trimesh.Trimesh]] = []
     next_id = 1
@@ -252,21 +253,15 @@ def main() -> int:
             [("02_Upper_Deck", "exo_upper_deck.stl", 90.0, 90.0, 0.0)],
         ),
         (
-            "Plate 3 - Crown + Cam + 6x Shims",
+            "Plate 3 - Crown + Cam",
             [
                 ("03_LiDAR_Crown", "exo_lidar_crown.stl", 90.0, 110.0, 0.0),
                 ("04_PiCam_V2_Mount", "camera_v2_mount.stl", 48.0, 26.0, 90.0),
-                ("05_NO23_Shim_8mm_1", "exo_no23_shim_8mm.stl", 98.0, 18.0, 0.0),
-                ("05_NO23_Shim_8mm_2", "exo_no23_shim_8mm.stl", 120.0, 18.0, 0.0),
-                ("05_NO23_Shim_8mm_3", "exo_no23_shim_8mm.stl", 142.0, 18.0, 0.0),
-                ("05_NO23_Shim_8mm_4", "exo_no23_shim_8mm.stl", 98.0, 36.0, 0.0),
-                ("05_NO23_Shim_8mm_5", "exo_no23_shim_8mm.stl", 120.0, 36.0, 0.0),
-                ("05_NO23_Shim_8mm_6", "exo_no23_shim_8mm.stl", 142.0, 36.0, 0.0),
             ],
         ),
     ]
 
-    build_multiplate_3mf(THREEMF_DIR / "amr_production_a1mini.3mf", plates)
+    build_multiplate_3mf(THREEMF_DIR / "amr_production_a1mini_r31_35mm.3mf", plates)
     print("ALL-IN-ONE MULTI-PLATE 3MF VERIFIED.")
     return 0
 

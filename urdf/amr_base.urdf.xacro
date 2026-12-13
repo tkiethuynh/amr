@@ -228,14 +228,14 @@
       </visual>
       <xacro:if value="$(arg loaded_stack)">
         <visual>
-          <origin xyz="0.0 0.0 0.0265" rpy="0 0 0"/>
+          <origin xyz="0.0 0.0 0.0235" rpy="0 0 0"/>
           <geometry>
             <mesh filename="$(arg mesh_prefix)/exo_lower_tub.stl" scale="0.001 0.001 0.001"/>
           </geometry>
           <material name="petg_orange"/>
         </visual>
         <visual>
-          <origin xyz="0.0 0.0 0.0695" rpy="0 0 0"/>
+          <origin xyz="0.0 0.0 0.0665" rpy="0 0 0"/>
           <geometry>
             <mesh filename="$(arg mesh_prefix)/exo_upper_deck.stl" scale="0.001 0.001 0.001"/>
           </geometry>
@@ -243,7 +243,7 @@
         </visual>
         <xacro:if value="${is_d435i}">
           <visual>
-            <origin xyz="0.0 0.0 0.0725" rpy="0 0 0"/>
+            <origin xyz="0.0 0.0 0.0695" rpy="0 0 0"/>
             <geometry>
               <mesh filename="$(arg mesh_prefix)/realsense_d435i_mount.stl" scale="0.001 0.001 0.001"/>
             </geometry>
@@ -252,7 +252,7 @@
         </xacro:if>
         <xacro:unless value="${is_d435i}">
           <visual>
-            <origin xyz="0.0 0.0 0.0725" rpy="0 0 0"/>
+            <origin xyz="0.0 0.0 0.0695" rpy="0 0 0"/>
             <geometry>
               <mesh filename="$(arg mesh_prefix)/camera_v2_mount.stl" scale="0.001 0.001 0.001"/>
             </geometry>
@@ -260,7 +260,7 @@
           </visual>
         </xacro:unless>
         <visual>
-          <origin xyz="0.0 0.0 0.1080" rpy="0 0 0"/>
+          <origin xyz="0.0 0.0 0.1050" rpy="0 0 0"/>
           <geometry>
             <mesh filename="$(arg mesh_prefix)/exo_lidar_crown.stl" scale="0.001 0.001 0.001"/>
           </geometry>
@@ -285,35 +285,35 @@
       </visual>
       <xacro:if value="$(arg loaded_stack)">
         <visual>
-          <origin xyz="0.0020 0.0 0.0480" rpy="0 0 0"/>
+          <origin xyz="0.0020 0.0 0.0450" rpy="0 0 0"/>
           <geometry>
             <box size="0.065 0.110 0.043"/>
           </geometry>
           <material name="petg_orange"/>
         </visual>
         <visual>
-          <origin xyz="0.0650 0.0 0.0480" rpy="0 0 0"/>
+          <origin xyz="0.0650 0.0 0.0450" rpy="0 0 0"/>
           <geometry>
             <box size="0.061 0.149 0.043"/>
           </geometry>
           <material name="petg_orange"/>
         </visual>
         <visual>
-          <origin xyz="0.1110 0.0 0.0480" rpy="0 0 0"/>
+          <origin xyz="0.1110 0.0 0.0450" rpy="0 0 0"/>
           <geometry>
             <box size="0.031 0.0726 0.043"/>
           </geometry>
           <material name="petg_orange"/>
         </visual>
         <visual>
-          <origin xyz="0.0645 0.0 0.08875" rpy="0 0 0"/>
+          <origin xyz="0.0645 0.0 0.08575" rpy="0 0 0"/>
           <geometry>
             <box size="0.149 0.121 0.0385"/>
           </geometry>
           <material name="petg_orange"/>
         </visual>
         <visual>
-          <origin xyz="0.0470 0.0 0.1095" rpy="0 0 0"/>
+          <origin xyz="0.0470 0.0 0.1065" rpy="0 0 0"/>
           <geometry>
             <box size="0.114 0.120 0.003"/>
           </geometry>
@@ -373,17 +373,17 @@
         </geometry>
         <material name="battery_blue"/>
       </visual>
-      <!-- NVIDIA Jetson Nano 2GB (80 x 100 x 28.5 mm on 4 mm M2.5 standoffs, Z_ground = 109..137.5 mm) -->
+      <!-- NVIDIA Jetson Nano 2GB (80 x 100 x 28.5 mm on 4 mm M2.5 standoffs, Z_ground = 106..134.5 mm) -->
       <visual>
-        <origin xyz="0.0580 0.0 0.09075" rpy="0 0 0"/>
+        <origin xyz="0.0580 0.0 0.08775" rpy="0 0 0"/>
         <geometry>
           <box size="0.080 0.100 0.0285"/>
         </geometry>
         <material name="servo_charcoal"/>
       </visual>
-      <!-- TP-Link Archer T2U Plus vertical 5 dBi Wi-Fi antenna whip (X=-22.5, Y=+8.0, Z_ground=115.0..288.4 mm) -->
+      <!-- TP-Link Archer T2U Plus vertical 5 dBi Wi-Fi antenna whip (X=-22.5, Y=+8.0, Z_ground=112.0..285.4 mm) -->
       <visual>
-        <origin xyz="-0.0225 0.0080 0.1692" rpy="0 0 0"/>
+        <origin xyz="-0.0225 0.0080 0.1662" rpy="0 0 0"/>
         <geometry>
           <cylinder radius="0.005" length="0.1734"/>
         </geometry>
@@ -401,7 +401,7 @@
       </xacro:if>
       <xacro:unless value="${is_d435i}">
         <visual>
-          <origin xyz="0.1391 0.0 0.09043" rpy="0 0 0"/>
+          <origin xyz="0.1391 0.0 0.08743" rpy="0 0 0"/>
           <geometry>
             <box size="0.008 0.025 0.02386"/>
           </geometry>
@@ -438,7 +438,7 @@
       </geometry>
     </collision>
 
-    <!-- Collision: rear RS365 motors (Z_ground = 25.6..53.1 mm) & front steering servo (Z_ground = 22.5..42.5 mm) -->
+    <!-- Collision: rear RS365 motors (Z_ground = 25.6..53.1 mm) & front steering servo (Z_ground = 21.0..41.0 mm) -->
     <collision>
       <origin xyz="0.01512 0.0 0.00685" rpy="0 0 0"/>
       <geometry>
@@ -461,25 +461,25 @@
         </geometry>
       </collision>
       <collision>
-        <origin xyz="0.0020 0.0 0.0480" rpy="0 0 0"/>
+        <origin xyz="0.0020 0.0 0.0450" rpy="0 0 0"/>
         <geometry>
           <box size="0.065 0.110 0.043"/>
         </geometry>
       </collision>
       <collision>
-        <origin xyz="0.0650 0.0 0.0480" rpy="0 0 0"/>
+        <origin xyz="0.0650 0.0 0.0450" rpy="0 0 0"/>
         <geometry>
           <box size="0.061 0.149 0.043"/>
         </geometry>
       </collision>
       <collision>
-        <origin xyz="0.1110 0.0 0.0480" rpy="0 0 0"/>
+        <origin xyz="0.1110 0.0 0.0450" rpy="0 0 0"/>
         <geometry>
           <box size="0.031 0.0726 0.043"/>
         </geometry>
       </collision>
       <collision>
-        <origin xyz="0.0645 0.0 0.08875" rpy="0 0 0"/>
+        <origin xyz="0.0645 0.0 0.08575" rpy="0 0 0"/>
         <geometry>
           <box size="0.149 0.121 0.0385"/>
         </geometry>
@@ -494,21 +494,21 @@
       </xacro:if>
       <xacro:unless value="${is_d435i}">
         <collision>
-          <origin xyz="0.1400 0.0 0.0905" rpy="0 0 0"/>
+          <origin xyz="0.1400 0.0 0.0875" rpy="0 0 0"/>
           <geometry>
             <box size="0.012 0.028 0.028"/>
           </geometry>
         </collision>
       </xacro:unless>
       <collision>
-        <origin xyz="0.0470 0.0 0.1095" rpy="0 0 0"/>
+        <origin xyz="0.0470 0.0 0.1065" rpy="0 0 0"/>
         <geometry>
           <box size="0.114 0.120 0.003"/>
         </geometry>
       </collision>
-      <!-- Collision: TP-Link Archer T2U Plus vertical 5 dBi Wi-Fi antenna whip (Z_ground=115.0..288.4 mm) -->
+      <!-- Collision: TP-Link Archer T2U Plus vertical 5 dBi Wi-Fi antenna whip (Z_ground=112.0..285.4 mm) -->
       <collision>
-        <origin xyz="-0.0225 0.0080 0.1692" rpy="0 0 0"/>
+        <origin xyz="-0.0225 0.0080 0.1662" rpy="0 0 0"/>
         <geometry>
           <cylinder radius="0.005" length="0.1734"/>
         </geometry>
@@ -527,23 +527,23 @@
   <!-- v3.1 Exo-Cage Deck & Sensor Frames (REP-103 / REP-105, 0.00 mm CAD sync) -->
   <!-- ======================================================================= -->
   <xacro:if value="$(arg loaded_stack)">
-    <!-- Deck 1 exo_lower_tub Floor Top Reference Frame (Z_ground = 62.0 mm) -->
+    <!-- Deck 1 exo_lower_tub Floor Top Reference Frame (Z_ground = 59.0 mm) -->
     <link name="deck1_mount_link"/>
     <joint name="deck1_mount_joint" type="fixed">
       <parent link="base_link"/>
       <child link="deck1_mount_link"/>
-      <origin xyz="0.0 0.0 0.0295" rpy="0 0 0"/>
+      <origin xyz="0.0 0.0 0.0265" rpy="0 0 0"/>
     </joint>
 
-    <!-- MPU6050 (GY-521) IMU Frame on exo_lower_tub (world: 0.0780, -0.0145, 0.0688; rotated 90 deg CW -> header +Y) -->
+    <!-- MPU9250 (GY-9250) IMU Frame on exo_lower_tub (world: 0.0758, -0.0145, 0.0658; rotated 90 deg CW -> header +Y) -->
     <link name="imu_link"/>
     <joint name="imu_joint" type="fixed">
       <parent link="deck1_mount_link"/>
       <child link="imu_link"/>
-      <origin xyz="0.0780 -0.0145 0.0068" rpy="0 0 $(arg imu_yaw)"/>
+      <origin xyz="0.0758 -0.0145 0.0068" rpy="0 0 $(arg imu_yaw)"/>
     </joint>
 
-    <!-- Deck 2 exo_upper_deck Floor Top Reference Frame (Z_ground = 105.0 mm) -->
+    <!-- Deck 2 exo_upper_deck Floor Top Reference Frame (Z_ground = 102.0 mm) -->
     <link name="deck2_mount_link"/>
     <joint name="deck2_mount_joint" type="fixed">
       <parent link="deck1_mount_link"/>
@@ -551,7 +551,7 @@
       <origin xyz="0.0 0.0 0.0430" rpy="0 0 0"/>
     </joint>
 
-    <!-- Forward Camera Frame on exo_upper_deck Nose (RealSense D435i: Z_ground 117.5 mm; Pi Cam V2: Z_ground 125.4 mm) -->
+    <!-- Forward Camera Frame on exo_upper_deck Nose (RealSense D435i: Z_ground 114.5 mm; Pi Cam V2: Z_ground 122.4 mm) -->
     <link name="camera_link"/>
     <joint name="camera_joint" type="fixed">
       <parent link="deck2_mount_link"/>
@@ -571,7 +571,7 @@
       <origin xyz="0.0 0.0 0.0" rpy="${-pi/2} 0 ${-pi/2}"/>
     </joint>
 
-    <!-- Deck 3 exo_lidar_crown Top Reference Frame (Z_ground = 143.5 mm) -->
+    <!-- Deck 3 exo_lidar_crown Top Reference Frame (Z_ground = 140.5 mm) -->
     <link name="deck3_mount_link"/>
     <joint name="deck3_mount_joint" type="fixed">
       <parent link="deck2_mount_link"/>
@@ -579,7 +579,7 @@
       <origin xyz="0.0 0.0 0.0385" rpy="0 0 0"/>
     </joint>
 
-    <!-- SLAMTEC RPLIDAR A1M8-R5 Scan Frame (world: 0.0580, 0.0, 0.1925; crown top + 49.0 mm) -->
+    <!-- SLAMTEC RPLIDAR A1M8-R5 Scan Frame (world: 0.0580, 0.0, 0.1895; crown top + 49.0 mm) -->
     <link name="laser_frame"/>
     <joint name="laser_joint" type="fixed">
       <parent link="deck3_mount_link"/>
@@ -587,7 +587,7 @@
       <origin xyz="0.0580 0.0 0.0490" rpy="0 0 $(arg lidar_yaw)"/>
     </joint>
 
-    <!-- Rotating RPLIDAR A1M8-R5 Physical Body (Z_ground = 144.5..198.5 mm, +1.0 mm clear above crown collision) -->
+    <!-- Rotating RPLIDAR A1M8-R5 Physical Body (Z_ground = 141.5..195.5 mm, +1.0 mm clear above crown collision) -->
     <link name="lidar_body_link">
       <xacro:box_inertia m="0.170" x="0.097" y="0.070" z="0.055" xyz="-0.013 0.0 -0.0215"/>
       <visual>
@@ -604,7 +604,7 @@
         </geometry>
         <material name="lidar_dark"/>
       </visual>
-      <!-- Collision trimmed above exo_lidar_crown collision top (Z_ground = 144.5..198.5 mm, +1.0 mm clearance) -->
+      <!-- Collision trimmed above exo_lidar_crown collision top (Z_ground = 141.5..195.5 mm, +1.0 mm clearance) -->
       <collision>
         <origin xyz="-0.013 0.0 -0.0210" rpy="0 0 0"/>
         <geometry>
@@ -723,7 +723,7 @@
       </gazebo>
 
       <gazebo reference="imu_link">
-        <sensor name="mpu6050" type="imu">
+        <sensor name="mpu9250" type="imu">
           <always_on>true</always_on>
           <update_rate>100</update_rate>
           <topic>/imu/data</topic>

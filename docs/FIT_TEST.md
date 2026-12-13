@@ -40,7 +40,7 @@ khổ 180 × 180 mm của A1 mini, cao tối đa `11.0 mm` — đã bỏ `#8 fit
 | Brim | Không cần (`no_brim` — cả 9 miếng đều phẳng, cao tối đa `11.0 mm`) |
 | Support | Không dùng |
 
-**Lưu ý (v3.1):** thông số trên chỉ dùng cho **tấm fit-test** (miếng test, không chịu tải). In khung thật (tub / deck / crown / spacer / shim) dùng **`0.20 mm` layer, `Arachne`, 3 wall loops, 4 top / 4 bottom shells, infill 20% gyroid** (xem `cad/README.md`) — vì tổng khối lượng `1,57 kg` (`~965 g` tải trên khung `605 g`, gấp `3,2×` tải trọng danh định `300 g` của khung). Đừng in khung ở 10% / 2 loops rồi cho rằng đã đủ chắc; kiểm tra độ võng (flex test, `docs/ASSEMBLY.md`) phải chạy lại ở thông số mới.
+**Lưu ý (v3.1):** thông số trên chỉ dùng cho **tấm fit-test** (miếng test, không chịu tải). In khung thật (tub / deck / crown / spacer) dùng **`0.20 mm` layer, `Arachne`, 3 wall loops, 4 top / 4 bottom shells, infill 20% gyroid** (xem `cad/README.md`) — vì tổng khối lượng `1,57 kg` (`~965 g` tải trên khung `605 g`, gấp `3,2×` tải trọng danh định `300 g` của khung). Đừng in khung ở 10% / 2 loops rồi cho rằng đã đủ chắc; kiểm tra độ võng (flex test, `docs/ASSEMBLY.md`) phải chạy lại ở thông số mới.
 
 Nhiệt độ lấy theo profile Generic PETG của Bambu Studio (255 °C / 70 °C),
 đặt 250 °C là mức cao nhất của khoảng 240–250 °C cho PETG R3D (R3D chưa
@@ -201,7 +201,7 @@ thiết kế.
   căn khi lắp theo `docs/ASSEMBLY.md` (mục OPEN), không phải bằng miếng test.
 - **Khe gờ cánh↔LMD phải 0.30 mm:** bộ test không đo được khe này — đo lại
   trên tub đã in nếu nghi ngờ.
-- **Lông đền đệm NO. 23 (`exo_no23_shim_8mm`, 6×):** không cần miếng fit-test riêng — kiểm tra thẳng 6 lông đền PETG `Ø7.0 × Ø3.2 × 8.0 mm` đặt trên đầu 6 trụ đồng `NO. 23` trước khi siết tub (`exo_rear_spacer_35mm`, lỗ lõm counterbore 1.5 mm và `exo_mosfet_cover` đã bỏ hoàn toàn từ `r26`).
+- **Trụ đỡ tub 35 mm mua sẵn (6×, thay cho `exo_no23_shim_8mm` đã bỏ):** không cần miếng fit-test riêng — kiểm tra thẳng 6 trụ `35.0 mm` M3 (`2×` đực-cái đồng thau + `4×` cái-cái nhựa) trước khi siết tub: đúng dài `35.0 mm`, ren M3 sạch, trụ nhựa siết vừa tay (ren nylon dễ tuột) (`exo_rear_spacer_35mm`, lỗ lõm counterbore 1.5 mm và `exo_mosfet_cover` đã bỏ hoàn toàn từ `r26`; shim `exo_no23_shim_8mm` đã bỏ từ `r30`).
 
 ## Gửi feedback lại như thế nào
 

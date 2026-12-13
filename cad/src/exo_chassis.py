@@ -2,7 +2,7 @@
 
 All printable parts sit flat at Z = 0.0 for zero-support PETG printing on a Bambu Lab A1 mini
 (180 x 180 x 180 mm), bolt onto the stock 2.0 mm flat stamped metal base (NO. 1) without drilling steel,
-and drop overall AMR turret height from 204.0 mm to 191.5 mm (-12.5 mm; tub floor +3.0 mm in blind round 6 for the measured motor-can clash).
+and drop overall AMR turret height from 204.0 mm to 195.5 mm (round 30: tub floor -3.0 mm on 35 mm standoffs; was 198.5 mm; blind round 6 raised the tub floor +3.0 mm for the measured motor-can clash).
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from .electronics import (
     make_jetson_nano_2gb,
     make_lidar_harness,
     make_lmd18200_driver,
-    make_mpu6050_gy521,
+    make_mpu9250_gy9250,
     make_realsense_d435i,
     make_rplidar_a1m8,
     make_rpi_camera_v2,
@@ -85,18 +85,6 @@ def make_exo_rear_spacer_35mm(z_offset: float = 0.0) -> b3d.Part:
     return _color_part(part, "exo_rear_spacer_35mm_petg", (0.92, 0.26, 0.28))
 
 
-def make_exo_no23_shim_8mm(z_offset: float = 0.0) -> b3d.Part:
-    """Support-free 8.0 mm PETG shim washer seated on top of stock 30.0 mm NO. 23 standoff (print 6x)."""
-    with b3d.BuildPart() as bp:
-        with b3d.BuildSketch():
-            b3d.Circle(radius=p.NO23_SHIM_OD / 2.0)
-            b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
-        b3d.extrude(amount=p.NO23_SHIM_T)
-    part = bp.part
-    if z_offset != 0.0:
-        part = b3d.Pos(0.0, 0.0, z_offset) * part
-    return _color_part(part, "exo_no23_shim_8mm_petg", (0.98, 0.78, 0.10))
-
 
 def make_exo_lower_tub(z_offset: float = 0.0) -> b3d.Part:
     """Level 1 sculpted exo-tub (replaces acrylic NO. 2): LM18200s, Pico, Bucks, IMU, E-TEN1021 & 4 pillars."""
@@ -124,7 +112,7 @@ def make_exo_lower_tub(z_offset: float = 0.0) -> b3d.Part:
             # External female DC5521 charging-jack zip-tie slots on -Y wing
             for zx, zy in p.DC5521_ZIP_SLOTS:
                 _subtract_slot(zx, zy, 2.2, 4.5, 0.8)
-            # XT30 discharge-connector zip-tie anchor slots (XT30 at (76.0, -48.0), Z 53.8..59.0, top flush with floor)
+            # XT30 discharge-connector zip-tie anchor slots (XT30 at (76.0, -48.0), Z 50.8..56.0, top flush with floor)
             for zx, zy in p.XT30_ZIP_SLOTS:
                 _subtract_slot(zx, zy, 2.2, 4.5, 0.8)
             # 10 A fuse-holder zip-tie slots on the -Y wing (FUSE_HOLDER at (50.2, -59.5))
@@ -134,7 +122,7 @@ def make_exo_lower_tub(z_offset: float = 0.0) -> b3d.Part:
             with b3d.Locations(p.SW_ETEN_CENTER):
                 b3d.Circle(radius=p.SW_ETEN_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
 
-            # Raspberry Pi Pico 4x M2 & MPU6050 2x M3
+            # Raspberry Pi Pico 4x M2 & MPU9250 2x M3
             with b3d.Locations(*p.PICO_MOUNT_HOLES):
                 b3d.Circle(radius=p.M2_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
             with b3d.Locations(*p.IMU_MOUNT_HOLES):
@@ -164,8 +152,8 @@ def make_exo_lower_tub(z_offset: float = 0.0) -> b3d.Part:
                             )
         b3d.extrude(amount=t)
 
-        # 1a. Rear counterbores removed: all 6 real NO. 23 brass standoffs (4x rear + 2x mid)
-        # sit directly on bare NO. 1 with 6x identical exo_no23_shim_8mm + M3 x 16 button-head screws,
+        # 1a. Rear counterbores removed: all 6 bought 35.0 mm M3 male-female brass standoffs (4x rear + 2x mid)
+        # sit directly on bare NO. 1 with 6x M3 x 10 button-head screws (round 30: no shims),
         # keeping full 3.0 mm solid tub floor at all 6 anchor points.
 
         # 1b. Motor-can relief (blind round 2, finding 10): DISABLED
@@ -174,7 +162,7 @@ def make_exo_lower_tub(z_offset: float = 0.0) -> b3d.Part:
         # of both 9 x 9 mm rear lower pillars and exposes 100% of the
         # bottom 1.0 mm of both rear heat-set inserts, and thins the
         # encoder-slot rim (Y +/-15..19). The supported fix for a failed
-        # 0.90 mm can-to-floor check is the 1.0 mm tub shim-up (see
+        # 2.90 mm can-to-floor check is the 1.0 mm tub shim-up (see
         # params.py MOTOR_CAN_RELIEF_MM and docs/ASSEMBLY.md) - fail
         # loudly here instead of silently carving the pillars.
         if p.MOTOR_CAN_RELIEF_MM > 0:
@@ -265,9 +253,9 @@ def make_exo_lower_tub(z_offset: float = 0.0) -> b3d.Part:
         b3d.extrude(amount=t + h_pillar + 1.0, mode=b3d.Mode.SUBTRACT)
 
         # 5b. Brass M3 heat-set insert pockets (A-C2): dia 4.0 mm counterbore,
-        # 8.0 mm deep from the tub-floor bottom (Z = 54..62 world) — through the
+        # 8.0 mm deep from the tub-floor bottom (Z = 56..64 world) — through the
         # 3.0 mm floor and 5.0 mm into the pillar base, where the 8.0 mm insert
-        # sits (Z = 54..62, face flush with the pillar-base face). The insert
+        # sits (Z = 56..64, face flush with the pillar-base face). The insert
         # solid (OD 4.2) intentionally overlaps the pocket wall by 0.1 mm radial
         # (press fit, allowlisted in build_all.py category (e), ~10.3 mm^3).
         with b3d.BuildSketch():
@@ -282,7 +270,7 @@ def make_exo_lower_tub(z_offset: float = 0.0) -> b3d.Part:
         # realises only a 0.4 mm 45-deg chamfer ring: its apex lies inside
         # the existing dia-3.2 bore void, so the cut surface runs from
         # r 2.0 / Z 8.0 to r 1.6 / Z 8.4 and no flat 0-deg ceiling remains.
-        # The cone void sits entirely above the 8.0 mm insert (Z 54..62
+        # The cone void sits entirely above the 8.0 mm insert (Z 56..64
         # world), so no modelled dimension changes and the insert fit is
         # untouched. Pocket total depth 10.0 mm into the 38.0 mm pillar.
         with b3d.Locations(*[(bx, by, 8.0) for bx, by in p.EXO_LOWER_TO_UPPER_BOLTS]):
@@ -339,7 +327,7 @@ def make_exo_upper_deck(z_offset: float = 0.0) -> b3d.Part:
             _subtract_slot(*p.CAM_FFC_SLOT)
         b3d.extrude(amount=t)
 
-        # 2. 4x Sculpted Roof Exo-Pillars (Z_local = 3.0..38.5 mm -> Z_world = 98.0..133.5 mm)
+        # 2. 4x Sculpted Roof Exo-Pillars (Z_local = 3.0..38.5 mm -> Z_world = 102.0..137.5 mm)
         with b3d.BuildSketch(b3d.Plane.XY.offset(t)):
             for rx, ry in p.EXO_UPPER_TO_CROWN_BOLTS:
                 with b3d.Locations((rx, ry)):
@@ -358,9 +346,9 @@ def make_exo_upper_deck(z_offset: float = 0.0) -> b3d.Part:
         b3d.extrude(amount=t + h_pillar + 1.0, mode=b3d.Mode.SUBTRACT)
 
         # 4b. Brass M3 heat-set insert pockets (A-C2): dia 4.0 mm counterbore,
-        # 8.0 mm deep from the deck-floor bottom (Z = 95..103 world) — through
+        # 8.0 mm deep from the deck-floor bottom (Z = 99..107 world) — through
         # the 3.0 mm floor and 5.0 mm into the roof-pillar base, where the
-        # 8.0 mm insert sits (Z = 95..103, face flush with the pillar-base
+        # 8.0 mm insert sits (Z = 99..107, face flush with the pillar-base
         # face). Press fit as in 5b above.
         with b3d.BuildSketch():
             with b3d.Locations(*p.EXO_UPPER_TO_CROWN_BOLTS):
@@ -372,7 +360,7 @@ def make_exo_upper_deck(z_offset: float = 0.0) -> b3d.Part:
         # local Z 8.0 replaced by the same Cone subtract, realised as a
         # 0.4 mm 45-deg chamfer ring (r 2.0 / Z 8.0 to r 1.6 / Z 8.4),
         # not a cone to a point - the apex lies inside the dia-3.2 bore.
-        # The cone void sits entirely above the 8.0 mm insert (Z 95..103
+        # The cone void sits entirely above the 8.0 mm insert (Z 99..107
         # world), so no modelled dimension changes and the insert fit is
         # untouched. Pocket total depth 10.0 mm into the 35.5 mm pillar.
         with b3d.Locations(*[(bx, by, 8.0) for bx, by in p.EXO_UPPER_TO_CROWN_BOLTS]):
@@ -488,12 +476,12 @@ def _make_brass_insert(cx: float, cy: float, z_bot: float, label: str) -> b3d.Sh
 def make_stack_fastener_refs() -> Dict[str, b3d.Shape]:
     """8x brass M3 heat-set inserts for the two exo-cage stacks (A-C2).
 
-    Lower inserts fill the lower-pillar pockets (Z = 54..62, world, face
+    Lower inserts fill the lower-pillar pockets (Z = 56..64, world, face
     flush with the pillar-base face); upper inserts fill the roof-pillar
-    pockets (Z = 95..103, world). Bolts are not modelled as solids (no
+    pockets (Z = 99..107, world). Bolts are not modelled as solids (no
     fastener is modelled anywhere in this repo): M3 x 45 lower (head on deck
-    top Z = 98.0, 8.0 mm engagement) and M3 x 40 upper (head on crown top
-    Z = 136.5, 6.5 mm engagement); see params.py for the full arithmetic.
+    top Z = 102.0, 7.0 mm engagement) and M3 x 40 upper (head on crown top
+    Z = 140.5, 6.5 mm engagement); see params.py for the full arithmetic.
     """
     refs: Dict[str, b3d.Shape] = {}
     for idx, (bx, by) in enumerate(p.EXO_LOWER_TO_UPPER_BOLTS):
@@ -508,21 +496,15 @@ def make_stack_fastener_refs() -> Dict[str, b3d.Shape]:
 
 
 def _make_tub_anchor_bolt(cx: float, cy: float, shank_len: float, label: str, head_drop: float = 0.0) -> b3d.Compound:
-    """M3 button-head tub anchor bolt + washer (finding 1).
+    """M3 button-head tub anchor bolt + washer (finding 1; round 30: M3 x 10 into the
+    bought 35.0 mm standoffs, no shims).
 
-    Washer Z 57.0..57.5, button head Z 57.5..59.15 (dia 5.7 x 1.65), shank
-    dia 3.0 from Z 57.5 down shank_len; head_drop lowers the whole bolt
-    (rear bolts: 1.5 mm, seated in the tub-top counterbore, blind round 8).
-    Rear bolts (40.0) reach Z 16.0 (full 2.4 mm engagement in the
-    under-NO.1 nut + 0.6 mm protrusion below it; the tips are the lowest
-    point at 16.0 - blind round 8, was M3 x 45 / tip 12.5 mm); mid/front
-    bolts (10.0, round 13 C1: was 8.0) reach Z 47.5 (3.5 mm into the
-    NO.23 standoff top; standoff 30.0 mm + 3.0 mm printed second floor
-    ABOVE it = 33.0 mm effective, round 16 - was a separate shim).
-    Head top 59.15 mid/front
-    (1.35 mm below the LM18200 PCB bottom 60.5); rear heads sit in the
-    counterbore, top 57.65 (2.85 mm clear) - drive all 10 before fitting
-    the LM18200s.
+    Washer Z 59.0..59.5, button head Z 59.5..61.15 (dia 5.7 x 1.65), shank
+    dia 3.0 from Z 59.5 down shank_len; head_drop lowers the whole bolt
+    (unused in the 6-anchor layout — kept for call-site compatibility).
+    M3 x 10 bolts reach Z 49.5 (6.5 mm into the 35.0 mm standoff top;
+    standoff top Z = 56.0). Head top 61.15 (1.35 mm below the LM18200 PCB
+    bottom 62.5) - drive all 6 before fitting the LM18200s.
     """
     z_head_bot = p.EXO_LOWER_Z_TOP + p.TUB_ANCHOR_WASHER_T - head_drop   # 57.5 mm (56.0 mm rear)
     parts: list[b3d.Shape] = []
@@ -542,7 +524,7 @@ def _make_tub_anchor_bolt(cx: float, cy: float, shank_len: float, label: str, he
 
 
 def _make_tub_anchor_nut(cx: float, cy: float, label: str) -> b3d.Shape:
-    """M3 hex nut under NO. 1 (rear through-bolts only): 5.5 mm A/F, 2.4 mm thick, Z 16.6..19.0."""
+    """M3 hex nut under NO. 1 (2x front MF brass standoffs only, round 30b): 5.5 mm A/F, 2.4 mm thick, Z 16.6..19.0."""
     with b3d.BuildPart() as bp:
         with b3d.BuildSketch(b3d.Plane.XY.offset(p.NO1_Z_BOT - p.TUB_ANCHOR_NUT_T)):
             with b3d.Locations((cx, cy)):
@@ -562,8 +544,9 @@ def _make_no23_stud(cx: float, cy: float, label: str) -> b3d.Shape:
     its own ref (the standoff solid keeps its dia-3.2 through-bore as
     the clearance representation). Blind round 8 put a 3.0 mm shim UNDER
     the standoff (base Z 24.0), leaving this stud detached by a 3.0 mm
-    air gap with zero nut engagement - fixed round 13 by moving the
-    shim ABOVE the standoff (shim Z 51.0..54.0).
+    air gap with zero nut engagement - fixed round 13 by moving the shim
+    ABOVE the standoff; round 30 deletes the shim entirely (35.0 mm
+    standoff seats directly on NO. 1, base Z 21.0).
     """
     z_top = p.NO1_Z_TOP
     stud = b3d.Pos(cx, cy, z_top - p.TUB_ANCHOR_NO23_STUD_L / 2.0) * b3d.Cylinder(
@@ -572,25 +555,57 @@ def _make_no23_stud(cx: float, cy: float, label: str) -> b3d.Shape:
     return _color_part(stud, label, (0.82, 0.68, 0.26))
 
 
-def make_tub_anchor_fastener_refs() -> Dict[str, b3d.Shape]:
-    """6x M3 x 16 button-head tub anchor bolts + 6x under-NO.1 hex nuts (r26-r29 hardware-aligned).
+def _make_no23_ff_bottom_screw(cx: float, cy: float, label: str) -> b3d.Compound:
+    """M3 x 8 socket-head screw from below through NO. 1 into a female-female
+    plastic standoff bottom thread (round 30b, on-hand stock).
 
-    All 6 real NO. 23 standoffs ((-13, +/-44), (35, +/-44), (77.7, +/-39.35))
-    sit directly on bare NO. 1 topped by 6x identical exo_no23_shim_8mm
-    spacers (38.0 mm effective under tub), clamped by 6x M3 x 16 button-head
-    screws + M3 washers (4.5 mm thread engagement; head top Z = 64.15 mm)
-    + each standoff's male M3 stud down through NO. 1 into its own M3 hex
-    nut under NO. 1 (tip Z = 16.5 mm, locking the standoff to NO. 1). All
-    shanks / studs pass through modelled dia-3.2 bores (tub floor, shim, NO. 1)
-    foot, NO. 1, NO. 23 standoff) - no allowlist pairs needed.
+    ISO 4762 socket head dia 5.5 x 3.0, Z 16.0..19.0 (head bottom Z = 16.0 mm
+    = lowest point on the robot, 0.5 mm below the MF stud tips); shank dia 3.0
+    x 8.0 from the under-head face (Z 19.0, flush under NO. 1) up through the
+    NO. 1 dia-3.2 hole (2.0 mm) into the standoff bottom thread, tip Z = 27.0
+    (6.0 mm engagement). No hex nut: the screw threads directly into the
+    standoff. If the socket-head clearance below NO. 1 is tight, swap the head
+    for a button head (dia 5.7 x 1.65, bottom Z = 17.35 mm).
+    """
+    parts: list[b3d.Shape] = []
+    head = b3d.Pos(cx, cy, p.NO1_Z_BOT - p.STACK_BOLT_HEAD_H / 2.0) * b3d.Cylinder(
+        radius=p.STACK_BOLT_HEAD_D / 2.0, height=p.STACK_BOLT_HEAD_H
+    )
+    parts.append(_color_part(head, f"{label}_head", (0.78, 0.80, 0.84)))
+    shank = b3d.Pos(cx, cy, p.NO1_Z_BOT + p.NO23_FF_BOTTOM_SCREW_L / 2.0) * b3d.Cylinder(
+        radius=1.5, height=p.NO23_FF_BOTTOM_SCREW_L
+    )
+    parts.append(_color_part(shank, f"{label}_shank", (0.78, 0.80, 0.84)))
+    return b3d.Compound(label=label, children=parts)
+
+
+def make_tub_anchor_fastener_refs() -> Dict[str, b3d.Shape]:
+    """6x M3 x 10 button-head tub anchor bolts + mixed under-NO.1 fastening
+    (round 30b: 35 mm standoffs, no shims, on-hand mixed stock).
+
+    All 6 bought 35.0 mm M3 hex standoffs ((-13, +/-44), (35, +/-44),
+    (77.7, +/-39.35)) sit directly on bare NO. 1, clamped from above by
+    6x M3 x 10 button-head screws + M3 washers (6.5 mm thread engagement;
+    head top Z = 61.15 mm). Under NO. 1 the fastening is MIXED: the 2 front
+    male-female brass standoffs (77.7, +/-39.35) lock with their own male M3
+    studs down through NO. 1 into M3 hex nuts (tip Z = 16.5 mm); the other 4
+    female-female plastic standoffs are clamped by M3 x 8 socket-head screws
+    from below through NO. 1 (6.0 mm engagement, head bottom Z = 16.0 mm =
+    lowest point). All shanks / studs pass through modelled dia-3.2
+    bores (tub floor, NO. 1, standoff) - no allowlist pairs needed.
     """
     refs: Dict[str, b3d.Shape] = {}
-    for idx, (bx, by) in enumerate(p.REAR_BULKHEAD_HOLES + p.MID_OUTBOARD_HOLES):
+    for idx, (bx, by) in enumerate(p.NO23_FF_HOLES + p.NO23_MF_HOLES):
         refs[f"tub_anchor_bolt_no23_{idx}"] = _make_tub_anchor_bolt(
             bx, by, p.TUB_ANCHOR_MIDFRONT_BOLT_L, f"tub_anchor_bolt_no23_{idx}"
         )
-        refs[f"tub_anchor_stud_no23_{idx}"] = _make_no23_stud(bx, by, f"tub_anchor_stud_no23_{idx}")
-        refs[f"tub_anchor_nut_no23_{idx}"] = _make_tub_anchor_nut(bx, by, f"tub_anchor_nut_no23_{idx}")
+        if (bx, by) in p.NO23_MF_HOLES:
+            refs[f"tub_anchor_stud_no23_{idx}"] = _make_no23_stud(bx, by, f"tub_anchor_stud_no23_{idx}")
+            refs[f"tub_anchor_nut_no23_{idx}"] = _make_tub_anchor_nut(bx, by, f"tub_anchor_nut_no23_{idx}")
+        else:
+            refs[f"tub_anchor_ff_screw_no23_{idx}"] = _make_no23_ff_bottom_screw(
+                bx, by, f"tub_anchor_ff_screw_no23_{idx}"
+            )
     return refs
 
 
@@ -626,14 +641,20 @@ def make_exo_electronics_refs(camera_mode: str = "pi_cam_v2", include_routing: b
 
     refs: Dict[str, b3d.Shape] = {}
 
-    # 1. Chassis anchors: 6x stock NO.23 30.0 mm brass standoffs seated DIRECTLY on bare NO.1
-    # at the 6 real standoff holes (4x rear + 2x mid) + 6x identical 8.0 mm PETG shim washers (Z = 51..59).
-    # Zero front standoffs (front 4 NO. 1 holes belong to the MG996R servo mount only).
-    for idx, (sx, sy) in enumerate(p.REAR_BULKHEAD_HOLES + p.MID_OUTBOARD_HOLES):
+    # 1. Chassis anchors: 6x bought 35.0 mm M3 hex standoffs (5.5 mm A/F)
+    # seated DIRECTLY on bare NO.1 at the 6 real standoff holes (4x rear + 2x mid).
+    # No shims (round 30). MIXED stock (round 30b): 4x female-female plastic
+    # (nylon) at the rear bulkhead holes, 2x male-female brass at the
+    # mid-outboard (front) holes. Zero front standoffs (front 4 NO. 1 holes
+    # belong to the MG996R servo mount only).
+    for idx, (sx, sy) in enumerate(p.NO23_FF_HOLES + p.NO23_MF_HOLES):
+        _is_mf = (sx, sy) in p.NO23_MF_HOLES
         refs[f"standoff_no23_{idx}"] = make_hex_standoff_no23(
-            sx, sy, p.NO1_Z_TOP, p.NO23_STANDOFF_STOCK_H, f"NO23_brass_standoff_{idx}"
+            sx, sy, p.NO1_Z_TOP, p.NO23_STANDOFF_H,
+            f"NO23_{'brass' if _is_mf else 'plastic'}_standoff_{idx}",
+            af=p.NO23_STANDOFF_AF,
+            color=(0.82, 0.68, 0.26) if _is_mf else (0.92, 0.92, 0.90),
         )
-        refs[f"no23_shim_{idx}"] = b3d.Pos(sx, sy, p.NO1_Z_TOP + p.NO23_STANDOFF_STOCK_H) * make_exo_no23_shim_8mm()
 
     # Tub anchor fasteners (finding 1) + optional wire/zip-tie routing keepouts
     refs.update(make_tub_anchor_fastener_refs())
@@ -647,10 +668,10 @@ def make_exo_electronics_refs(camera_mode: str = "pi_cam_v2", include_routing: b
         refs.update(make_ziptie_keepouts_dict())
     refs["camera_mount_fasteners"] = make_camera_mount_fastener_refs(camera_mode)
 
-    # 2. Level-1 Electronics on exo_lower_tub (Z_top = 57.0 mm)
+    # 2. Level-1 Electronics on exo_lower_tub (Z_top = 59.0 mm)
     l1_top = p.EXO_LOWER_Z_TOP
     refs["pico"] = make_rpi_pico(p.PICO_CENTER, l1_top)
-    refs["imu_mpu6050"] = make_mpu6050_gy521(p.IMU_CENTER, l1_top)
+    refs["imu_mpu9250"] = make_mpu9250_gy9250(p.IMU_CENTER, l1_top)
     refs["lmd_left"] = make_lmd18200_driver(p.LMD_LEFT_CENTER, l1_top, "LM18200_left")
     refs["lmd_right"] = make_lmd18200_driver(p.LMD_RIGHT_CENTER, l1_top, "LM18200_right")
     refs["buck1"] = make_buck_converter(p.BUCK1_CENTER, p.BUCK1_SIZE, l1_top, "Buck1_5V_5A")
@@ -661,7 +682,7 @@ def make_exo_electronics_refs(camera_mode: str = "pi_cam_v2", include_routing: b
     refs["xt30_discharge"] = make_xt30()
     refs["fuse_holder_10a"] = make_fuse_holder_10a()
 
-    # 3. Level-2 Compute, Rear Wi-Fi Spoiler & Forward Camera Nose on exo_upper_deck (Z_top = 98.0 mm)
+    # 3. Level-2 Compute, Rear Wi-Fi Spoiler & Forward Camera Nose on exo_upper_deck (Z_top = 102.0 mm)
     l2_top = p.EXO_UPPER_Z_TOP
     refs["jetson_nano_2gb"] = make_jetson_nano_2gb(l2_top)
     refs["wifi_t2u_plus"] = make_wifi_archer_t2u_plus(l2_top)
@@ -673,7 +694,7 @@ def make_exo_electronics_refs(camera_mode: str = "pi_cam_v2", include_routing: b
         refs["camera_mount"] = make_realsense_d435i_mount(z_offset=l2_top)
         refs["camera"] = make_realsense_d435i(p.D435_X_BACK, l2_top)
 
-    # 4. Level-3 RPLIDAR A1M8-R5 & Slamtec STC-A0317-R01 USB adapter on flat exo_lidar_crown (Z_base = 133.5)
+    # 4. Level-3 RPLIDAR A1M8-R5 & Slamtec STC-A0317-R01 USB adapter on flat exo_lidar_crown (Z_base = 140.5)
     refs["rplidar_a1m8"] = make_rplidar_a1m8(p.LIDAR_BASE_Z)
     refs["lidar_usb_adapter"] = make_slamtec_usb_adapter(p.LIDAR_BASE_Z)
 

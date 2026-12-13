@@ -7,7 +7,7 @@ evidence stale. This script is the re-run: it drives build123d-mcp headlessly
 over the MCP stdio protocol inside amr-build123d-mcp:latest (same mechanism
 as the round-8/10/12 runs, whose driver lived only on the build VM as
 /home/ubuntu/mcp_run_r12.py), runs validate + analyze_printability on the
-7 printable STEPs, and saves docs/evidence/mcp_printability_<round>.txt
+6 printable STEPs, and saves docs/evidence/mcp_printability_<round>.txt
 (+ .json).
 
 Usage (on oracle, where docker lives; run from anywhere):
@@ -44,7 +44,6 @@ PARTS = [
     "camera_v2_mount",
     "realsense_d435i_mount",
     "exo_rear_spacer_35mm",
-    "exo_no23_shim_8mm",
 ]
 
 
@@ -166,7 +165,7 @@ def main():
 
     run_at = datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d %H:%M %Z")
     header = (f"Run: {run_at} — AMR round {tag} "
-              f"(validate + analyze_printability on the 7 printable STEPs; "
+              f"(validate + analyze_printability on the 6 printable STEPs; "
               f"build123d-mcp validate/analyze_printability, "
               f"build_volume=\"180 180 180\", support_angle=45, 0.4 mm nozzle)\n"
               f"Guard: {'FORCED (STEPs stale vs source — see staleness check above)' if stale else 'STEPs newer than cad/src/*.py'}\n"
@@ -218,7 +217,7 @@ def main():
         "run_at": run_at,
         "guard": "forced-stale" if stale else "steps-newer-than-source",
         "note": ("build123d-mcp validate + analyze_printability on the "
-                 "8 printable STEPs; see cad/tests/rerun_printability.py"),
+                 "6 printable STEPs; see cad/tests/rerun_printability.py"),
     }
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
     with open(json_path, "w") as f:

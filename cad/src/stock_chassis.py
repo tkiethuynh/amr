@@ -17,12 +17,19 @@ def _color_part(shape: b3d.Shape, label: str, rgb: tuple[float, float, float], a
     return shape
 
 
-def make_hex_standoff_no23(sx: float, sy: float, z0: float, h: float, label: str) -> b3d.Shape:
-    """NO.23 M3 brass hex standoff: 4.7 mm across flats, flat normal to Y.
+def make_hex_standoff_no23(sx: float, sy: float, z0: float, h: float, label: str, af: float | None = None, color: tuple[float, float, float] = (0.82, 0.68, 0.26)) -> b3d.Shape:
+    """M3 hex standoff, flat normal to Y. Default 4.7 mm across flats
+    (stock NO.23 — Liam measured 4.7 mm A/F on hardware 2026-11-30, not the
+    standard 5.5 mm); pass af=NO23_STANDOFF_AF (5.5 mm) for the bought 35 mm
+    round-30 standoffs. Round 30b: the 6 standoffs are MIXED — 2x male-female
+    brass at the front anchors, 4x female-female plastic (nylon) at the other
+    4; pass color=(0.92, 0.92, 0.90) for the plastic ones (the body geometry
+    is identical; only the male stud differs, modelled separately in
+    exo_chassis.make_tub_anchor_fastener_refs).
 
-    Hex prism, circumradius STANDOFF_HEX_R (2.71 mm) — Liam measured 4.7 mm
-    A/F on hardware 2026-11-30 (not the standard 5.5 mm). build123d's default
-    RegularPolygon orientation puts vertices on the X axis and flats normal to
+    Hex prism, circumradius STANDOFF_HEX_R (2.71 mm) at the 4.7 mm default.
+    build123d's default RegularPolygon orientation puts vertices on the X
+    axis and flats normal to
     +/-Y, so the extent toward a neighbour in Y is 2.35 mm (not the 2.71 mm
     corner radius). The standoff must be installed with a flat facing any
     neighbour it nearly touches — see the KCD11 note in params.py.
@@ -32,13 +39,14 @@ def make_hex_standoff_no23(sx: float, sy: float, z0: float, h: float, label: str
     representation, as in the rear spacers (the fit-test standoff already
     had this bore).
     """
+    _af = p.STANDOFF_HEX_AF if af is None else af
     with b3d.BuildPart() as bp:
         with b3d.BuildSketch():
-            b3d.RegularPolygon(radius=p.STANDOFF_HEX_R, side_count=6)
+            b3d.RegularPolygon(radius=_af / math.sqrt(3.0), side_count=6)
             b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
         b3d.extrude(amount=h)
     part = b3d.Pos(sx, sy, z0) * bp.part
-    return _color_part(part, label, (0.82, 0.68, 0.26))
+    return _color_part(part, label, color)
 
 
 def make_stock_metal_base_no1(z_offset: float = 0.0) -> b3d.Part:
@@ -182,7 +190,7 @@ def make_stock_hardware_refs(steer_deg: float = 0.0) -> Dict[str, b3d.Shape]:
         )
 
         # White PA2.0-6P Dupont socket pointing FORWARD (+X) on inboard Hall PCB tab:
-        # Caliper-verified: top Z = 54.4 mm (33.4 mm above NO. 1 -> 4.60 mm below tub floor 59.0),
+        # Caliper-verified: top Z = 54.4 mm (33.4 mm above NO. 1 -> 1.60 mm below tub floor 56.0),
         # front face X = 28.7 mm (55.8 mm to servo 84.5 -> 0.50 mm clear of 55.0 mm battery at X = 29.2).
         jst = b3d.Pos(
             (p.ENCODER_JST_X_MIN + p.ENCODER_JST_X_MAX) / 2.0,
@@ -396,17 +404,26 @@ def make_stock_kit_assembly(steer_deg: float = 0.0) -> b3d.Compound:
     """Assemble calibrated stock NO. 1 kit reference (flat metal NO. 1 + stock hardware).
 
     Stock NO. 2 acrylic plate was discarded (2026-12-02) and is omitted.
-    v2 replaces the extra 3.0 mm stack height using 6x printable 3.0 mm
-    PETG shim washers (exo_no23_shim_3mm, Z 51..54) above the 6x NO. 23
-    standoffs (which live in make_full_amr_assembly via make_exo_electronics_refs).
+    v2 uses 6x bought 35.0 mm M3 hex standoffs (5.5 mm A/F, round 30b, MIXED
+    on-hand stock: 2x male-female brass at the front anchors + 4x
+    female-female plastic/nylon at the other 4) under the tub — no shims, no
+    printed spacers (the 6x standoffs live in make_full_amr_assembly via
+    make_exo_electronics_refs).
     """
     children: list[b3d.Shape] = [
         make_stock_metal_base_no1(z_offset=p.NO1_Z_BOT),
     ]
-    # 6x real NO.23 brass standoffs (4x rear + 2x mid), all seated directly on bare NO. 1 (Z = 21..51).
-    for i, (sx, sy) in enumerate(p.REAR_BULKHEAD_HOLES + p.MID_OUTBOARD_HOLES):
+    # 6x bought 35.0 mm M3 hex standoffs (5.5 mm A/F; round 30b, replaces stock NO.23 + printed shims), all seated directly on bare NO. 1 (Z = 21..56).
+    # MIXED: 4x female-female plastic (nylon) at the rear bulkhead holes, 2x male-female brass at the mid-outboard (front) holes.
+    for i, (sx, sy) in enumerate(p.NO23_FF_HOLES + p.NO23_MF_HOLES):
+        _is_mf = (sx, sy) in p.NO23_MF_HOLES
         children.append(
-            make_hex_standoff_no23(sx, sy, p.NO1_Z_TOP, p.NO23_STANDOFF_STOCK_H, f"NO23_brass_standoff_{i}")
+            make_hex_standoff_no23(
+                sx, sy, p.NO1_Z_TOP, p.NO23_STANDOFF_H,
+                f"NO23_{'brass' if _is_mf else 'plastic'}_standoff_{i}",
+                af=p.NO23_STANDOFF_AF,
+                color=(0.82, 0.68, 0.26) if _is_mf else (0.92, 0.92, 0.90),
+            )
         )
 
     children.extend(make_stock_hardware_refs(steer_deg=steer_deg).values())

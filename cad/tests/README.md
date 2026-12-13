@@ -40,13 +40,13 @@ kept beside the script.
 
 Drives `build123d-mcp` headlessly over the MCP stdio protocol inside
 `amr-build123d-mcp:latest`, runs `validate` + `analyze_printability` on
-all 7 printable STEPs (`exo_lower_tub`, `exo_upper_deck`,
+all 6 printable STEPs (`exo_lower_tub`, `exo_upper_deck`,
 `exo_lidar_crown`, `camera_v2_mount`, `realsense_d435i_mount`,
-`exo_rear_spacer_35mm`, `exo_no23_shim_8mm`), and
+`exo_rear_spacer_35mm`), and
 saves `docs/evidence/mcp_printability_<round>.txt` (+ `.json`).
 
 ```
-python3 cad/tests/rerun_printability.py --round r29 [--no-sandbox] [--force]
+python3 cad/tests/rerun_printability.py --round r31 [--no-sandbox] [--force]
 ```
 
 STALENESS GUARD: it REFUSES to write output when any STEP is older
@@ -58,8 +58,8 @@ the previous evidence untouched. Never hand-write or copy an old
 round's files to a new round name.
 
 The latest verified evidence is
-[`docs/evidence/mcp_printability_r29.txt`](../../docs/evidence/mcp_printability_r29.txt)
-(+ [`.json`](../../docs/evidence/mcp_printability_r29.json)): all 7
+[`docs/evidence/mcp_printability_r31.txt`](../../docs/evidence/mcp_printability_r31.txt)
+(+ [`.json`](../../docs/evidence/mcp_printability_r31.json)): all 6
 printable STEPs PASS `validate` (`passes_gate: true`, 1 solid,
 watertight/manifold). Obsolete probes (`probe_second_floor.py` and
 `probe_mosfet_lanes.py` for the retired MOSFET routes and

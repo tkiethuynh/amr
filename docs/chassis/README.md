@@ -2,8 +2,8 @@
 
 ## Chassis Specifications
 - **Base Plate (`NO. 1`)**: **`2.0 mm` flat stamped metal plate** with mounting holes only (flat plate, no raised steps/ribs). Calibrated against the owner's 2D CAD drawings (`124.5 mm` front datum [was `X_NO2_FRONT` — renamed in round 16 when the stock `NO. 2` plate it was calibrated from was discarded 2026-12-02; the datum value is unchanged], `72.6 mm` front nose width, `58.0 × 25.0 mm` front hole grid, `78.7 mm` mid span, `87.0 mm` `NO. 14` sector standoff span, `48.0 × 88.0 mm` rear motor bulkhead)
-- **Upper Plate (`NO. 2`) — DISCARDED 2026-12-02, history only**: Stock acrylic upper deck (`100.0 → 72.6 mm` tapered profile; replaced in AMR v3 by the custom 3D-printed `exo_lower_tub`, retaining `NO. 1`, `NO. 14` sector arms on `NO. 22` brass standoffs, and `NO. 23` stock `30.0 mm` brass standoffs topped by **`6× exo_no23_shim_8mm` (`8.0 mm` printable PETG shim washers)** for `38.0 mm` effective height). The physical acrylic plate was discarded by Liam 2026-12-02 and removed from CAD; do not build or fit it.
-- **Dimensions**: `251 × 182 × 65 mm` (stock rolling chassis; `198.5 mm` overall v3 cleanup exo-cage height)
+- **Upper Plate (`NO. 2`) — DISCARDED 2026-12-02, history only**: Stock acrylic upper deck (`100.0 → 72.6 mm` tapered profile; replaced in AMR v3 by the custom 3D-printed `exo_lower_tub`, retaining `NO. 1` and `NO. 14` sector arms on `NO. 22` brass standoffs, held by `6×` bought `35.0 mm` M3 hex standoffs (`2×` male-female brass + `4×` female-female plastic) for `35.0 mm` effective height). The physical acrylic plate was discarded by Liam 2026-12-02 and removed from CAD; do not build or fit it.
+- **Dimensions**: `251 × 182 × 65 mm` (stock rolling chassis; `195.5 mm` overall v3 cleanup exo-cage height)
 - **Weight**: `605 g`
 - **Recommended Payload**: `300 g`
 - **Turning Radius**: `350 mm`
@@ -37,11 +37,11 @@
 | Item | Component | Qty | Notes |
 | :--- | :--- | :---: | :--- |
 | `NO. 1` | Metal lower chassis plate | 1 | `2.0 mm` flat stamped metal with holes only (`NO. 1` retained unchanged in v2) |
-| `NO. 2` | Acrylic upper chassis plate | — (discarded) | DISCARDED 2026-12-02 — thrown away by Liam; replaced by `exo_lower_tub` atop `6×` stock `30 mm` `NO. 23` standoffs + `6× exo_no23_shim_8mm` (`8.0 mm` PETG washers). Do not fit. |
+| `NO. 2` | Acrylic upper chassis plate | — (discarded) | DISCARDED 2026-12-02 — thrown away by Liam; replaced by `exo_lower_tub` atop `6×` bought `35.0 mm` M3 standoffs (`2×` male-female brass + `4×` female-female plastic). Do not fit. |
 | `NO. 3` | `65 mm` rubber wheels | 4 | Hex-hub type |
 | `NO. 4` | Foam bumper | 1 | Front anti-collision bumper |
 | `NO. 5` | `RS365` DC motors + encoders | 2 | Includes `PA2.0-6P` Dupont harnesses |
-| `NO. 6` | Motor mounting brackets | 2 | Left + right (bracket feet sit between the `(-13, ±44)` and `(35, ±44)` `NO. 23` standoffs; zero `exo_rear_spacer_35mm` needed) |
+| `NO. 6` | Motor mounting brackets | 2 | Left + right (bracket feet sit between the `(-13, ±44)` and `(35, ±44)` tub standoffs; zero `exo_rear_spacer_35mm` needed) |
 | `NO. 7` | `54T` spur gears | 2 | Rear drive gears |
 | `NO. 8` | Rear wheel shafts | 2 | `Ø4 mm` |
 | `NO. 9` | Flanged bearings (`MF84ZZ`) | 4 | `4 mm` ID × `8 mm` OD |
@@ -51,7 +51,7 @@
 | `NO. 13` | L-shaped servo brackets | 2 | Bolt `MG996R` horizontally to flat `2 mm` base |
 | `NO. 14` | Fan-shaped sector plates | 2 | Front upper kingpin support arms (`87.0 mm` standoff span) |
 | `NO. 15` | Ball-joint tie rods | 2 | One long + one short set |
-| `NO. 16`–`NO. 32` | Steering knuckles, kingpins, bearings, nuts, `NO. 22`/`NO. 23` brass standoffs (stock `NO. 23` are 30 mm — v3 uses stock 30.0 mm + `6× exo_no23_shim_8mm` PETG shim washers above them = 38.0 mm effective; no 38 mm standoffs needed), screws, locknuts, E-clips, cross wrench | — | Complete mechanical assembly & fastener hardware |
+| `NO. 16`–`NO. 32` | Steering knuckles, kingpins, bearings, nuts, `NO. 22`/`NO. 23` brass standoffs (stock `NO. 23` are 30 mm — v3 uses bought 35.0 mm M3 standoffs instead (`2×` male-female brass + `4×` female-female plastic = 35.0 mm effective); the stock 30.0 mm NO. 23 pillars and printed shims are deleted), screws, locknuts, E-clips, cross wrench | — | Complete mechanical assembly & fastener hardware |
 | `NO. 33` | Encoder pull-up resistors | 2 | External Hall encoder pull-ups (verify resistance with multimeter; wire to Pico `3V3(OUT)`) |
 | `NO. 34` | `KCD11` mini rocker power switch | — (not used) | Replaced in v3.1 by a heavy-duty **`15 A` `E-TEN1021` / `KN3C-101` SPST 2-pin screw-terminal toggle switch** (`Ø12.2 mm` bore at `(65.0, +66.0)` on `+Y` wing of `exo_lower_tub`, eliminating any DIY MOSFET stripboard); the **10 A inline MINI fuse is REQUIRED** at `(50.2, -59.5)` ahead of the switch |
 

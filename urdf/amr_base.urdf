@@ -56,28 +56,28 @@
       <material name="metal_grey"/>
     </visual>
     <visual>
-      <origin rpy="0 0 0" xyz="0.0 0.0 0.0265"/>
+      <origin rpy="0 0 0" xyz="0.0 0.0 0.0235"/>
       <geometry>
         <mesh filename="package://amr_description/meshes/exo_lower_tub.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="petg_orange"/>
     </visual>
     <visual>
-      <origin rpy="0 0 0" xyz="0.0 0.0 0.0695"/>
+      <origin rpy="0 0 0" xyz="0.0 0.0 0.0665"/>
       <geometry>
         <mesh filename="package://amr_description/meshes/exo_upper_deck.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="petg_orange"/>
     </visual>
     <visual>
-      <origin rpy="0 0 0" xyz="0.0 0.0 0.0725"/>
+      <origin rpy="0 0 0" xyz="0.0 0.0 0.0695"/>
       <geometry>
         <mesh filename="package://amr_description/meshes/camera_v2_mount.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="petg_orange"/>
     </visual>
     <visual>
-      <origin rpy="0 0 0" xyz="0.0 0.0 0.1080"/>
+      <origin rpy="0 0 0" xyz="0.0 0.0 0.1050"/>
       <geometry>
         <mesh filename="package://amr_description/meshes/exo_lidar_crown.stl" scale="0.001 0.001 0.001"/>
       </geometry>
@@ -129,24 +129,24 @@
       </geometry>
       <material name="battery_blue"/>
     </visual>
-    <!-- NVIDIA Jetson Nano 2GB (80 x 100 x 28.5 mm on 4 mm M2.5 standoffs, Z_ground = 109..137.5 mm) -->
+    <!-- NVIDIA Jetson Nano 2GB (80 x 100 x 28.5 mm on 4 mm M2.5 standoffs, Z_ground = 106..134.5 mm) -->
     <visual>
-      <origin rpy="0 0 0" xyz="0.0580 0.0 0.09075"/>
+      <origin rpy="0 0 0" xyz="0.0580 0.0 0.08775"/>
       <geometry>
         <box size="0.080 0.100 0.0285"/>
       </geometry>
       <material name="servo_charcoal"/>
     </visual>
-    <!-- TP-Link Archer T2U Plus vertical 5 dBi Wi-Fi antenna whip (X=-22.5, Y=+8.0, Z_ground=115.0..288.4 mm) -->
+    <!-- TP-Link Archer T2U Plus vertical 5 dBi Wi-Fi antenna whip (X=-22.5, Y=+8.0, Z_ground=112.0..285.4 mm) -->
     <visual>
-      <origin rpy="0 0 0" xyz="-0.0225 0.0080 0.1692"/>
+      <origin rpy="0 0 0" xyz="-0.0225 0.0080 0.1662"/>
       <geometry>
         <cylinder length="0.1734" radius="0.005"/>
       </geometry>
       <material name="servo_charcoal"/>
     </visual>
     <visual>
-      <origin rpy="0 0 0" xyz="0.1391 0.0 0.09043"/>
+      <origin rpy="0 0 0" xyz="0.1391 0.0 0.08743"/>
       <geometry>
         <box size="0.008 0.025 0.02386"/>
       </geometry>
@@ -198,44 +198,44 @@
       </geometry>
     </collision>
     <collision>
-      <origin rpy="0 0 0" xyz="0.0020 0.0 0.0480"/>
+      <origin rpy="0 0 0" xyz="0.0020 0.0 0.0450"/>
       <geometry>
         <box size="0.065 0.110 0.043"/>
       </geometry>
     </collision>
     <collision>
-      <origin rpy="0 0 0" xyz="0.0650 0.0 0.0480"/>
+      <origin rpy="0 0 0" xyz="0.0650 0.0 0.0450"/>
       <geometry>
         <box size="0.061 0.149 0.043"/>
       </geometry>
     </collision>
     <collision>
-      <origin rpy="0 0 0" xyz="0.1110 0.0 0.0480"/>
+      <origin rpy="0 0 0" xyz="0.1110 0.0 0.0450"/>
       <geometry>
         <box size="0.031 0.0726 0.043"/>
       </geometry>
     </collision>
     <collision>
-      <origin rpy="0 0 0" xyz="0.0645 0.0 0.08875"/>
+      <origin rpy="0 0 0" xyz="0.0645 0.0 0.08575"/>
       <geometry>
         <box size="0.149 0.121 0.0385"/>
       </geometry>
     </collision>
     <collision>
-      <origin rpy="0 0 0" xyz="0.1400 0.0 0.0905"/>
+      <origin rpy="0 0 0" xyz="0.1400 0.0 0.0875"/>
       <geometry>
         <box size="0.012 0.028 0.028"/>
       </geometry>
     </collision>
     <collision>
-      <origin rpy="0 0 0" xyz="0.0470 0.0 0.1095"/>
+      <origin rpy="0 0 0" xyz="0.0470 0.0 0.1065"/>
       <geometry>
         <box size="0.114 0.120 0.003"/>
       </geometry>
     </collision>
-    <!-- Collision: TP-Link Archer T2U Plus vertical 5 dBi Wi-Fi antenna whip (Z_ground=115.0..288.4 mm) -->
+    <!-- Collision: TP-Link Archer T2U Plus vertical 5 dBi Wi-Fi antenna whip (Z_ground=112.0..285.4 mm) -->
     <collision>
-      <origin rpy="0 0 0" xyz="-0.0225 0.0080 0.1692"/>
+      <origin rpy="0 0 0" xyz="-0.0225 0.0080 0.1662"/>
       <geometry>
         <cylinder length="0.1734" radius="0.005"/>
       </geometry>
@@ -437,28 +437,28 @@
     <axis xyz="0 1 0"/>
     <dynamics damping="0.005" friction="0.02"/>
   </joint>
-  <!-- Deck 1 exo_lower_tub Floor Top Reference Frame (Z_ground = 62.0 mm) -->
+  <!-- Deck 1 exo_lower_tub Floor Top Reference Frame (Z_ground = 59.0 mm) -->
   <link name="deck1_mount_link"/>
   <joint name="deck1_mount_joint" type="fixed">
     <parent link="base_link"/>
     <child link="deck1_mount_link"/>
-    <origin rpy="0 0 0" xyz="0.0 0.0 0.0295"/>
+    <origin rpy="0 0 0" xyz="0.0 0.0 0.0265"/>
   </joint>
-  <!-- MPU6050 (GY-521) IMU Frame on exo_lower_tub (world: 0.0780, -0.0145, 0.0688; rotated 90 deg CW -> header +Y) -->
+  <!-- MPU9250 (GY-9250) IMU Frame on exo_lower_tub (world: 0.0758, -0.0145, 0.0658; rotated 90 deg CW -> header +Y) -->
   <link name="imu_link"/>
   <joint name="imu_joint" type="fixed">
     <parent link="deck1_mount_link"/>
     <child link="imu_link"/>
-    <origin rpy="0 0 -1.5707963267948966" xyz="0.0780 -0.0145 0.0068"/>
+    <origin rpy="0 0 -1.5707963267948966" xyz="0.0758 -0.0145 0.0068"/>
   </joint>
-  <!-- Deck 2 exo_upper_deck Floor Top Reference Frame (Z_ground = 105.0 mm) -->
+  <!-- Deck 2 exo_upper_deck Floor Top Reference Frame (Z_ground = 102.0 mm) -->
   <link name="deck2_mount_link"/>
   <joint name="deck2_mount_joint" type="fixed">
     <parent link="deck1_mount_link"/>
     <child link="deck2_mount_link"/>
     <origin rpy="0 0 0" xyz="0.0 0.0 0.0430"/>
   </joint>
-  <!-- Forward Camera Frame on exo_upper_deck Nose (RealSense D435i: Z_ground 117.5 mm; Pi Cam V2: Z_ground 125.4 mm) -->
+  <!-- Forward Camera Frame on exo_upper_deck Nose (RealSense D435i: Z_ground 114.5 mm; Pi Cam V2: Z_ground 122.4 mm) -->
   <link name="camera_link"/>
   <joint name="camera_joint" type="fixed">
     <parent link="deck2_mount_link"/>
@@ -471,21 +471,21 @@
     <child link="camera_optical_frame"/>
     <origin rpy="-1.5707963267948966 0 -1.5707963267948966" xyz="0.0 0.0 0.0"/>
   </joint>
-  <!-- Deck 3 exo_lidar_crown Top Reference Frame (Z_ground = 143.5 mm) -->
+  <!-- Deck 3 exo_lidar_crown Top Reference Frame (Z_ground = 140.5 mm) -->
   <link name="deck3_mount_link"/>
   <joint name="deck3_mount_joint" type="fixed">
     <parent link="deck2_mount_link"/>
     <child link="deck3_mount_link"/>
     <origin rpy="0 0 0" xyz="0.0 0.0 0.0385"/>
   </joint>
-  <!-- SLAMTEC RPLIDAR A1M8-R5 Scan Frame (world: 0.0580, 0.0, 0.1925; crown top + 49.0 mm) -->
+  <!-- SLAMTEC RPLIDAR A1M8-R5 Scan Frame (world: 0.0580, 0.0, 0.1895; crown top + 49.0 mm) -->
   <link name="laser_frame"/>
   <joint name="laser_joint" type="fixed">
     <parent link="deck3_mount_link"/>
     <child link="laser_frame"/>
     <origin rpy="0 0 0.0" xyz="0.0580 0.0 0.0490"/>
   </joint>
-  <!-- Rotating RPLIDAR A1M8-R5 Physical Body (Z_ground = 144.5..198.5 mm, +1.0 mm clear above crown collision) -->
+  <!-- Rotating RPLIDAR A1M8-R5 Physical Body (Z_ground = 141.5..195.5 mm, +1.0 mm clear above crown collision) -->
   <link name="lidar_body_link">
     <inertial>
       <origin rpy="0 0 0" xyz="-0.013 0.0 -0.0215"/>
@@ -506,7 +506,7 @@
       </geometry>
       <material name="lidar_dark"/>
     </visual>
-    <!-- Collision trimmed above exo_lidar_crown collision top (Z_ground = 144.5..198.5 mm, +1.0 mm clearance) -->
+    <!-- Collision trimmed above exo_lidar_crown collision top (Z_ground = 141.5..195.5 mm, +1.0 mm clearance) -->
     <collision>
       <origin rpy="0 0 0" xyz="-0.013 0.0 -0.0210"/>
       <geometry>

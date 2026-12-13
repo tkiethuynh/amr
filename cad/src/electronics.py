@@ -22,8 +22,8 @@ def _underfloor_stud_nut(
     which extends stud_len down from there: the 3.0 mm through the floor
     sits in the floor hole/slot void (dia-3.2 holes for IMU, 6.8 x 3.3 mm
     45-deg slots for LMD, Pico holes) and only the remainder protrudes
-    below the floor bottom - M3x6 -> Z 51.0..57.0 (3.0 mm protrusion),
-    M2x5 -> Z 52.0..57.0 (2.0 mm). CORRECTED blind round 8: AGY's audit
+    below the floor bottom - M3x6 -> Z 53.0..59.0 (3.0 mm protrusion),
+    M2x5 -> Z 54.0..59.0 (2.0 mm). CORRECTED blind round 8: AGY's audit
     hung the full stud length below the floor bottom (M3x6 Z 48.0..54.0),
     which contradicts the fastener scheme in params.py (stud length =
     3.0 mm floor + nut thickness, i.e. the 6 mm INCLUDES the floor).
@@ -54,7 +54,7 @@ def make_lmd18200_driver(center_xy: tuple[float, float], z_deck_top: float, labe
     """Black QSK3786 LMD18200T module: 55.6 x 35.4 mm PCB, 49.4 x 29.1 mm M3 pitch, 7-fin heatsink, 5-pin IN header + 4-way OUT screw terminal.
 
     Both left and right drivers use identical M3 x 3.5 mm male-female brass standoffs
-    with M3 x 6 studs and M3 hex nuts under the tub floor (Z 51.0..54.0).
+    with M3 x 6 studs and M3 hex nuts under the tub floor (Z 53.6..56.0).
     """
     cx, cy = center_xy
     z_pcb = z_deck_top + p.LMD_STANDOFF_H           # 60.5 mm on exo_lower_tub
@@ -115,7 +115,7 @@ def make_lmd18200_driver(center_xy: tuple[float, float], z_deck_top: float, labe
         screw = b3d.Pos(cx + 23.0, cy + sy_off, z_pcb_top + 10.65) * b3d.Cylinder(radius=1.8, height=0.4)
         parts.append(_color_part(screw, f"{label}_term_right_s{term_name}", (0.84, 0.66, 0.22)))
 
-    # Upright TI LMD18200T IC + black 7-fin extruded aluminum heatsink (top at z_pcb_top + 30.4 = 92.5 mm)
+    # Upright TI LMD18200T IC + black 7-fin extruded aluminum heatsink (top at z_pcb_top + 30.4 = 94.5 mm)
     ic_body = b3d.Pos(cx, cy + 2.0, z_pcb_top + 6.5) * b3d.Box(20.0, 5.0, 13.0)
     parts.append(_color_part(ic_body, f"{label}_lmd18200t", (0.12, 0.12, 0.14)))
 
@@ -197,11 +197,13 @@ def make_rpi_pico(center_xy: tuple[float, float], z_deck_top: float) -> b3d.Comp
     return b3d.Compound(label="RPi_Pico_RP2040", children=parts)
 
 
-def make_mpu6050_gy521(center_xy: tuple[float, float], z_deck_top: float) -> b3d.Compound:
-    """MPU6050 (GY-521) IMU breakout: 21 x 16 x 1.6 mm on 6 mm M3 standoffs
+def make_mpu9250_gy9250(center_xy: tuple[float, float], z_deck_top: float) -> b3d.Compound:
+    """MPU9250 (GY-9250) IMU breakout: 25.5 x 15.4 x 1.6 mm on 6 mm M3 standoffs
     (blind round 6: rotated 90 deg, header on the north edge; blind round 8:
-    standoff 4.0 -> 6.0 mm, PCB Z 63.0..64.6, header top 72.6, 22.4 mm clear
-    of the upper deck floor bottom 95.0)."""
+    standoff 4.0 -> 6.0 mm, PCB Z 65.0..66.6, header top 74.6, 24.4 mm clear
+    of the upper deck floor bottom 99.0; round 31: remodelled from GY-521
+    to Liam's actual GY-9250 — 10-pin header, mount holes 20.0 mm apart,
+    2.3 mm from the south edge, photo-derived averages, NOT caliper-verified)."""
     cx, cy = center_xy
     z_pcb = z_deck_top + p.IMU_STANDOFF_H
     parts: list[b3d.Shape] = []
@@ -222,16 +224,23 @@ def make_mpu6050_gy521(center_xy: tuple[float, float], z_deck_top: float) -> b3d
     pcb = b3d.Pos(cx, cy, z_pcb + 0.8) * b3d.Box(p.IMU_WID_X, p.IMU_LEN_Y, 1.6)
     parts.append(_color_part(pcb, "imu_pcb", (0.10, 0.30, 0.72)))
 
-    ic = b3d.Pos(cx, cy, z_pcb + 2.1) * b3d.Box(4.0, 4.0, 1.0)
-    parts.append(_color_part(ic, "imu_mpu6050_qfn", (0.14, 0.14, 0.16)))
+    ic = b3d.Pos(cx, cy, z_pcb + 2.1) * b3d.Box(3.0, 3.0, 1.0)
+    parts.append(_color_part(ic, "imu_mpu9250_qfn", (0.14, 0.14, 0.16)))
 
-    # Blind round 6: the IMU is rotated 90 deg (21 x 16 mm, long axis along
-    # X), so the 8-pin header sits on the NORTH edge: 5.5 mm north of centre,
-    # 19.0 mm long in X (was: 5.5 mm west of centre, 19.0 mm long in Y).
-    pins = b3d.Pos(cx, cy + 5.5, z_pcb + 5.6) * b3d.Box(19.0, 2.6, 8.0)
+    # Round 31: C106 decoupling capacitor, approx. position per Liam's
+    # GY-9250 board photo (south of the MPU9250 chip, ~4 mm below centre).
+    cap = b3d.Pos(cx, cy - 4.0, z_pcb + 2.1) * b3d.Box(2.0, 1.25, 1.0)
+    parts.append(_color_part(cap, "imu_c106_cap", (0.80, 0.60, 0.20)))
+
+    # Blind round 6: the IMU is rotated 90 deg (25.5 x 15.4 mm, long axis along
+    # X), so the 10-pin header sits on the NORTH edge: 5.5 mm north of centre,
+    # 25.4 mm long in X (was: 5.5 mm west of centre, 25.4 mm long in Y).
+    # Round 31: 10 pins at 2.54 mm pitch (VCC, GND, SCL, SDA, EDA, ECL, AD0,
+    # INT, NCS, FSYNC); header Y/Z unchanged, so the IMU_I2C_* route is untouched.
+    pins = b3d.Pos(cx, cy + 5.5, z_pcb + 5.6) * b3d.Box(25.4, 2.6, 8.0)
     parts.append(_color_part(pins, "imu_header", (0.15, 0.15, 0.17)))
 
-    return b3d.Compound(label="MPU6050_GY521", children=parts)
+    return b3d.Compound(label="MPU9250_GY9250", children=parts)
 
 
 def make_buck_converter(
@@ -246,9 +255,8 @@ def make_buck_converter(
     through both floor slots, over the module — EXCEPT Buck #1 (XH-M249,
     blind round 6), which has NO tie slots: the module has no mounting
     holes, so its secondary retention is the printed cradle
-    (p.BUCK1_CRADLE_*: north/south wall segments + east end wall + a lip
-    over the module's south top edge, per the community StepDown-XH-M249
-    mount STL Liam supplied). Blind round 7 (Major M1): the cradle walls
+    (p.BUCK1_CRADLE_*: north/south wall segments + east end wall; no lip is
+    modeled). Blind round 7 (Major M1): the cradle walls
     are part of exo_lower_tub (cad/src/exo_chassis.py) — they are NOT built
     in this reference compound any more, so the tub walls and this compound
     can never duplicate each other. This compound keeps only the pad,
@@ -326,7 +334,7 @@ def make_buck_converter(
 def make_jetson_nano_2gb(z_deck_top: float) -> b3d.Compound:
     """NVIDIA Jetson Nano 2GB (P3542 carrier + P3448 module + heatsink + ports) on 4 mm M2.5 standoffs."""
     x0 = p.JETSON_X_MIN                               # 18.0 mm
-    z_pcb = z_deck_top + p.JETSON_STANDOFF_H          # 102.0 mm (98.0 deck top + 4.0 standoff)
+    z_pcb = z_deck_top + p.JETSON_STANDOFF_H          # 106.0 mm (102.0 deck top + 4.0 standoff)
     parts: list[b3d.Shape] = []
 
     for jx in p.JETSON_SLOT_XS:
@@ -338,7 +346,7 @@ def make_jetson_nano_2gb(z_deck_top: float) -> b3d.Compound:
 
     # 4x M2.5 hex nuts under the deck (blind round 4 minor): the studs pass
     # through the 3.0 mm deck floor; the nuts (5.0 mm A/F, 2.0 mm thick,
-    # Z 93..95) sit 0.5 mm above the LM18200 heatsink tops (92.5) at the
+    # Z 97..99) sit 2.5 mm above the LM18200 heatsink tops (94.5) at the
     # (80, +/-43) positions - static fastener vs static heatsink, guarded
     # as Jetson_nut_to_LMD_heatsink_Z in build_all.py. Bore is modelled
     # (dia 2.7, M25_HOLE_D) like the NO.1 anchor nuts in exo_chassis.py.
@@ -346,7 +354,7 @@ def make_jetson_nano_2gb(z_deck_top: float) -> b3d.Compound:
         for sy in (-1.0, 1.0):
             with b3d.BuildPart() as bp_nut:
                 # Nut top at the deck-floor BOTTOM (z_deck_top - FLOOR_T =
-                # 95.0), not the deck top: Z 93..95. (The first round-4
+                # 99.0), not the deck top: Z 97..99. (The first round-4
                 # build put them at Z 93..95 with the old 92.0 deck-floor
                 # bottom, inside the floor: 61.21 mm^3.)
                 with b3d.BuildSketch(b3d.Plane.XY.offset(z_deck_top - p.EXO_FLOOR_T - p.JETSON_NUT_T)):
@@ -358,13 +366,13 @@ def make_jetson_nano_2gb(z_deck_top: float) -> b3d.Compound:
 
     # 4x M2.5 male studs under the standoffs (blind round 13, AGY C10b):
     # dia 2.5 mm, JETSON_STUD_L = 5.0 mm, hanging from the standoff body
-    # at the deck top (Z 98.0) down through the 3.0 mm deck floor and the
-    # nut bore (dia 2.7, 0.1 mm radial clearance, no overlap) to Z 93.0 -
-    # 0.50 mm above the LM18200 heatsink tops (92.5), same clearance as
-    # the nuts. A standard 6.0 mm stud would reach Z 92.0 and collide
-    # -0.50 mm into the heatsinks, so 5.0 mm is the modelled length and
-    # the buy spec (trim 6.0 mm studs to 5.0 mm if that is all that is
-    # stocked). Guarded as Jetson_stud_to_LMD_heatsink_Z in build_all.py.
+    # at the deck top (Z 102.0) down through the 3.0 mm deck floor and the
+    # nut bore (dia 2.7, 0.1 mm radial clearance, no overlap) to Z 97.0 -
+    # 2.50 mm above the LM18200 heatsink tops (94.5), same clearance as
+    # the nuts. A standard 6.0 mm stud would reach Z 96.0, 1.5 mm above the
+    # heatsinks — it fits now (round 30 dropped the deck 3.0 mm), but 5.0 mm
+    # stays the modelled length and the buy spec. Guarded as
+    # Jetson_stud_to_LMD_heatsink_Z in build_all.py.
     for jx in p.JETSON_SLOT_XS:
         for sy in (-1.0, 1.0):
             stud = b3d.Pos(jx, sy * p.JETSON_SLOT_Y_MID, z_deck_top - p.JETSON_STUD_L / 2.0) * b3d.Cylinder(
@@ -376,7 +384,7 @@ def make_jetson_nano_2gb(z_deck_top: float) -> b3d.Compound:
     carrier = b3d.Pos(x0 + 40.0, 0.0, z_pcb + 0.8) * b3d.Box(80.0, 100.0, 1.6)
     parts.append(_color_part(carrier, "jetson_p3542_pcb", (0.08, 0.38, 0.16)))
 
-    # P3448 SO-DIMM module PCB + black finned heatsink (top at Z = 130.5 mm; 3.0 mm clear of crown floor at 133.5 mm)
+    # P3448 SO-DIMM module PCB + black finned heatsink (top at Z = 134.5 mm; 3.0 mm clear of crown floor at 137.5 mm)
     mod_pcb = b3d.Pos(x0 + 45.0, 0.0, z_pcb + 6.0) * b3d.Box(45.0, 69.6, 1.6)
     parts.append(_color_part(mod_pcb, "jetson_p3448_module", (0.10, 0.42, 0.18)))
 
@@ -442,22 +450,22 @@ def make_rplidar_a1m8(z_mount: float) -> b3d.Compound:
     5267-7A header, brushed silver DC motor + black disc PCB, exposed drive pulley
     + black O-ring belt, and Ø70 mm spinning drum with dual optical windows.
     """
-    z_plat_bot = z_mount + p.LIDAR_LEG_H            # 161.5 mm (136.5 + 25.0)
-    z_plat_top = z_plat_bot + 5.5                   # 167.0 mm
-    z_pcb_bot = z_mount + 5.5                       # 142.0 mm
-    z_pcb_top = z_pcb_bot + 1.6                     # 143.6 mm
-    z_turret_top = z_mount + 55.0                   # 191.5 mm (scan center = 185.5 mm = LIDAR_SCAN_Z)
+    z_plat_bot = z_mount + p.LIDAR_LEG_H            # 165.5 mm (140.5 + 25.0)
+    z_plat_top = z_plat_bot + 5.5                   # 171.0 mm
+    z_pcb_bot = z_mount + 5.5                       # 146.0 mm
+    z_pcb_top = z_pcb_bot + 1.6                     # 147.6 mm
+    z_turret_top = z_mount + 55.0                   # 195.5 mm (scan center = 189.5 mm = LIDAR_SCAN_Z)
     parts: list[b3d.Shape] = []
 
-    # 1. 4x Black hex M2.5 standoff legs (Z = 136.5..161.5 mm) + assumed
+    # 1. 4x Black hex M2.5 standoff legs (Z = 140.5..165.5 mm) + assumed
     # male M2.5 studs (blind round 5, minor m4): dia 2.5 mm, 5.0 mm long
     # (p.LIDAR_LEG_STUD_L) below each leg, through the 3.0 mm crown floor
     # (dia-2.7 crown holes: 0.1 mm radial clearance, no overlap) + a 2.0 mm
     # nut under the crown. ASSUMED male-female legs - the factory legs'
     # thread ends are unconfirmed; if the real legs are female-female,
     # the studs do not exist and M2.5x8 screws go up from below the crown
-    # instead (see docs/ASSEMBLY.md). Stud bottoms (Z = 131.5) sit 1.0 mm
-    # above the Jetson heatsink top plane (130.5) and clear it in plan
+    # instead (see docs/ASSEMBLY.md). Stud bottoms (Z = 135.5) sit 1.0 mm
+    # above the Jetson heatsink top plane (134.5) and clear it in plan
     # (legs at (86, +/-28) / (16, +/-20), heatsink X 39.5..97.5, Y +/-20).
     for idx, (lx, ly) in enumerate(p.LIDAR_RISER_HOLES):
         with b3d.BuildPart() as bp_leg:
@@ -471,7 +479,7 @@ def make_rplidar_a1m8(z_mount: float) -> b3d.Compound:
             b3d.extrude(amount=p.LIDAR_LEG_STUD_L)
         parts.append(_color_part(bp_leg.part, f"rplidar_a1m8_r5_leg_{idx}", (0.14, 0.15, 0.17)))
 
-    # 2. Exact smooth teardrop fixed platform (96.74 x 70.28 mm, Z = 161.5..167.0 mm) + 4x top screw heads
+    # 2. Exact smooth teardrop fixed platform (96.74 x 70.28 mm, Z = 165.5..171.0 mm) + 4x top screw heads
     plat_face = _make_rplidar_hull(35.14, 5.5, 4.5, 16.10)
     with b3d.BuildPart() as bp_plat:
         with b3d.BuildSketch(b3d.Plane.XY.offset(z_plat_bot)):
@@ -483,7 +491,7 @@ def make_rplidar_a1m8(z_mount: float) -> b3d.Compound:
         scr = b3d.Pos(lx, ly, z_plat_top + 0.3) * b3d.Cylinder(radius=2.0, height=0.6)
         parts.append(_color_part(scr, f"rplidar_a1m8_r5_screw_{idx}", (0.10, 0.11, 0.13)))
 
-    # 3. Full-width black RoboPeak underside main PCB (Z = 142.0..143.6 mm) with motor cutout, 4x leg holes & downward 7-pin.
+    # 3. Full-width black RoboPeak underside main PCB (Z = 146.0..147.6 mm) with motor cutout, 4x leg holes & downward 7-pin.
     # Leg holes: hex leg circumradius 2.9 mm, hole radius 3.2 mm (0.3 mm radial
     # clearance); rear hull circle radius 4.2 mm leaves 1.0 mm wall at the rear legs.
     pcb_face = _make_rplidar_hull(34.7, 5.2, 4.2, 15.8)
@@ -554,7 +562,7 @@ def make_rplidar_a1m8(z_mount: float) -> b3d.Compound:
     # 6. Wide Ø70.0 mm spinning optical turret with lower belt skirt, 3x top screws, badge groove & dual windows
     skirt_h = 4.5
     drum_h = z_turret_top - (z_plat_top + skirt_h)
-    z_win = z_mount + 49.0                          # 185.5 mm window center = LIDAR_SCAN_Z (136.5 + 49.0); window Z in [180.5, 190.5]
+    z_win = z_mount + 49.0                          # 189.5 mm window center = LIDAR_SCAN_Z (140.5 + 49.0); window Z in [184.5, 194.5]
     turret = (
         b3d.Pos(p.LIDAR_CX, 0.0, z_plat_top)
         * b3d.Cylinder(radius=32.2, height=skirt_h, align=(b3d.Align.CENTER, b3d.Align.CENTER, b3d.Align.MIN))
@@ -562,7 +570,7 @@ def make_rplidar_a1m8(z_mount: float) -> b3d.Compound:
         b3d.Pos(p.LIDAR_CX, 0.0, z_plat_top + skirt_h)
         * b3d.Cylinder(radius=35.0, height=drum_h, align=(b3d.Align.CENTER, b3d.Align.CENTER, b3d.Align.MIN))
     )
-    # Inner optical cavity (top at 188.0 mm, leaving only 0.5 mm top shell - reference model only, not printed; do not thin further)
+    # Inner optical cavity (top at 195.0 mm, leaving only 0.5 mm top shell - reference model only, not printed; do not thin further)
     turret = turret - (b3d.Pos(p.LIDAR_CX, 0.0, z_win) * b3d.Cylinder(radius=27.8, height=11.0))
     # 3x top countersunk screw pockets (30, 150, 270 deg) & center RPLIDAR badge groove
     for deg in (30.0, 150.0, 270.0):
@@ -711,14 +719,14 @@ def make_realsense_d435i(x_back: float, z_bottom: float) -> b3d.Compound:
 def make_wifi_archer_t2u_plus(z_deck_top: float) -> b3d.Compound:
     """TP-Link Archer T2U Plus AC600 (57.8 x 18.0 x 173.4 mm) plugged directly into Jetson J10 upper USB 2.0.
 
-    Pointing rearward (-X) from J10 (Z_port = 114.0 mm) with its 5 dBi whip tilted 90 deg vertically (+Z):
+    Pointing rearward (-X) from J10 (Z_port = 118.0 mm) with its 5 dBi whip tilted 90 deg vertically (+Z):
     hinge sits at X = -22.5 mm (12.5 mm behind exo_lidar_crown X_min -10.0 mm, 10.0 mm inside
     -32.5 mm rear tires; dongle body rear at -17.0 mm is 7.0 mm behind the crown).
     Rear LiDAR shadow ~6.4 deg: ant_dist = hypot(58.0 - (-22.5), 0 - 8.0) = 80.9 mm,
     antenna radius at scan plane ~4.5 mm, 2*asin(4.5/80.9) = 6.4 deg.
     """
     parts: list[b3d.Shape] = []
-    z_port = z_deck_top + p.JETSON_STANDOFF_H + p.T2U_PORT_Z_OFFSET   # 114.0 mm
+    z_port = z_deck_top + p.JETSON_STANDOFF_H + p.T2U_PORT_Z_OFFSET   # 118.0 mm
     x_front = p.JETSON_X_MIN - p.T2U_PORT_GAP_X                       # 17.8 mm (0.2 mm off J10)
     x_body_rear = x_front - p.T2U_BODY_LEN_X                          # -17.0 mm
 
@@ -753,7 +761,7 @@ def make_wifi_archer_t2u_plus(z_deck_top: float) -> b3d.Compound:
     parts.append(_color_part(collar, "t2u_plus_swivel_collar", (0.16, 0.17, 0.20)))
     parts.append(_color_part(hinge, "t2u_plus_hinge", (0.15, 0.16, 0.19)))
 
-    # 3. Tapered vertical 5 dBi antenna whip + rounded cap (top at Z = 281.4 mm)
+    # 3. Tapered vertical 5 dBi antenna whip + rounded cap (top at Z = 285.4 mm)
     z_tip = (z_port - ht) + p.T2U_ANT_TOTAL_H
     r_base = p.T2U_ANT_BASE_D / 2.0
     r_tip = p.T2U_ANT_TIP_D / 2.0
@@ -782,8 +790,8 @@ def make_slamtec_usb_adapter(z_crown_top: float) -> b3d.Compound:
     LOWER via the right-angle adapter + cable envelope (make_stc_usb_adapter_cable, blind round 2 finding 4).
     """
     cx, cy = p.STC_ADAPTER_CX, p.STC_ADAPTER_CY
-    z_pcb = z_crown_top + p.STC_ADAPTER_STANDOFF_H       # 138.0 mm
-    z_pcb_top = z_pcb + p.STC_ADAPTER_PCB_T              # 139.6 mm
+    z_pcb = z_crown_top + p.STC_ADAPTER_STANDOFF_H       # 142.0 mm
+    z_pcb_top = z_pcb + p.STC_ADAPTER_PCB_T              # 143.6 mm
     parts: list[b3d.Shape] = []
 
     with b3d.BuildPart() as bp_pcb:
@@ -822,9 +830,9 @@ def make_lidar_harness() -> b3d.Compound:
     """7-pin LiDAR harness cable keepout (finding 12, route in params.py).
 
     Plug mates to the downward 5267-7A header from BELOW with the LiDAR off
-    the crown; the cable then runs under the crown (Z 130.5..133.0) west at
+    the crown; the cable then runs under the crown (Z 134.5..137.0) west at
     Y = 26.5, south at X = 6.0, up through the rear crown slot (6.0, 0.0),
-    east on the crown top (Z 137.0..139.5) to X = 38.0, north to Y = 39.2,
+    east on the crown top (Z 141.0..143.5) to X = 38.0, north to Y = 39.2,
     then west into the STC JST +X face (ribbon modelled to the JST face
     X = 34.1). The cable does NOT return through the 7-pin slot (the header
     takes 20 of its 28 mm). 4.0 mm wide x 2.5 mm thick keepout throughout.
@@ -852,17 +860,17 @@ def make_lidar_harness() -> b3d.Compound:
         2.0 * hw, p.HARNESS_WEST_Y, ht_under
     )
     parts.append(_color_part(south, "lidar_harness_south", (0.20, 0.20, 0.22)))
-    # Rise through the rear crown slot (X 4.0..8.0, Y -2.0..2.0, Z 130.5..139.5)
+    # Rise through the rear crown slot (X 4.0..8.0, Y -2.0..2.0, Z 134.5..143.5)
     rise = b3d.Pos(6.0, 0.0, (p.HARNESS_Z_UNDER_BOT + p.HARNESS_Z_TOP_TOP) / 2.0) * b3d.Box(
         2.0 * hw, 2.0 * hw, p.HARNESS_Z_TOP_TOP - p.HARNESS_Z_UNDER_BOT
     )
     parts.append(_color_part(rise, "lidar_harness_rise", (0.20, 0.20, 0.22)))
-    # On-crown east run (X 6.0..38.0, Y -2.0..2.0, Z 137.0..139.5)
+    # On-crown east run (X 6.0..38.0, Y -2.0..2.0, Z 141.0..143.5)
     east = b3d.Pos((6.0 + p.HARNESS_NORTH_X) / 2.0, 0.0, zt_top) * b3d.Box(
         p.HARNESS_NORTH_X - 6.0, 2.0 * hw, ht_top
     )
     parts.append(_color_part(east, "lidar_harness_east", (0.20, 0.20, 0.22)))
-    # On-crown north run (X 36.0..40.0, Y 0..39.2, Z 137.0..139.5)
+    # On-crown north run (X 36.0..40.0, Y 0..39.2, Z 141.0..143.5)
     north = b3d.Pos(p.HARNESS_NORTH_X, p.HARNESS_JST_Y / 2.0, zt_top) * b3d.Box(
         2.0 * hw, p.HARNESS_JST_Y, ht_top
     )
@@ -888,20 +896,20 @@ def _box(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, label
 def make_stc_usb_adapter_cable() -> b3d.Compound:
     """Slim down-angle USB-A M/F adapter in Jetson J10 LOWER + STC Micro-USB cable envelope (blind round 2, finding 4; round 13, AGY C4).
 
-    A straight USB-A plug in J10 lower collides ~0.6 mm with the T2U body
-    above it, and a centred right-angle plug (overmold Z ~102.5..110.5)
-    collides ~2.5 mm, so the STC lead uses a slim DOWN-ANGLE adapter whose
-    7.8 x 12.0 x 6.0 mm housing sits down-offset at Z 101..107 (1.0 mm
+    A straight USB-A plug in J10 lower collides ~1.2 mm with the T2U body
+    above it, and a centred right-angle plug (overmold Z ~107..115)
+    collides ~3.0 mm, so the STC lead uses a slim DOWN-ANGLE adapter whose
+    7.8 x 12.0 x 6.0 mm housing sits down-offset at Z 105..111 (1.0 mm
     below the T2U body, 0.5 mm above the J2 north jog): cable exits
-    rearward (-X) from the socket on the adapter's -X face at Z ~101,
-    runs west under the T2U (Z 101..105, 3.0 mm below the dongle body,
+    rearward (-X) from the socket on the adapter's -X face at Z ~105,
+    runs west under the T2U (Z 105..109, 3.0 mm below the dongle body,
     3.0 mm above the deck), then rises through the deck rear slot
     (7.5, -8.5) and the crown cable slot (6.0, 0.0) to the crown top
-    (Z 137). The final crown-top leg to the STC Micro-USB is
+    (Z 140.5). The final crown-top leg to the STC Micro-USB is
     modelled (blind round 4, Major 6 - was "dressed by hand and NOT
     modelled"): west under the LiDAR motor-disc PCB, north west of the
     7-pin harness rise, east jog south of the STC tray wall, up through
-    the tray south-wall zip-tie gap to Z 144..146.5, west over the STC PCB
+    the tray south-wall zip-tie gap to Z 148.0..150.5, west over the STC PCB
     and down west of the PCB into the Micro-USB face (see params.py
     STC_USB_CROWN_*).
     """
@@ -913,7 +921,7 @@ def make_stc_usb_adapter_cable() -> b3d.Compound:
         _box(rx0, rx1, ry0, ry1, rz0, rz1, "stc_usb_cable_under_t2u", (0.20, 0.20, 0.22)),
         _box(sx0, sx1, sy0, sy1, sz0, sz1, "stc_usb_cable_riser", (0.20, 0.20, 0.22)),
     ]
-    # Crown-top final leg (blind round 4, Major 6): riser top Z 134 to the
+    # Crown-top final leg (blind round 4, Major 6): riser top Z 141.0 to the
     # STC Micro-USB face at X -5.55. Segments face-touch / overlap at the
     # joints (the build's intra-compound convention - same as the adapter
     # and cable run above, which overlap); the plug stub ends exactly at
@@ -936,7 +944,7 @@ def make_trunk_cables() -> b3d.Compound:
     """Inter-level trunk-cable keepout envelopes (blind round 4, Major 10).
 
     Buck #1 -> Jetson J2 USB-C power in; Buck #2 -> MG996R servo; Pico
-    Micro-USB -> Jetson J9 USB 3.0; MPU6050 I2C (SDA/SCL + VCC/GND) ->
+    Micro-USB -> Jetson J9 USB 3.0; MPU9250 I2C (SDA/SCL + VCC/GND) ->
     Pico GP16/GP17. All four were unrouted before this round. Segments
     face-touch at the joints (the build's zero-overlap convention) and
     end exactly at their connector faces; the last 50 mm of the servo
@@ -1084,7 +1092,7 @@ def make_j6_uart_cable() -> b3d.Compound:
 
 def make_dc5521_charge_jack(z_tub_bot: float) -> b3d.Compound:
     """Outward-facing female DC5521 charging barrel jack zip-tied under exo_lower_tub -Y wing."""
-    z_ctr = z_tub_bot - p.DC5521_JACK_D / 2.0 - p.DC5521_DROP_BELOW_FLOOR  # 48.75 mm (top 54.0, flush with tub floor)
+    z_ctr = z_tub_bot - p.DC5521_JACK_D / 2.0 - p.DC5521_DROP_BELOW_FLOOR  # 50.75 mm (top 56.0, flush with tub floor)
     cx = p.DC5521_JACK_CX                           # 64.5 mm
     y0 = p.DC5521_JACK_Y_OUTER                      # -74.0 mm
     parts: list[b3d.Shape] = []
@@ -1106,19 +1114,19 @@ def make_dc5521_charge_jack(z_tub_bot: float) -> b3d.Compound:
 
 
 def make_xt30() -> b3d.Compound:
-    """Amass XT30 discharge connector, mated pair (REFERENCE model, 10.2 x 20.0 x 5.2 mm at (76.0, -48.0), Z 48.8..54.0)."""
+    """Amass XT30 discharge connector, mated pair (REFERENCE model, 10.2 x 20.0 x 5.2 mm at (76.0, -48.0), Z 50.8..56.0)."""
     cx, cy = p.XT30_CENTER
     cz = p.XT30_Z_CENTER
     housing = b3d.Pos(cx, cy, cz) * b3d.Box(p.XT30_SIZE_X, p.XT30_SIZE_Y, p.XT30_SIZE_Z)
     parts: list[b3d.Shape] = [_color_part(housing, "xt30_mated_pair", (0.95, 0.80, 0.10))]
     # Mating seam + two contact positions (5.0 mm pitch) as surface detail only.
-    seam = b3d.Pos(cx, cy, cz) * b3d.Box(p.XT30_SIZE_X + 0.2, 0.6, p.XT30_SIZE_Z)  # Round 13, C2: Z flush with the housing (was SIZE_Z + 0.2, which would poke 0.1 mm into the tub floor now the top is flush at 54.0)
+    seam = b3d.Pos(cx, cy, cz) * b3d.Box(p.XT30_SIZE_X + 0.2, 0.6, p.XT30_SIZE_Z)  # Round 13, C2: Z flush with the housing (was SIZE_Z + 0.2, which would poke 0.1 mm into the tub floor now the top is flush at 56.0)
     parts.append(_color_part(seam, "xt30_mating_seam", (0.75, 0.60, 0.05)))
     return b3d.Compound(label="XT30_Discharge_Connector_REFERENCE", children=parts)
 
 
 def make_fuse_holder_10a() -> b3d.Compound:
-    """10 A inline MINI blade fuse holder on the -Y wing at (50.2, -59.5), Z 40.0..54.0."""
+    """10 A inline MINI blade fuse holder on the -Y wing at (50.2, -59.5), Z 42.0..56.0."""
     cx, cy = p.FUSE_HOLDER_CENTER
     cz = p.FUSE_HOLDER_Z_CENTER
     sx, sy, sz = p.FUSE_HOLDER_SIZE

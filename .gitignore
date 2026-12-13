@@ -3,3 +3,10 @@ __pycache__/
 *.pyc
 cad/tests/*.log
 .DS_Store
+
+# Local audit archives, scratch scripts, and unrelated viewer drop-ins
+audit-logs-2026-12/
+worker-A-scripts/
+cad/step/rotary-pendulum-box/
+cad/stl/rotary-pendulum-box/
+opt-a-*.log

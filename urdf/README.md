@@ -1,6 +1,6 @@
 # URDF — AMR Base Chassis Description (`amr_description`)
 
-Ackermann-steering URDF/Xacro model for the **v3.1 Cleanup Sculpted Open Exo-Cage (`198.5 mm` overall height)** following ROS REP-103 (`+X` forward, `+Y` left, `+Z` up) and REP-105 (`base_footprint` on ground -> `base_link` centered on the rear axle), packaged as a ROS 2 `ament_cmake` package (`amr_description`) with upper-deck/sensor frames (`0.00 mm` CAD drift), rotating `lidar_body_link`, `ros2_control` interfaces, and Gazebo Sim plugins.
+Ackermann-steering URDF/Xacro model for the **v3.1 Cleanup Sculpted Open Exo-Cage (`195.5 mm` overall height)** following ROS REP-103 (`+X` forward, `+Y` left, `+Z` up) and REP-105 (`base_footprint` on ground -> `base_link` centered on the rear axle), packaged as a ROS 2 `ament_cmake` package (`amr_description`) with upper-deck/sensor frames (`0.00 mm` CAD drift), rotating `lidar_body_link`, `ros2_control` interfaces, and Gazebo Sim plugins.
 
 ## Files
 - [`package.xml`](package.xml) & [`CMakeLists.txt`](CMakeLists.txt) — ROS 2 `amr_description` package definition (`ament_cmake`).
@@ -10,9 +10,9 @@ Ackermann-steering URDF/Xacro model for the **v3.1 Cleanup Sculpted Open Exo-Cag
 - [`config/amr_controllers_humble.yaml`](config/amr_controllers_humble.yaml) — Equivalent **ROS 2 Humble** controller config for **Jetson Nano 2GB** (`JetPack 4.6` / `L4T R32.7` container, standardized on `use_stamped_vel: true`).
 - `meshes/*.stl` — 6 watertight binary STL meshes copied from `cad/stl/` (scaled `0.001` mm -> m):
   - [`meshes/stock_metal_base_no1.stl`](meshes/stock_metal_base_no1.stl) (`NO. 1` `2.0 mm` flat stamped metal base)
-  - [`meshes/exo_lower_tub.stl`](meshes/exo_lower_tub.stl) (`Z_ground = 59.0–102.0 mm`)
-  - [`meshes/exo_upper_deck.stl`](meshes/exo_upper_deck.stl) (`Z_ground = 102.0–140.5 mm`)
-  - [`meshes/exo_lidar_crown.stl`](meshes/exo_lidar_crown.stl) (`Z_ground = 140.5–148.0 mm`)
+  - [`meshes/exo_lower_tub.stl`](meshes/exo_lower_tub.stl) (`Z_ground = 56.0–99.0 mm`)
+  - [`meshes/exo_upper_deck.stl`](meshes/exo_upper_deck.stl) (`Z_ground = 99.0–137.5 mm`)
+  - [`meshes/exo_lidar_crown.stl`](meshes/exo_lidar_crown.stl) (`Z_ground = 137.5–145.0 mm`)
   - [`meshes/camera_v2_mount.stl`](meshes/camera_v2_mount.stl) (default `camera_mode:=pi_cam_v2`)
   - [`meshes/realsense_d435i_mount.stl`](meshes/realsense_d435i_mount.stl) (used when `camera_mode:=realsense_d435i`)
 
@@ -27,7 +27,7 @@ Ackermann-steering URDF/Xacro model for the **v3.1 Cleanup Sculpted Open Exo-Cag
 | **Ground Clearance** | `0.019 m` (`19 mm`) | `NO. 1` steel plate bottom sits at `Z = -0.0135 m` in `base_link` |
 | **Steering Limits** | `±0.44 rad` (`±25.2°`) | Inner-wheel limit for `0.35 m` min turning radius (`0.373 rad` centerline, `0.439 rad` inner, `0.324 rad` outer) |
 | **Total Mass** | `1.570 kg` / `0.640 kg` | Loaded v3.1 Exo-Cage (`loaded_stack:=true`: `1.180 kg` `base_link` + `0.170 kg` `lidar_body_link` + `0.180 kg` wheels + `0.040 kg` knuckles = `1.570 kg`) / unloaded `NO. 1` base (`loaded_stack:=false`) |
-| **Overall Clearance Height** | `0.1985 m` / `0.2884 m` | Turret top `198.5 mm`; vertical TP-Link Archer T2U Plus `5 dBi` Wi-Fi whip reaches `288.4 mm` (`X = -0.0225, Y = +0.0080`, included in visual & collision; mask the `~6.4°` rear sector at `80.9 mm` with `laser_filters` on `/scan`) |
+| **Overall Clearance Height** | `0.1955 m` / `0.2854 m` | Turret top `195.5 mm`; vertical TP-Link Archer T2U Plus `5 dBi` Wi-Fi whip reaches `285.4 mm` (`X = -0.0225, Y = +0.0080`, included in visual & collision; mask the `~6.4°` rear sector at `80.9 mm` with `laser_filters` on `/scan`) |
 | **Rear Drive Effort / Vel** | `0.20 N·m` / `49.2 rad/s` | `0.061 N·m` continuous (`5 W` @ `3000 RPM`, `1:4.5`), `1.6 m/s` loaded speed |
 
 ## v3.1 Exo-Cage Frame Tree (`0.00 mm` CAD Sync)
@@ -40,19 +40,19 @@ base_footprint (Z = 0.000 m, ground)
         │     └── front_left_wheel_link   (passive continuous, axis Y, Y = +0.0138 m)
         ├── front_right_steering_link (revolute ±0.44 rad, X = +0.137, Y = -0.058 m)
         │     └── front_right_wheel_link  (passive continuous, axis Y, Y = -0.0138 m)
-        └── deck1_mount_link (fixed, X = 0.0, Z = +0.0295 m -> exo_lower_tub floor top Z_ground = 0.0620 m)
-              ├── imu_link         (fixed, xyz = "0.0780 -0.0145 0.0068", yaw = imu_yaw (-pi/2) -> world (0.0780, -0.0145, 0.0688))
-              └── deck2_mount_link (fixed, Z = +0.0430 m -> exo_upper_deck floor top Z_ground = 0.1050 m)
-                    ├── camera_link (fixed; pi_cam_v2: "0.1444 0 0.0204" -> Z_ground = 0.1254 m; realsense_d435i: "0.1435 0 0.0125" -> Z_ground = 0.1175 m)
+        └── deck1_mount_link (fixed, X = 0.0, Z = +0.0265 m -> exo_lower_tub floor top Z_ground = 0.0590 m)
+              ├── imu_link         (fixed, xyz = "0.0758 -0.0145 0.0068", yaw = imu_yaw (-pi/2) -> world (0.0758, -0.0145, 0.0658))
+              └── deck2_mount_link (fixed, Z = +0.0430 m -> exo_upper_deck floor top Z_ground = 0.1020 m)
+                    ├── camera_link (fixed; pi_cam_v2: "0.1444 0 0.0204" -> Z_ground = 0.1224 m; realsense_d435i: "0.1435 0 0.0125" -> Z_ground = 0.1145 m)
                     │     └── camera_optical_frame (REP-103 optical orientation: rpy = -pi/2 0 -pi/2)
-                    └── deck3_mount_link (fixed, Z = +0.0385 m -> exo_lidar_crown top Z_ground = 0.1435 m)
-                          └── laser_frame (fixed, xyz = "0.0580 0.0 0.0490", yaw = lidar_yaw -> world (0.0580, 0.0, 0.1925))
-                                └── lidar_body_link (0.170 kg visual + collision rotating with lidar_yaw, Z_ground = 0.1445..0.1985 m)
+                    └── deck3_mount_link (fixed, Z = +0.0385 m -> exo_lidar_crown top Z_ground = 0.1405 m)
+                          └── laser_frame (fixed, xyz = "0.0580 0.0 0.0490", yaw = lidar_yaw -> world (0.0580, 0.0, 0.1895))
+                                └── lidar_body_link (0.170 kg visual + collision rotating with lidar_yaw, Z_ground = 0.1415..0.1955 m)
 ```
 - **Camera Modes (`camera_mode` arg)**:
-  - Default **`pi_cam_v2`**: uses `camera_v2_mount.stl`, places `camera_link` at world `(0.1444, 0.0, 0.1254)`, and configures Gazebo `rpi_camera_v2` (`1.085 rad` FOV, `640×480`).
-  - Future **`realsense_d435i`**: swaps visual/collision to `realsense_d435i_mount.stl`, shifts `camera_link` to world `(0.1435, 0.0, 0.1175)`, and configures Gazebo `rgbd_camera` (`1.518 rad` FOV, `1280×720`).
-- **IMU Yaw (`imu_yaw`, default `-pi/2`)**: Matches the v3.1 tub rotation where the `GY-521` 8-pin header lies along the `+Y` edge (`(78.0, -14.5) mm`). Note that GY-521 silkscreen axis orientations vary by clone (`+X` parallel to header & `+Y` away from header corresponds to `imu_yaw:=3.14159265`); verify `/imu/data` gravity/rotation signs on the bench before EKF fusion and override `imu_yaw` if needed.
+  - Default **`pi_cam_v2`**: uses `camera_v2_mount.stl`, places `camera_link` at world `(0.1444, 0.0, 0.1224)`, and configures Gazebo `rpi_camera_v2` (`1.085 rad` FOV, `640×480`).
+  - Future **`realsense_d435i`**: swaps visual/collision to `realsense_d435i_mount.stl`, shifts `camera_link` to world `(0.1435, 0.0, 0.1145)`, and configures Gazebo `rgbd_camera` (`1.518 rad` FOV, `1280×720`).
+- **IMU Yaw (`imu_yaw`, default `-pi/2`)**: Matches the v3.1 tub rotation where the `GY-9250` 10-pin header lies along the `+Y` edge (`(75.75, -14.5) mm`). Note that GY-9250 silkscreen axis orientations vary by clone (`+X` parallel to header & `+Y` away from header corresponds to `imu_yaw:=3.14159265`); verify `/imu/data` gravity/rotation signs on the bench before EKF fusion and override `imu_yaw` if needed.
 - **Bare Base Variant (`loaded_stack:=false`)**: Omits the PETG Exo-Cage meshes, upper-deck TF frames (`deck1_mount_link`..`lidar_body_link`), and upper-deck Gazebo sensors, leaving only `NO. 1` steel plate, motors, servo, bumper, and steering/wheel links (`0.640 kg`).
 
 ## Hardware `PicoBridgeSystem` Single-Servo Mapping

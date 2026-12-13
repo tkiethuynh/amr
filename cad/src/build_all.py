@@ -53,7 +53,6 @@ from cad.src.exo_chassis import (
     make_exo_electronics_refs,
     make_exo_lidar_crown,
     make_exo_lower_tub,
-    make_exo_no23_shim_8mm,
     make_exo_rear_spacer_35mm,
     make_exo_upper_deck,
     make_full_amr_assembly,
@@ -168,7 +167,6 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         "exo_upper_deck": make_exo_upper_deck(z_offset=0.0),
         "exo_lidar_crown": make_exo_lidar_crown(z_offset=0.0),
         "exo_rear_spacer_35mm": make_exo_rear_spacer_35mm(z_offset=0.0),
-        "exo_no23_shim_8mm": make_exo_no23_shim_8mm(z_offset=0.0),
         "camera_v2_mount": make_camera_v2_mount(z_offset=0.0),
         "realsense_d435i_mount": make_realsense_d435i_mount(z_offset=0.0),
     }
@@ -178,7 +176,6 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         "exo_upper_deck",
         "exo_lidar_crown",
         "exo_rear_spacer_35mm",
-        "exo_no23_shim_8mm",
         "camera_v2_mount",
         "realsense_d435i_mount",
     }
@@ -213,7 +210,7 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
 
     elec_picam = make_exo_electronics_refs(camera_mode="pi_cam_v2")
     elec_d435 = make_exo_electronics_refs(camera_mode="realsense_d435i")
-    anchors = {k: v for k, v in elec_picam.items() if k.startswith(("spacer_rear_", "standoff_no23_", "no23_shim_"))}
+    anchors = {k: v for k, v in elec_picam.items() if k.startswith(("spacer_rear_", "standoff_no23_"))}
 
     for steer_deg in (0.0, 25.2, -25.2):
         hw = make_stock_hardware_refs(steer_deg=steer_deg)
@@ -303,7 +300,7 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
             p.LIDAR_SCAN_Z - stc_bb.max.Z,
             35.0,
         )
-        if lidar_bb.max.Z > p.LIDAR_TOP_Z + 1e-6:  # 1e-6 tolerance: bbox max is 191.50 mm to float precision
+        if lidar_bb.max.Z > p.LIDAR_TOP_Z + 1e-6:  # 1e-6 tolerance: bbox max is 195.50 mm to float precision
             raise AssertionError(f"{mode}: Overall turret top Z = {lidar_bb.max.Z:.2f} mm > {p.LIDAR_TOP_Z:.1f} mm")
 
     # C5 (audit): RPLIDAR legs must not intersect the bottom PCB - the two are
@@ -357,23 +354,31 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
             f"across the meshed pair, 2026-12-02); the mesh stays UNVERIFIED until the "
             f"re-cut fit-test #9 gauge is hand-turned on hardware at 16.6 mm."
         )
-    # Hardware-aligned 6-anchor check (r26+): all 6 real NO. 23 standoffs
-    # ((-13, +/-44), (35, +/-44), (77.7, +/-39.35)) sit directly on NO. 1
-    # topped by 6x identical exo_no23_shim_8mm spacers and clamped by 6x
-    # M3 x 16 button-head screws + washers (4.5 mm thread engagement; NO. 23
-    # male stud tips Z = 16.5 mm are the lowest point).
+    # Hardware-aligned 6-anchor check (r26+; round 30b: 35 mm standoffs, no shims,
+    # MIXED stock — 2x MF brass front + 4x FF plastic rear/mid):
+    # all 6 bought 35.0 mm standoffs ((-13, +/-44), (35, +/-44), (77.7, +/-39.35))
+    # sit directly on NO. 1 and are clamped by 6x M3 x 10 button-head screws +
+    # washers (6.5 mm thread engagement). Under NO. 1: 2x MF stud tips Z = 16.5 mm;
+    # 4x FF M3 x 8 socket-head bottoms Z = 16.0 mm are the lowest point.
     _anchor_eng = p.TUB_ANCHOR_MIDFRONT_BOLT_L - (
-        p.TUB_ANCHOR_WASHER_T + p.EXO_FLOOR_T + p.NO23_SHIM_T
+        p.TUB_ANCHOR_WASHER_T + p.EXO_FLOOR_T
     )
     _no23_stud_tip_z = p.NO1_Z_TOP - p.TUB_ANCHOR_NO23_STUD_L
-    if abs(p.TUB_ANCHOR_MIDFRONT_BOLT_L - 16.0) > 1e-6 or _anchor_eng < 4.0:
+    _no23_ff_screw_bot_z = p.NO1_Z_BOT - p.STACK_BOLT_HEAD_H
+    if abs(p.TUB_ANCHOR_MIDFRONT_BOLT_L - 10.0) > 1e-6 or _anchor_eng < 4.0:
         raise AssertionError(
-            f"6x tub anchor bolts must be M3 x 16 with >= 4.0 mm engagement, got "
+            f"6x tub anchor bolts must be M3 x 10 with >= 4.0 mm engagement, got "
             f"M3 x {p.TUB_ANCHOR_MIDFRONT_BOLT_L:.1f} ({_anchor_eng:.1f} mm engagement)"
         )
+    if p.NO23_FF_BOTTOM_SCREW_ENG < 4.0:
+        raise AssertionError(
+            f"4x FF bottom screws need >= 4.0 mm engagement into the standoff, got "
+            f"{p.NO23_FF_BOTTOM_SCREW_ENG:.1f} mm (M3 x {p.NO23_FF_BOTTOM_SCREW_L:.1f} through {p.NO1_THICKNESS:.1f} mm NO.1)"
+        )
     print(
-        f"  [OK] 6x tub anchors M3 x 16 ({_anchor_eng:.1f} mm engagement); "
-        f"NO. 23 stud tip Z = {_no23_stud_tip_z:.1f} mm (lowest point; ground clearance elsewhere 19.0 mm)"
+        f"  [OK] 6x tub anchors M3 x 10 ({_anchor_eng:.1f} mm engagement); "
+        f"2x MF stud tips Z = {_no23_stud_tip_z:.1f} mm; "
+        f"4x FF M3 x 8 socket-head bottoms Z = {_no23_ff_screw_bot_z:.1f} mm (lowest point; ground clearance elsewhere 19.0 mm)"
     )
 
     print("\n=== 3. Checking wall margins (default >= 2.20 mm, per-entry tripwires in MARGIN_MIN_OVERRIDES) ===")
@@ -489,11 +494,11 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         - (p.STC_ADAPTER_CX + p.STC_TRAY_INNER_X / 2.0 + p.STC_TRAY_WALL_T),
         "Crown_STC_outer_wall_to_X_min": (p.STC_ADAPTER_CX - p.STC_TRAY_INNER_X / 2.0 - p.STC_TRAY_WALL_T)
         - p.EXO_CROWN_X_MIN,
-        # Blind round 5, minor m3: STC tray wall top (141.0) 1.0 mm below
-        # the RPLIDAR bottom PCB (142.0 = LIDAR_BASE_Z + 5.5) - static wall
+        # Blind round 5, minor m3: STC tray wall top (145.0) 1.0 mm below
+        # the RPLIDAR bottom PCB (146.0 = LIDAR_BASE_Z + 5.5) - static wall
         # vs static PCB. Was 138.5 / 0.5 mm at the old stack height; the wall
         # was lowered 5.0 -> 4.5 mm (round 5), then the stack rose 3.0 mm
-        # (round 6): wall top 141.0, PCB 142.0, gap 1.0 mm.
+        # (round 6): wall top 145.0, PCB 146.0, gap 1.0 mm.
         "Crown_STC_wall_to_LiDAR_PCB_Z": (p.LIDAR_BASE_Z + 5.5)
         - (p.EXO_CROWN_Z_BOT + p.EXO_CROWN_T + p.STC_TRAY_WALL_H),
         "Crown_7pin_slot_to_front_M25": (p.LIDAR_RISER_HOLES[1][0] - p.M25_HOLE_D / 2.0)
@@ -548,19 +553,20 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         "Tub_Buck1_to_IMU": (p.BUCK1_CENTER[1] - p.BUCK1_SIZE[1] / 2.0)
         - (p.IMU_CENTER[1] + p.IMU_LEN_Y / 2.0),
         # Blind round 7, Major M3: IMU south edge to the right LM18200
-        # PCB north edge - 0.30 mm, the tightest PCB-to-PCB gap on the
-        # tub (IMU Y -22.5 vs LMD PCB Y -22.8, recomputed from
+        # PCB north edge - 0.60 mm, the tightest PCB-to-PCB gap on the
+        # tub (IMU Y -22.2 vs LMD PCB Y -22.8, recomputed from
         # params.py). Same 0.30 mm tripwire class as
         # Tub_wing_rib_to_LMD_PCB below. The IMU sits in a vice
-        # (0.80 mm to Buck #1 north, 0.30 mm to the LMD south) and no
-        # fit-test piece covers it - confirm the 0.30 mm gap on
+        # (1.10 mm to Buck #1 north, 0.60 mm to the LMD south) and no
+        # fit-test piece covers it - confirm the 0.60 mm gap on
         # hardware with the real IMU and driver fitted before the tub
         # is printed (docs/ASSEMBLY.md IMU-LMD check); if it touches,
         # move the IMU or the driver, do not rely on the 0.0 mm^3 check.
         # Blind round 8: the IMU standoff raise (4.0 -> 6.0 mm) lifts the
-        # IMU PCB to Z 63.0..64.6, 0.9 mm above the LMD PCB top (62.1), so
-        # the 0.30 mm plan gap is no longer a 3D squeeze - this margin
-        # still guards the plan gap.
+        # IMU PCB to Z 65.0..66.6, 0.9 mm above the LMD PCB top (64.1), so
+        # the 0.60 mm plan gap is no longer a 3D squeeze - this margin
+        # still guards the plan gap. Round 31: GY-9250 remodel (board
+        # 25.5 x 15.4 mm, centre 75.75) widens the gap 0.30 -> 0.60 mm.
         "Tub_IMU_to_LMD_PCB": (p.IMU_CENTER[1] - p.IMU_LEN_Y / 2.0)
         - (p.LMD_RIGHT_CENTER[1] + p.LMD_WID_Y / 2.0),
         # Blind round 6 integration: Buck #2 moved east of Buck #1, so the
@@ -615,7 +621,7 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         "Battery_east_to_servo": p.SERVO_X_REAR
         - (p.BAT_CX + p.BAT_LEN_X / 2.0),
         # Forward-facing PA2.0-6P encoder plugs (X = 18.7..28.7, Z_top = 54.4):
-        # 0.50 mm clear of 55.0 mm battery (X = 29.2), 4.60 mm below tub floor (59.0),
+        # 0.50 mm clear of 55.0 mm battery (X = 29.2), 1.60 mm below tub floor (56.0),
         # and 3.30 mm east overlap into EXO_TUB_ENCODER_SLOT (X = 1..22) for wire exit.
         "Battery_west_to_JST_plug": (p.BAT_CX - p.BAT_LEN_X / 2.0) - p.ENCODER_JST_X_MAX,
         "Tub_JST_to_floor_Z": p.EXO_LOWER_Z_BOT - p.ENCODER_JST_Z_TOP,
@@ -661,8 +667,8 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         # shift, so the clear-in-plan width is (-1.0) - (-25.5) = 24.5 mm.
         "Deck_rear_slot_clear_of_T2U_Y": (-1.0)
         - (p.EXO_UPPER_REAR_SLOT[1] - p.EXO_UPPER_REAR_SLOT[3] / 2.0),
-        # Finding 29 (vertical): T2U body bottom Z 108.0 over the deck top
-        # Z 98.0 - the 10 mm gap cables pass through under the dongle.
+        # Finding 29 (vertical): T2U body bottom Z 112.0 over the deck top
+        # Z 102.0 - the 10 mm gap cables pass through under the dongle.
         "Deck_rear_slot_to_T2U_body_Z": (
             p.EXO_UPPER_Z_TOP + p.JETSON_STANDOFF_H + p.T2U_PORT_Z_OFFSET
             - p.T2U_BODY_THICK_Z / 2.0
@@ -680,8 +686,8 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         "STC_cable_run_to_deck_top": p.STC_USB_RUN[4] - p.EXO_UPPER_Z_TOP,
         "STC_riser_to_RPLIDAR_bushing": (p.LIDAR_BASE_Z + p.LIDAR_LEG_H - 21.0 - 0.4) - p.STC_USB_RISER[5],
         # Blind round 4, Major 6: STC USB crown-top final leg clearances
-        # (motor-disc PCB bottom 140.9 = LIDAR_BASE_Z + LEG_H - 21.0 + 0.4;
-        # RPLIDAR bottom PCB 142.0 - see params.py LIDAR_MOTOR_CX comment
+        # (motor-disc PCB bottom 144.9 = LIDAR_BASE_Z + LEG_H - 21.0 + 0.4;
+        # RPLIDAR bottom PCB 146.0 - see params.py LIDAR_MOTOR_CX comment
         # and the 7-pin harness comment).
         "STC_crown_leg_to_motor_disc_Z": (p.LIDAR_BASE_Z + p.LIDAR_LEG_H - 21.0 + 0.4)
         - p.STC_USB_CROWN_WEST[5],
@@ -722,14 +728,14 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         "UART_drop_to_carrier_Y": (-50.0) - p.UART_J6_DROP[3],
         "UART_deck_jog_to_STC_run_Z": p.STC_USB_RUN[4] - p.UART_DECK_NORTH_JOG[5],
         "UART_tub_west_to_Pico_header_Z": p.UART_TUB_WEST[4] - (p.EXO_LOWER_Z_TOP + p.PICO_STANDOFF_H + 1.0 + 8.0),
-        # Blind round 4 minor: Jetson under-deck M2.5 nuts 0.5 mm above the
-        # LM18200 heatsink tops (92.5) - static fastener vs static heatsink
-        # (LMD PCB 1.6 mm thick: Z_pcb_top 62.1 = 57.0 + 3.5 + 1.6).
+        # Blind round 4 minor: Jetson under-deck M2.5 nuts 2.5 mm above the
+        # LM18200 heatsink tops (94.5) - static fastener vs static heatsink
+        # (LMD PCB 1.6 mm thick: Z_pcb_top 64.1 = 59.0 + 3.5 + 1.6).
         "Jetson_nut_to_LMD_heatsink_Z": (p.EXO_UPPER_Z_BOT - p.JETSON_NUT_T)
         - (p.EXO_LOWER_Z_TOP + p.LMD_STANDOFF_H + 1.6 + p.LMD_HEATSINK_H),
         # Blind round 13, AGY C10b: the modelled M2.5 studs (5.0 mm) end at
-        # Z 93.0, 0.50 mm above the LM18200 heatsink tops (92.5) - same
-        # clearance as the nuts. A 6.0 mm stud would give -0.50 mm here.
+        # Z 97.0, 2.50 mm above the LM18200 heatsink tops (94.5) - same
+        # clearance as the nuts. A 6.0 mm stud would give 1.50 mm here.
         "Jetson_stud_to_LMD_heatsink_Z": (p.EXO_UPPER_Z_BOT + p.EXO_FLOOR_T - p.JETSON_STUD_L)
         - (p.EXO_LOWER_Z_TOP + p.LMD_STANDOFF_H + 1.6 + p.LMD_HEATSINK_H),
         # Blind round 2, finding 5: motor power-wire envelope clearances.
@@ -765,10 +771,10 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         # corner is only 0.39 mm from the LiDAR bottom-PCB hull in plan
         # (the old "~2.9 mm" was a wrong recomputation: it subtracted a
         # circle distance from a centre-segment distance), but the STC PCB
-        # sits 2.4 mm below the LiDAR PCB (138.0..139.6 vs 142.0..143.6),
+        # sits 2.4 mm below the LiDAR PCB (142.0..143.6 vs 146.0..147.6),
         # so the true 3D clearance is hypot(0.39, 2.4) = 2.43 mm. The
         # closest STC part that overlaps the LiDAR PCB in Z, the JST
-        # (top 143.8), is 4.62 mm clear in plan. Tray position is frozen
+        # (top 147.8), is 4.62 mm clear in plan. Tray position is frozen
         # (see params.py) - this check guards any move.
         "Crown_STC_PCB_to_LiDAR_PCB_3D": math.hypot(
             _point_to_segment(
@@ -857,7 +863,12 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         "Battery_west_to_motor_can": 0.25,
         "Battery_east_to_servo": 0.25,
         "Battery_west_to_JST_plug": 0.25,
-        "Tub_JST_to_floor_Z": 2.20,
+        # Round 30: the tub drops 3.0 mm on the 35 mm standoffs, so the
+        # static PA2.0-6P plug tops (54.4) sit 1.60 mm below the tub floor
+        # (56.0). Static plug vs PETG floor, no moving parts; PETG warp
+        # +/-0.2-0.3 mm leaves >= 1.3 mm; the hard 0.0 mm^3 interference
+        # check is the gate. Do NOT lower below 1.50 without re-triaging.
+        "Tub_JST_to_floor_Z": 1.50,
         "TubFloor_to_FuseHolder_top": 0.0,
         "TubFloor_to_DC5521_top": 0.0,
         "Fuse_west_to_LMD_rear_nut": 1.00,
@@ -1073,7 +1084,7 @@ def verify_assemblies(
 
 
 def verify_pulled_flush_underfloor() -> None:
-    """Prove all pulled-flush under-tub parts clear each other, studs/nuts, shims, cover & tub at Z 54.0."""
+    """Prove all pulled-flush under-tub parts clear each other, studs/nuts, cover & tub at the tub floor."""
     print("\n=== 2c. Checking pulled-flush under-tub parts ===")
     elec = make_exo_electronics_refs(camera_mode="pi_cam_v2")
     tub = make_exo_lower_tub(z_offset=p.EXO_LOWER_Z_BOT)
@@ -1082,11 +1093,10 @@ def verify_pulled_flush_underfloor() -> None:
         "lmd_left",
         "lmd_right",
         "pico",
-        "imu_mpu6050",
+        "imu_mpu9250",
         "switch_eten1021",
         "buck1",
         "buck2",
-        *(f"no23_shim_{i}" for i in range(6)),
     )
     moved_parts: dict[str, b3d.Shape] = {}
     for name in pulled:
@@ -1101,13 +1111,13 @@ def verify_pulled_flush_underfloor() -> None:
             vol = _overlap_volume(moved, elec[other_name])
             if vol > 1e-3:
                 raise AssertionError(
-                    f"Pulled-flush interference: {name} (pulled to Z 54.0) vs "
+                    f"Pulled-flush interference: {name} (pulled to Z {p.EXO_LOWER_Z_BOT:.1f}) vs "
                     f"{other_name} overlap {vol:.4f} mm^3"
                 )
         vol_tub = _overlap_volume(moved, tub)
         if vol_tub > 1e-3:
             raise AssertionError(
-                f"Pulled-flush interference: {name} (pulled to Z 54.0) vs "
+                f"Pulled-flush interference: {name} (pulled to Z {p.EXO_LOWER_Z_BOT:.1f}) vs "
                 f"exo_lower_tub overlap {vol_tub:.4f} mm^3"
             )
         for other_name in pulled:
@@ -1116,7 +1126,7 @@ def verify_pulled_flush_underfloor() -> None:
             vol = _overlap_volume(moved, moved_parts[other_name])
             if vol > 1e-3:
                 raise AssertionError(
-                    f"Pulled-flush interference: {name} (pulled to Z 54.0) vs "
+                    f"Pulled-flush interference: {name} (pulled to Z {p.EXO_LOWER_Z_BOT:.1f}) vs "
                     f"{other_name} overlap {vol:.4f} mm^3"
                 )
     print("  [OK] pulled-flush under-tub parts: 0.00 mm^3 overlap on every pair")
@@ -1417,7 +1427,7 @@ def render_views(
     tub_items = [
         tub,
         elec["pico"],
-        elec["imu_mpu6050"],
+        elec["imu_mpu9250"],
         elec["lmd_left"],
         elec["lmd_right"],
         elec["buck1"],
@@ -1436,7 +1446,7 @@ def render_views(
     )
     _TESSELLATION_CACHE.clear()
 
-    # Composite printable 4x2 sheet for all 7 PETG parts
+    # Composite printable 4x2 sheet for all 6 PETG parts
     with tempfile.TemporaryDirectory() as tmp:
         specs = [
             ("exo_lower_tub (Level 1 + 4 Pillars)", "exo_lower_tub", (0.8, -1.0, 0.9), (0.0, 0.0, 1.0), 1.05),
@@ -1445,7 +1455,6 @@ def render_views(
             ("camera_v2_mount (45-deg Arch)", "camera_v2_mount", (1.0, -1.0, 0.9), (0.0, 0.0, 1.0), 0.98),
             ("realsense_d435i_mount (D435i)", "realsense_d435i_mount", (1.0, -1.0, 0.9), (0.0, 0.0, 1.0), 0.98),
             ("exo_rear_spacer_35mm (Obsolete 0x)", "exo_rear_spacer_35mm", (1.0, -1.0, 0.7), (0.0, 0.0, 1.0), 0.90),
-            ("exo_no23_shim_8mm (Print 6x)", "exo_no23_shim_8mm", (1.0, -1.0, 0.8), (0.0, 0.0, 1.0), 0.90),
         ]
         panels: list[tuple[str, Path]] = []
         for idx, (label, part_key, cdir, vup, zm) in enumerate(specs):
