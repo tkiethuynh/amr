@@ -16,7 +16,6 @@ Output:
 
 from __future__ import annotations
 
-import copy
 import io
 import json
 import math
@@ -24,15 +23,6 @@ import zipfile
 from pathlib import Path
 
 import trimesh
-
-from .fit_test import (
-    PROJECT_SETTINGS as _FIT_SETTINGS,
-    _content_types,
-    _mesh_xml,
-    _rels,
-    _slice_info_xml,
-    _MODEL_HEAD,
-)
 
 CAD_DIR = Path(__file__).resolve().parent.parent
 STL_DIR = CAD_DIR / "stl"
@@ -43,19 +33,149 @@ BED_MARGIN = 6.0
 # Bambu Studio plate spacing on canvas (1.2x bed width = 216 mm for A1 mini)
 PLATE_STRIDE_X = 216.0
 
-# Production structural PETG settings (cad/README.md: 3 walls, 20% gyroid, 4 top/4 bottom)
-PROD_PROJECT_SETTINGS = copy.deepcopy(_FIT_SETTINGS)
-PROD_PROJECT_SETTINGS.update(
-    {
-        "wall_loops": "3",
-        "sparse_infill_density": "20%",
-        "sparse_infill_pattern": "gyroid",
-        "top_shell_layers": "4",
-        "bottom_shell_layers": "4",
-        "brim_type": "no_brim",
-        "brim_width": "0",
-    }
+_MODEL_HEAD = (
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    '<model unit="millimeter" xml:lang="en-US"\n'
+    '  xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"\n'
+    '  xmlns:BambuStudio="http://schemas.bambulab.com/package/2021">\n'
+    '  <metadata name="Application">{app}</metadata>\n'
+    "  <resources>\n"
 )
+
+
+def _mesh_xml(obj_id: int, vertices, triangles) -> str:
+    v = "".join(f'<vertex x="{x:.4f}" y="{y:.4f}" z="{z:.4f}"/>' for x, y, z in vertices)
+    t = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in triangles)
+    return (
+        f'<object id="{obj_id}" type="model"><mesh><vertices>{v}</vertices>'
+        f"<triangles>{t}</triangles></mesh></object>"
+    )
+
+
+def _content_types(extra: str = "") -> str:
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n'
+        '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n'
+        '  <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>\n'
+        '  <Default Extension="config" ContentType="application/xml"/>\n'
+        '  <Default Extension="json" ContentType="application/json"/>\n'
+        '  <Default Extension="xml" ContentType="application/xml"/>\n'
+        "</Types>\n" + extra
+    )
+
+
+def _rels() -> str:
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n'
+        '  <Relationship Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel" Target="/3D/3dmodel.model" Id="rel-1"/>\n'
+        "</Relationships>\n"
+    )
+
+
+def _slice_info_xml() -> str:
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n<config>\n  <header>\n'
+        '    <header_item key="X-BBL-Client-Type" value="slicer"/>\n'
+        '    <header_item key="X-BBL-Client-Version" value="02.09.01.70"/>\n'
+        "  </header>\n</config>\n"
+    )
+
+
+# Production structural PETG settings (cad/README.md: 3 walls, 20% gyroid, 4 top/4 bottom)
+PROD_PROJECT_SETTINGS: dict = {
+    "printer_model": "Bambu Lab A1 mini",
+    "printer_variant": "0.4",
+    "printer_settings_id": "Bambu Lab A1 mini 0.4 nozzle",
+    "print_settings_id": "AMR production 0.20mm PETG",
+    "filament_settings_id": ["Generic PETG @BBL A1M"],
+    "print_compatible_printers": ["Bambu Lab A1 mini 0.4 nozzle"],
+    "curr_bed_type": "Textured PEI Plate",
+    "print_sequence": "by layer",
+    "nozzle_diameter": ["0.4"],
+    "layer_height": "0.2",
+    "initial_layer_print_height": "0.2",
+    "adaptive_layer_height": "0",
+    "wall_loops": "3",
+    "wall_generator": "arachne",
+    "only_one_wall_top": "0",
+    "only_one_wall_first_layer": "0",
+    "detect_thin_wall": "1",
+    "detect_overhang_wall": "1",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "top_shell_thickness": "0.8",
+    "bottom_shell_thickness": "0.8",
+    "top_surface_pattern": "monotonic",
+    "bottom_surface_pattern": "monotonic",
+    "top_surface_density": "100%",
+    "bottom_surface_density": "100%",
+    "internal_solid_infill_pattern": "monotonic",
+    "sparse_infill_density": "20%",
+    "sparse_infill_pattern": "gyroid",
+    "sparse_infill_anchor": "400%",
+    "sparse_infill_anchor_max": "20",
+    "infill_combination": "0",
+    "infill_wall_overlap": "15%",
+    "internal_bridge_density": "100%",
+    "bridge_density": "100%",
+    "seam_position": "aligned",
+    "elefant_foot_compensation": "0",
+    "xy_contour_compensation": "0",
+    "xy_hole_compensation": "0",
+    "arc_fitting": "0",
+    "ironing_type": "no ironing",
+    "enable_support": "0",
+    "support_type": "normal(auto)",
+    "support_threshold_angle": "30",
+    "support_top_z_distance": "0.2",
+    "support_bottom_z_distance": "0.2",
+    "enable_raft": "0",
+    "brim_type": "no_brim",
+    "brim_width": "0",
+    "skirt_loops": "1",
+    "skirt_height": "1",
+    "skirt_distance": "2",
+    "outer_wall_speed": "50",
+    "inner_wall_speed": "80",
+    "sparse_infill_speed": "120",
+    "internal_solid_infill_speed": "100",
+    "top_surface_speed": "50",
+    "initial_layer_speed": "30",
+    "initial_layer_infill_speed": "50",
+    "travel_speed": "200",
+    "travel_speed_z": "12",
+    "enable_overhang_speed": "1",
+    "overhang_1_4_speed": "20",
+    "overhang_2_4_speed": "15",
+    "overhang_3_4_speed": "10",
+    "overhang_4_4_speed": "10",
+    "filament_type": ["PETG"],
+    "filament_vendor": ["Generic"],
+    "filament_colour": ["#808080"],
+    "filament_density": ["1.27"],
+    "filament_diameter": ["1.75"],
+    "filament_flow_ratio": ["0.95"],
+    "filament_max_volumetric_speed": ["8"],
+    "filament_minimal_purge_on_wipe_tower": ["15"],
+    "filament_retraction_length": ["0.8"],
+    "filament_z_hop": ["0.4"],
+    "filament_z_hop_types": ["Auto Lift"],
+    "nozzle_temperature": ["250"],
+    "nozzle_temperature_initial_layer": ["250"],
+    "bed_temperature": ["70"],
+    "first_layer_bed_temperature": ["70"],
+    "textured_plate_temp": ["70"],
+    "hot_plate_temp": ["70"],
+    "cooling_fan_speed_min": ["30"],
+    "cooling_fan_speed_max": ["80"],
+    "close_fan_the_first_x_layers": ["2"],
+    "full_fan_speed_layer": ["4"],
+    "chamber_temperature": ["0"],
+    "printable_area": ["0x0", "180x0", "180x180", "0x180"],
+    "printable_height": "180",
+}
 
 
 def _load_and_place_stl(
