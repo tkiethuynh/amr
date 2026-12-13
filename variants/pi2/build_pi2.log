@@ -1,0 +1,82 @@
+deck mass PETG: 61.4 g
+[PASS] deck.is_valid 
+[PASS] pi2.is_valid 
+[PASS] wifi.is_valid 
+[PASS] plug.is_valid 
+[PASS] cam_mount.is_valid 
+[PASS] crown.is_valid 
+[PASS] deck bbox 149x121x38.5 = 149.00 x 121.00 x 38.50 mm
+[PASS] deck printability on A1 mini (<=180x180) 
+[PASS] deck volume > 0 = 48.32 cm3
+[PASS] pi2 deck volume = jetson deck + 0.24 cm3 (holes only) = +0.240 cm3
+[PASS] pi2 bbox X 9.5..94.5 Y -28..+28 Z 97..123.1 = X 9.5..94.5 Y -28.0..28.0 Z 97.0..123.1
+[PASS] interference deck vs pi2 = 0.0000 mm3
+[PASS] interference deck vs wifi dongle = 0.0000 mm3
+[PASS] interference deck vs power plug = 0.0000 mm3
+[PASS] interference deck vs camera mount = 0.0000 mm3
+[PASS] interference pi2 vs camera mount = 0.0000 mm3
+[PASS] interference pi2 vs crown = 0.0000 mm3
+[PASS] interference wifi dongle vs camera mount = 0.0000 mm3
+[PASS] interference wifi dongle vs crown = 0.0000 mm3
+[PASS] interference power plug vs camera mount = 0.0000 mm3
+[PASS] hole (23,-24.5) vs relief slot X86 = 61.65 mm (min 1.00)
+[PASS] hole (23,-24.5) vs rear slot X13 = 8.65 mm (min 1.00)
+[PASS] hole (23,-24.5) vs cooling slot X40..76 = 15.65 mm (min 1.00)
+[PASS] hole (23,24.5) vs relief slot X86 = 61.65 mm (min 1.00)
+[PASS] hole (23,24.5) vs rear slot X13 = 8.65 mm (min 1.00)
+[PASS] hole (23,24.5) vs cooling slot X40..76 = 15.65 mm (min 1.00)
+[PASS] hole (81,-24.5) vs relief slot X86 = 3.65 mm (min 1.00)
+[PASS] hole (81,-24.5) vs rear slot X13 = 66.65 mm (min 1.00)
+[PASS] hole (81,-24.5) vs cooling slot X40..76 = 3.65 mm (min 1.00)
+[PASS] hole (81,24.5) vs relief slot X86 = 3.65 mm (min 1.00)
+[PASS] hole (81,24.5) vs rear slot X13 = 66.65 mm (min 1.00)
+[PASS] hole (81,24.5) vs cooling slot X40..76 = 3.65 mm (min 1.00)
+[PASS] hole (23,-24.5) vs bolt (-2,-48) = 31.36 mm (min 1.00)
+[PASS] hole (23,24.5) vs bolt (-2,-48) = 73.74 mm (min 1.00)
+[PASS] hole (81,-24.5) vs bolt (-2,-48) = 83.31 mm (min 1.00)
+[PASS] hole (81,24.5) vs bolt (-2,-48) = 107.26 mm (min 1.00)
+[PASS] hole (23,-24.5) vs bolt (-2,48) = 73.74 mm (min 1.00)
+[PASS] hole (23,24.5) vs bolt (-2,48) = 31.36 mm (min 1.00)
+[PASS] hole (81,-24.5) vs bolt (-2,48) = 107.26 mm (min 1.00)
+[PASS] hole (81,24.5) vs bolt (-2,48) = 83.31 mm (min 1.00)
+[PASS] hole (23,-24.5) vs bolt (101.5,-45.7) = 78.36 mm (min 1.00)
+[PASS] hole (23,24.5) vs bolt (101.5,-45.7) = 102.36 mm (min 1.00)
+[PASS] hole (81,-24.5) vs bolt (101.5,-45.7) = 26.54 mm (min 1.00)
+[PASS] hole (81,24.5) vs bolt (101.5,-45.7) = 70.18 mm (min 1.00)
+[PASS] hole (23,-24.5) vs bolt (101.5,45.7) = 102.36 mm (min 1.00)
+[PASS] hole (23,24.5) vs bolt (101.5,45.7) = 78.36 mm (min 1.00)
+[PASS] hole (81,-24.5) vs bolt (101.5,45.7) = 70.18 mm (min 1.00)
+[PASS] hole (81,24.5) vs bolt (101.5,45.7) = 26.54 mm (min 1.00)
+[PASS] hole (23,-24.5) vs bolt (4,-55.5) = 33.41 mm (min 1.00)
+[PASS] hole (23,24.5) vs bolt (4,-55.5) = 79.28 mm (min 1.00)
+[PASS] hole (81,-24.5) vs bolt (4,-55.5) = 80.06 mm (min 1.00)
+[PASS] hole (81,24.5) vs bolt (4,-55.5) = 108.09 mm (min 1.00)
+[PASS] hole (23,-24.5) vs bolt (4,55.5) = 79.28 mm (min 1.00)
+[PASS] hole (23,24.5) vs bolt (4,55.5) = 33.41 mm (min 1.00)
+[PASS] hole (81,-24.5) vs bolt (4,55.5) = 108.09 mm (min 1.00)
+[PASS] hole (81,24.5) vs bolt (4,55.5) = 80.06 mm (min 1.00)
+[PASS] hole (23,-24.5) vs bolt (95,-55.5) = 75.44 mm (min 1.00)
+[PASS] hole (23,24.5) vs bolt (95,-55.5) = 104.68 mm (min 1.00)
+[PASS] hole (81,-24.5) vs bolt (95,-55.5) = 31.06 mm (min 1.00)
+[PASS] hole (81,24.5) vs bolt (95,-55.5) = 78.27 mm (min 1.00)
+[PASS] hole (23,-24.5) vs bolt (95,55.5) = 104.68 mm (min 1.00)
+[PASS] hole (23,24.5) vs bolt (95,55.5) = 75.44 mm (min 1.00)
+[PASS] hole (81,-24.5) vs bolt (95,55.5) = 78.27 mm (min 1.00)
+[PASS] hole (81,24.5) vs bolt (95,55.5) = 31.06 mm (min 1.00)
+[PASS] pi2 nut Z gap over LMD heatsink top = 2.50 mm (min 2.00)
+[PASS] pi2 nut (23,-24.5) plan vs LMD heatsink = 70.49 mm (min 1.00)
+[PASS] pi2 nut (23,-24.5) plan vs LMD heatsink = 27.53 mm (min 1.00)
+[PASS] pi2 nut (23,24.5) plan vs LMD heatsink = 27.53 mm (min 1.00)
+[PASS] pi2 nut (23,24.5) plan vs LMD heatsink = 70.49 mm (min 1.00)
+[PASS] pi2 nut (81,-24.5) plan vs LMD heatsink = 67.12 mm (min 1.00)
+[PASS] pi2 nut (81,-24.5) plan vs LMD heatsink = 18.14 mm (min 1.00)
+[PASS] pi2 nut (81,24.5) plan vs LMD heatsink = 18.14 mm (min 1.00)
+[PASS] pi2 nut (81,24.5) plan vs LMD heatsink = 67.12 mm (min 1.00)
+[PASS] pi2 tallest (USB stack) vs crown floor = 14.40 mm (min 2.50)
+[PASS] wifi dongle vs cam-mount base top = 2.00 mm (min 1.00)
+[PASS] wifi dongle vs cam-mount wall X132.5 = 19.00 mm (min 1.00)
+[PASS] pi2 PCB vs roof pillar Y = 23.50 mm (min 1.00)
+[PASS] pi2 PCB east edge vs CAM_FFC_SLOT = 7.75 mm (min 1.00)
+
+78/78 checks passed
+ALL CHECKS, EXPORTS SUCCEEDED
