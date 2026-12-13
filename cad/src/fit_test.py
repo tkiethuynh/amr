@@ -9,21 +9,21 @@ parts, then feed measurements back to adjust the design.
 Every dimension below is taken from cad/src/params.py -- nothing is
 hard-coded twice. Run inside Docker (amr-build123d-mcp:latest):
   docker run --rm -u 1001:1001 -e HOME=/tmp \\
-    -v /home/ubuntu/ws:/home/ubuntu/ws -w /home/ubuntu/ws/amr \\
+    -v /home/ubuntu/ws:/home/ubuntu/ws -w /home/ubuntu/ws/amr-nano-opt \\
     --entrypoint python3 amr-build123d-mcp:latest \\
     -u cad/src/fit_test.py
 
 Outputs (all uncommitted, test-only):
   cad/stl/fit_test/fit_test_<name>.stl   one STL per piece (for validation)
-  cad/3mf/fit_test_plate.3mf             ONE plain 3MF, all 11 pieces on one
+  cad/3mf/fit_test_plate.3mf             ONE plain 3MF, all 9 pieces on one
                                          180x180 mm plate (geometry only --
                                          the core 3MF spec carries no slicer
                                          settings)
   cad/3mf/fit_test_plate_bambu.3mf       ONE Bambu Studio project 3MF: same
                                          plate + Metadata/project_settings.config
                                          with the PETG R3D settings preset
-                                         plus per-object 4 mm outer brims on
-                                         fit_test_stack & fit_test_spacer.
+                                         (no brim: all 9 pieces are flat,
+                                         max Z 11.0 mm -- see docs/FIT_TEST.md).
                                          Uses Bambu Studio 2.x key names
                                          (wall_loops, top_shell_layers,
                                          bottom_shell_layers) with an expanded
@@ -33,10 +33,14 @@ Outputs (all uncommitted, test-only):
                                          config it still loads the geometry --
                                          apply the settings from docs/FIT_TEST.md.
 
+History: the plate was 11 pieces; #8 fit_test_stack and #10
+fit_test_spacer were removed in the OPT-A round-3 fix (both tall pieces;
+see docs/FIT_TEST.md), leaving the 9 pieces built by build_fit_test_parts().
+
 Print settings (docs/FIT_TEST.md): PETG R3D, single colour, 0.20 mm layer
 (0.20 mm initial layer), 10% gyroid infill, 2 wall loops, Arachne wall
-generator, 4 top / 4 bottom shell layers, no support, outer_only 4 mm brim on
-fit_test_stack and fit_test_spacer, nozzle 250 C, bed 70 C (Bambu Generic
+generator, 4 top / 4 bottom shell layers, no support, no brim, nozzle
+250 C, bed 70 C (Bambu Generic
 PETG @BBL A1M baseline is 255 C / 70 C; 250 C is the top of the 240-250 C
 range for R3D PETG - if your spool states a different range, follow the spool).
 """
@@ -64,10 +68,11 @@ THREEMF_DIR = CAD_DIR / "3mf"
 PETG_DENSITY_G_CM3 = 1.27  # Generic PETG density (Bambu profile value)
 
 # --- plate layout: (name, min-corner x, min-corner y), 180x180 mm bed -------
-# 11 pieces placed by bounding-box min corner; minimum inter-piece gap 3.0 mm
-# and >= 5.5 mm clearance around fit_test_stack & fit_test_spacer so their 4 mm
-# outer brims never collide with neighbours. Plate spans X 3.5..176.5, Y 3.5..176.0
-# (173.0 x 172.5 mm); 2 mm skirt stays inside 180 x 180 mm.
+# 9 pieces placed by bounding-box min corner; minimum inter-piece gap 3.0 mm.
+# (Was 11 pieces; fit_test_stack & fit_test_spacer were removed from the
+# plate in the OPT-A round-3 fix -- no live piece needs a brim.)
+# Plate spans X 3.5..176.5, Y 3.5..176.0 (173.0 x 172.5 mm); 2 mm skirt
+# stays inside 180 x 180 mm.
 PLATE_LAYOUT: dict[str, tuple[float, float]] = {
     "fit_test_lidar_legs": (3.5, 3.5),
     "fit_test_bucks": (3.5, 80.5),
@@ -85,7 +90,7 @@ def make_fit_test_stc_tray() -> b3d.Part:
     """STC-A0317-R01 tray pocket, exact copy of the crown tray geometry.
 
     Pocket inner 40.0 x 21.2 mm (STC board caliper-measured 38.0 x 20.0 mm ->
-    1.0 mm/end, 0.6 mm/side), wall 1.8 mm, wall height 4.5 mm on a 3.0 mm
+    1.0 mm/end, 0.6 mm/side), wall 1.8 mm, wall height 4.5 mm on a 2.5 mm
     floor, 4x standoff rails 13.5 x 2.0 x 1.5 mm. Blind round 5, minor m3:
     the wall was lowered 5.0 -> 4.5 mm so the wall top sits 1.0 mm below
     the LiDAR bottom PCB (was 0.5 mm); still 1.4 mm above the STC PCB top,
@@ -96,7 +101,7 @@ def make_fit_test_stc_tray() -> b3d.Part:
     (0, +/-11.7)); floor widened to 30.0 mm in Y so the slots fit (blind
     round 4: at 28.0 mm the slots sat 1.2 mm from the floor edge; at
     30.0 mm the margin is 2.2 mm).
-    Overall 43.6 x 30.0 x 7.5 mm.
+    Overall 43.6 x 30.0 x 7.0 mm.
     """
     outer_x = p.STC_TRAY_INNER_X + 2.0 * p.STC_TRAY_WALL_T  # 43.6
     outer_y = p.STC_TRAY_INNER_Y + 2.0 * p.STC_TRAY_WALL_T  # 24.8
@@ -108,7 +113,7 @@ def make_fit_test_stc_tray() -> b3d.Part:
     # 30.0 mm leaves 2.2 mm.
     floor_y = 30.0
     with b3d.BuildPart() as bp:
-        # 1. 3.0 mm floor, with the 2x zip-tie slots cut through it
+        # 1. 2.5 mm floor, with the 2x zip-tie slots cut through it
         with b3d.BuildSketch():
             b3d.Rectangle(outer_x, floor_y)
             for sy in (-11.7, 11.7):
@@ -135,7 +140,7 @@ def make_fit_test_stc_tray() -> b3d.Part:
 def make_fit_test_bucks() -> b3d.Part:
     """XH-M249 (Buck #1) + VOKTTA LM2596S (Buck #2) true 4-sided 3.5 mm rails & crosswise ties.
 
-    74.0 x 62.0 mm coupon on a flat 3.0 mm floor (overall height 6.5 mm incl. 3.5 mm rails):
+    74.0 x 62.0 mm coupon on a flat 2.0 mm floor (overall height 5.5 mm incl. 3.5 mm rails):
       - Buck #1 (XH-M249, centered at (0.0, +12.0)): exact 4-sided 3.5 mm drop-in locator rails
         + 2x crosswise zip-tie slots (4.5 x 2.2 mm) at (-22.5, -4.10) & (-22.5, +28.10),
         matching X = 30.0 mm on exo_lower_tub.
@@ -207,7 +212,7 @@ def make_fit_test_m3_insert() -> b3d.Part:
     pocket faces DOWN (insert pressed in from the underside of the tub/deck);
     the fit is identical, only flipped.
     Insert: brass M3 heat-set, OD 4.2 x 8.0 mm (STACK_INSERT_OD/LEN),
-    press-fit pocket dia 4.0 mm. Bolt: M3 x 45 lower / M3 x 40 upper.
+    press-fit pocket dia 4.0 mm. Bolt: M3 x 45 lower / M3 x 35 upper.
     Seating depth (blind round 8): the pocket is 8.0 mm deep for an
     8.0 mm insert - press the insert ALL the way in until it bottoms
     on the pocket floor (the dia-4.0 to dia-3.2 step at the base), so the
@@ -343,74 +348,6 @@ def make_fit_test_lmd() -> b3d.Part:
     return bp.part
 
 
-def make_fit_test_stack() -> b3d.Part:
-    """Stack-bolt engagement at the real 46.0 / 41.5 mm TOTAL heights (partially-threaded bolt safe).
-
-    One 26 x 12 x 3.0 mm connecting base flange carrying both real stack pillars
-    whose TOTAL heights FROM Z = 0 (INCLUDING the 3.0 mm base) match the exact
-    real clamped stacks:
-      - Lower tower (9x9 mm): 46.0 mm total (Z = 0..46.0; 38.0 mm dia-3.2 clearance bore
-        + 8.0 mm dia-4.0 brass-insert pocket at Z = 38.0..46.0)
-      - Upper tower (8x8 mm): 41.5 mm total (Z = 0..41.5; 33.5 mm dia-3.2 clearance bore
-        + 8.0 mm dia-4.0 brass-insert pocket at Z = 33.5..41.5)
-    Pocket-up for support-free printing. Press each 8.0 mm brass M3 insert flush into
-    its top pocket, then drive standard partially-threaded ISO 4762 M3 x 45 (lower)
-    and M3 x 40 (upper) bolts UPWARD from the BOTTOM (Z = 0) through the clearance bore
-    into the far-end insert — 1:1 reproduction of the real exo-cage joint!
-    Expected caliper depth from tower top face to bolt tip:
-      - Lower (M3 x 45 in 46.0 mm): 1.0 mm recessed inside insert (7.0 mm engagement)
-      - Upper (M3 x 40 in 41.5 mm): 1.5 mm recessed inside insert (6.5 mm engagement)
-    """
-    with b3d.BuildPart() as bp:
-        # 1. Connecting base flange 26 x 12 x 3.0 mm (Z = 0..3.0, PART of the 46.0 / 41.5 mm stack)
-        with b3d.BuildSketch():
-            b3d.Rectangle(26.0, 12.0)
-            for cx in (-7.0, 7.5):
-                with b3d.Locations((cx, 0.0)):
-                    b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
-        b3d.extrude(amount=3.0)
-        # 2. Z = 3.0..33.5: both towers with dia-3.2 mm clearance bores
-        with b3d.BuildSketch(b3d.Plane.XY.offset(3.0)):
-            with b3d.Locations((-7.0, 0.0)):
-                b3d.Rectangle(9.0, 9.0)
-            with b3d.Locations((7.5, 0.0)):
-                b3d.Rectangle(8.0, 8.0)
-            for cx in (-7.0, 7.5):
-                with b3d.Locations((cx, 0.0)):
-                    b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
-        b3d.extrude(amount=30.5)
-        # 3. Z = 33.5..38.0: upper tower enters its 8.0 mm dia-4.0 pocket (ends Z=41.5);
-        # lower tower continues its dia-3.2 clearance bore up to Z=38.0.
-        with b3d.BuildSketch(b3d.Plane.XY.offset(33.5)):
-            with b3d.Locations((-7.0, 0.0)):
-                b3d.Rectangle(9.0, 9.0)
-            with b3d.Locations((7.5, 0.0)):
-                b3d.Rectangle(8.0, 8.0)
-            with b3d.Locations((-7.0, 0.0)):
-                b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
-            with b3d.Locations((7.5, 0.0)):
-                b3d.Circle(radius=p.STACK_INSERT_BORE_D / 2.0, mode=b3d.Mode.SUBTRACT)
-        b3d.extrude(amount=4.5)
-        # 4. Z = 38.0..41.5: both towers in their dia-4.0 pockets (upper ends at Z = 41.5)
-        with b3d.BuildSketch(b3d.Plane.XY.offset(38.0)):
-            with b3d.Locations((-7.0, 0.0)):
-                b3d.Rectangle(9.0, 9.0)
-            with b3d.Locations((7.5, 0.0)):
-                b3d.Rectangle(8.0, 8.0)
-            for cx in (-7.0, 7.5):
-                with b3d.Locations((cx, 0.0)):
-                    b3d.Circle(radius=p.STACK_INSERT_BORE_D / 2.0, mode=b3d.Mode.SUBTRACT)
-        b3d.extrude(amount=3.5)
-        # 5. Z = 41.5..46.0: lower tower only, dia-4.0 pocket to top (46.0 mm total)
-        with b3d.BuildSketch(b3d.Plane.XY.offset(41.5)):
-            with b3d.Locations((-7.0, 0.0)):
-                b3d.Rectangle(9.0, 9.0)
-            with b3d.Locations((-7.0, 0.0)):
-                b3d.Circle(radius=p.STACK_INSERT_BORE_D / 2.0, mode=b3d.Mode.SUBTRACT)
-        b3d.extrude(amount=4.5)
-    return bp.part
-
-
 def make_fit_test_gear() -> b3d.Part:
     """Gear-mesh centre-distance gauge: 54T/12T at the measured 16.6 mm centre.
 
@@ -448,32 +385,6 @@ def make_fit_test_gear() -> b3d.Part:
                 with b3d.Locations((cx, 0.0)):
                     b3d.Circle(radius=dia / 2.0, mode=b3d.Mode.SUBTRACT)
         b3d.extrude(amount=3.0)
-    return bp.part
-
-
-def make_fit_test_spacer() -> b3d.Part:
-    """Rear-spacer print check: 10 mm section of the 30 mm rounded-stadium spacer column.
-
-    Base 20 x 12 x 3.0 mm, 6.0 x 9.0 x 1.0 mm pad on top, 6.0 x 8.0 mm (R = 2.8)
-    stadium column section 10.0 mm tall on the pad (2.4 mm Y-walls), dia-3.2
-    bore through all (14.0 mm). Overall 20 x 12 x 14.0 mm.
-    """
-    with b3d.BuildPart() as bp:
-        # 1. Base 20 x 12 x 3.0 mm with the dia-3.2 mm exit hole
-        with b3d.BuildSketch():
-            b3d.Rectangle(20.0, 12.0)
-            b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
-        b3d.extrude(amount=3.0)
-        # 2. 6.0 x 9.0 x 1.0 mm pad on the base, bore continues
-        with b3d.BuildSketch(b3d.Plane.XY.offset(3.0)):
-            b3d.Rectangle(p.EXO_REAR_SPACER_PAD_X, p.EXO_REAR_SPACER_PAD_Y)
-            b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
-        b3d.extrude(amount=p.EXO_REAR_SPACER_PAD_H)
-        # 3. 6.0 x 8.0 mm stadium column section 10.0 mm tall on the pad, bore continues
-        with b3d.BuildSketch(b3d.Plane.XY.offset(3.0 + p.EXO_REAR_SPACER_PAD_H)):
-            b3d.RectangleRounded(p.EXO_REAR_SPACER_D, p.EXO_REAR_SPACER_COL_Y, p.EXO_REAR_SPACER_COL_R)
-            b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
-        b3d.extrude(amount=10.0)
     return bp.part
 
 
@@ -696,20 +607,18 @@ PROJECT_SETTINGS: dict = {
 
 
 def _model_settings_xml(names: list[str]) -> str:
+    # No per-object brim metadata: no live piece needs a brim (all 9 are
+    # flat, max Z 11.0 mm; project_settings already say no_brim -- see
+    # docs/FIT_TEST.md). The old brim_parts set named fit_test_stack &
+    # fit_test_spacer, both removed from the plate in the OPT-A round-3
+    # fix; it was consulted only here, per live name, so it never fired
+    # for a live part and removing it changes no generated 3MF.
     objs = ""
-    brim_parts = {"fit_test_stack", "fit_test_spacer"}
     for i, name in enumerate(names, start=1):
-        brim_meta = (
-            '      <metadata key="brim_type" value="outer_only"/>\n'
-            '      <metadata key="brim_width" value="4"/>\n'
-            if name in brim_parts
-            else ""
-        )
         objs += (
             f'    <object id="{i}">\n'
             f'      <metadata key="name" value="{name}"/>\n'
             '      <metadata key="extruder" value="1"/>\n'
-            + brim_meta
             + f'      <part id="{i}" subtype="normal_part">\n'
             f'        <metadata key="name" value="{name}"/>\n'
             '        <metadata key="extruder" value="1"/>\n'
@@ -737,7 +646,7 @@ def _slice_info_xml() -> str:
 
 
 def _write_plain_3mf(path: Path, meshes: dict[str, tuple[list, list]]) -> None:
-    """Standard core 3MF: 11 objects inline in 3dmodel.model, one plate."""
+    """Standard core 3MF: 9 objects inline in 3dmodel.model, one plate."""
     names = list(meshes)
     objs = "".join(
         _mesh_xml(i + 1, *meshes[n]) for i, n in enumerate(names)
@@ -832,8 +741,8 @@ def main() -> int:
         bb = part.bounding_box()
         if abs(bb.min.Z) > 1e-4:
             raise AssertionError(f"{name} bottom Z = {bb.min.Z:.3f} != 0.0")
-        # Blind round 5: the Jetson piece needs 102 mm in one axis and the
-        # stack towers are 47 mm tall; the per-piece budget is 110x110x50.
+        # Blind round 5: the Jetson piece needs 102 mm in one axis;
+        # the per-piece budget is 110x110x50.
         if bb.size.X > 110.0 or bb.size.Y > 110.0 or bb.size.Z > 50.0:
             raise AssertionError(f"{name} exceeds 110x110x50 mm test budget: {bb.size}")
         stl_path = STL_DIR / f"{name}.stl"

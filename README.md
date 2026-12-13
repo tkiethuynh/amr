@@ -2,18 +2,18 @@
 
 > **URDF v3 cleanup synchronized:** `urdf/` (`amr_description`) matches the v3 Cleanup Sculpted Exo-Cage CAD (`0.00 mm` frame drift across `laser_frame`, `camera_link`, and `imu_link`), includes the 6 v3 STL meshes, and supports `camera_mode:=pi_cam_v2|realsense_d435i`. See [`urdf/README.md`](urdf/README.md).
 
-Ackermann-steering Autonomous Mobile Robot built with an NVIDIA Jetson Nano 2GB, SLAMTEC RPLIDAR A1M8-R5, dual rear drive motors with Hall encoders, and dual TI `LMD18200` (`LM18200`) H-bridge motor drivers inside a **v3 Cleanup Sculpted Open Exo-Cage (`195.5 mm` total height)**.
+Ackermann-steering Autonomous Mobile Robot built with an NVIDIA Jetson Nano 2GB, SLAMTEC RPLIDAR A1M8-R5, dual rear drive motors with Hall encoders, and dual TI `LMD18200` (`LM18200`) H-bridge motor drivers inside a **v3 Cleanup Sculpted Open Exo-Cage (`193.0 mm` total height)**.
 
 ## Hardware Stack
 
 | Subsystem | Component | Key Specs |
 | :--- | :--- | :--- |
-| **Compute** | NVIDIA Jetson Nano 2GB Developer Kit | `5V⎓3A` USB-C, 40-pin `3.3V` GPIO/I2C/UART, MIPI-CSI2 (`J5`), `exo_upper_deck` (`Z = 99.0–137.5 mm`) |
-| **Wi-Fi** | TP-Link Archer T2U Plus AC600 | Dual-band `2.4/5 GHz` USB 2.0 (`Realtek RTL8821AU`, `57.8 × 18.0 × 173.4 mm`), plugged directly into Jetson `J10` upper USB 2.0 with `5 dBi` whip vertical (hinge `12.5 mm` behind `exo_lidar_crown`, `10.0 mm` inside rear tires; body rear `7.0 mm` behind crown; tip `Z = 285.4 mm`, `~6.4°` rear LiDAR shadow) |
+| **Compute** | NVIDIA Jetson Nano 2GB Developer Kit | `5V⎓3A` USB-C, 40-pin `3.3V` GPIO/I2C/UART, MIPI-CSI2 (`J5`), `exo_upper_deck` (`Z = 99.0–135.5 mm`) |
+| **Wi-Fi** | TP-Link Archer T2U Plus AC600 | Dual-band `2.4/5 GHz` USB 2.0 (`Realtek RTL8821AU`, `57.8 × 18.0 × 173.4 mm`), plugged directly into Jetson `J10` upper USB 2.0 with `5 dBi` whip vertical (hinge `12.5 mm` behind `exo_lidar_crown`, `10.0 mm` inside rear tires; body rear `7.0 mm` behind crown; tip `Z = 284.4 mm`, `~6.4°` rear LiDAR shadow) |
 | **Low-Level MCU** | Raspberry Pi Pico (`RP2040`) | `20 kHz` motor PWM, `50 Hz` servo PWM, `2×` encoder ISRs, USB-CDC to Jetson (`exo_lower_tub`, top-accessible behind compact `exo_upper_deck`) |
 | **IMU** | MPU9250 (`I2C0`) | 9-axis accel/gyro/mag on Pico `GP16`/`GP17` (`100–200 Hz`, `exo_lower_tub` at `(75.75, −14.5)`, south of centreline) |
-| **Camera** | Raspberry Pi Camera V2 (`IMX219`) / future RealSense `D435i` | Modular forward camera bay on `exo_upper_deck` (`camera_v2_mount.stl` today → `realsense_d435i_mount.stl` later, `57.64–62.50 mm` below LiDAR scan) |
-| **LiDAR** | SLAMTEC RPLIDAR A1 (`A1M8-R5`) + `STC-A0317-R01` | Open-frame `96.74 × 70.28 × 55.0 mm` teardrop (`Ø70 mm` dual-window turret, belt-drive silver motor, `RoboPeak` bottom PCB + downward `7-pin` header) on `4×` `25.0 mm` hex standoffs atop insulating `exo_lidar_crown` (`scan Z = 189.5 mm`, turret top `Z = 195.5 mm`); **`STC-A0317-R01`** (`38.0 × 20.0 mm` `CP2102` PCB — length caliper-measured by Liam 2026-11-30) cradled at `(13.0, +39.2)` |
+| **Camera** | Raspberry Pi Camera V2 (`IMX219`) / future RealSense `D435i` | Modular forward camera bay on `exo_upper_deck` (`camera_v2_mount.stl` today → `realsense_d435i_mount.stl` later, `55.14–60.00 mm` below LiDAR scan) |
+| **LiDAR** | SLAMTEC RPLIDAR A1 (`A1M8-R5`) + `STC-A0317-R01` | Open-frame `96.74 × 70.28 × 55.0 mm` teardrop (`Ø70 mm` dual-window turret, belt-drive silver motor, `RoboPeak` bottom PCB + downward `7-pin` header) on `4×` `25.0 mm` hex standoffs atop insulating `exo_lidar_crown` (`scan Z = 187.0 mm`, turret top `Z = 193.0 mm`); **`STC-A0317-R01`** (`38.0 × 20.0 mm` `CP2102` PCB — length caliper-measured by Liam 2026-11-30) cradled at `(13.0, +39.2)` |
 | **Motor Drivers (×2)** | `LM18200` / `TI LMD18200T` Black QSK3786 PCB Modules | `55.6 × 35.4 mm` PCB (caliper-measured 2026-12-01) with 5-pin `2.54 mm` IN header (`+5V/GND/DIR/BRAKE/PWM`) & 4-pin `5.08 mm` OUT screw terminal & **`30.4 mm`** 7-fin heatsink (`12–55V`, `3A` cont. / `6A` peak, mounted on `exo_lower_tub` `45°` diagonal M3 slots) |
 | **Drive Motors (×2)** | `RS365` DC Geared Motors + Hall Encoders (`NO. 5`) | `6–14.4V`, `1:4.5` gearbox (`54T` `NO. 7`), `24 CPR` single-channel Hall (`108/wheel rev`, `PA2.0-6P` cable, needs external pull-up `NO. 33`) |
 | **Steering** | Front Ackermann `MG996R` Servo (`NO. 11`) | `4.5–6V`, `500–800mA`, `10 kg/cm`, horizontal on `NO. 13` L-brackets on flat `2 mm` metal base (`NO. 1`), upward horn (`NO. 12`), `NO. 14` sector arms on `NO. 22` standoffs |

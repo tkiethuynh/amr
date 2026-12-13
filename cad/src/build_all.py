@@ -275,7 +275,10 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         lmd_bb = elec["lmd_left"].bounding_box()
 
         _assert_dist_at_least(f"{mode}: LM18200 top below exo_upper_deck", p.EXO_UPPER_Z_BOT - lmd_bb.max.Z, 1.0)
-        _assert_dist_at_least(f"{mode}: Jetson top below exo_lidar_crown", p.EXO_CROWN_Z_BOT - jetson_bb.max.Z, 2.5)
+        # OPT-A (spec §2.4): crown gap 3.0 -> 2.0 mm (heatsink top 133.5,
+        # crown bot 135.5). PROVISIONAL — thermal: Jetson temp under SLAM
+        # load must be checked before print; if hot, revert to 3.0.
+        _assert_dist_at_least(f"{mode}: Jetson top below exo_lidar_crown", p.EXO_CROWN_Z_BOT - jetson_bb.max.Z, 2.0)
         _assert_dist_at_least(
             f"{mode}: Camera below LiDAR scan plane ({p.LIDAR_SCAN_Z:.1f})", p.LIDAR_SCAN_Z - cam_bb.max.Z, 30.0
         )
@@ -300,7 +303,7 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
             p.LIDAR_SCAN_Z - stc_bb.max.Z,
             35.0,
         )
-        if lidar_bb.max.Z > p.LIDAR_TOP_Z + 1e-6:  # 1e-6 tolerance: bbox max is 195.50 mm to float precision
+        if lidar_bb.max.Z > p.LIDAR_TOP_Z + 1e-6:  # 1e-6 tolerance: bbox max is 193.00 mm to float precision
             raise AssertionError(f"{mode}: Overall turret top Z = {lidar_bb.max.Z:.2f} mm > {p.LIDAR_TOP_Z:.1f} mm")
 
     # C5 (audit): RPLIDAR legs must not intersect the bottom PCB - the two are
@@ -380,6 +383,18 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         f"2x MF stud tips Z = {_no23_stud_tip_z:.1f} mm; "
         f"4x FF M3 x 8 socket-head bottoms Z = {_no23_ff_screw_bot_z:.1f} mm (lowest point; ground clearance elsewhere 19.0 mm)"
     )
+    # OPT-A upper-stack bolt check (spec §2.4): M3 x 35, head on crown top,
+    # tip must engage >= 4.0 mm in the roof-pillar insert (Z = 99..107).
+    _upper_bolt_tip_z = p.EXO_CROWN_Z_TOP - p.STACK_BOLT_UPPER_L
+    _upper_bolt_eng = (p.EXO_UPPER_Z_BOT + p.STACK_INSERT_LEN) - _upper_bolt_tip_z
+    if abs(p.STACK_BOLT_UPPER_L - 35.0) > 1e-6 or _upper_bolt_eng < 4.0:
+        raise AssertionError(
+            f"4x upper stack bolts must be M3 x 35 with >= 4.0 mm engagement, got "
+            f"M3 x {p.STACK_BOLT_UPPER_L:.1f} ({_upper_bolt_eng:.1f} mm engagement, tip Z = {_upper_bolt_tip_z:.1f})"
+        )
+    print(
+        f"  [OK] 4x upper stack bolts M3 x 35 ({_upper_bolt_eng:.1f} mm engagement, tip Z = {_upper_bolt_tip_z:.1f} mm)"
+    )
 
     print("\n=== 3. Checking wall margins (default >= 2.20 mm, per-entry tripwires in MARGIN_MIN_OVERRIDES) ===")
     sw_cx, sw_cy = p.SW_ETEN_CENTER
@@ -422,6 +437,29 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
     # (head circle -> +Y rear-leg circle). The STC PCB corner (32.0, 29.2)
     # is 0.39 mm from it in plan; the JST near corner (31.05, 33.33) 4.62 mm.
     _stc_hull_seg = _hull_tangent_segment((p.LIDAR_CX, 0.0), 34.7, p.LIDAR_RISER_HOLES[3], 4.2)
+    # OPT-A LiDAR leg-stud guard (spec §3): the leg studs (dia 2.5 mm,
+    # bottoms at LIDAR_BASE_Z - LIDAR_LEG_STUD_L = 133.0) sit 0.5 mm BELOW
+    # the Jetson heatsink top plane (133.5) — the old guard assumed studs
+    # above the plane. Redefined as plan+Z, like the STC corner rule
+    # below: the studs are plan-clear of the heatsink (min 6.75 mm at the
+    # (86, +/-28) legs), so the true 3D clearance is hypot(plan, 0.5).
+    # (The spec's "130.5 / 3.0 mm below" used the crown bottom as the
+    # datum; the stud hangs from the leg foot at the crown TOP, so the
+    # modelled bottom is crown_top - 5.0 = 133.0.)
+    _jetson_heatsink_bb = {
+        getattr(c, "label", ""): c for c in elec_picam["jetson_nano_2gb"].children
+    }["jetson_heatsink"].bounding_box()
+    _stud_plan_gap = min(
+        math.hypot(
+            max(_jetson_heatsink_bb.min.X - lx, 0.0, lx - _jetson_heatsink_bb.max.X),
+            max(_jetson_heatsink_bb.min.Y - ly, 0.0, ly - _jetson_heatsink_bb.max.Y),
+        )
+        - 2.5 / 2.0  # leg stud radius (electronics.make_rplidar_a1m8)
+        for lx, ly in p.LIDAR_RISER_HOLES
+    )
+    _stud_z_overlap = max(
+        0.0, _jetson_heatsink_bb.max.Z - (p.LIDAR_BASE_Z - p.LIDAR_LEG_STUD_L)
+    )
     crown_mid_y_slope_d = (
         abs(11.5 * (-13.0) - (-14.5) * (-2.0)) / math.hypot(11.5, 14.5) - p.M3_HOLE_D / 2.0
     )
@@ -494,11 +532,12 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         - (p.STC_ADAPTER_CX + p.STC_TRAY_INNER_X / 2.0 + p.STC_TRAY_WALL_T),
         "Crown_STC_outer_wall_to_X_min": (p.STC_ADAPTER_CX - p.STC_TRAY_INNER_X / 2.0 - p.STC_TRAY_WALL_T)
         - p.EXO_CROWN_X_MIN,
-        # Blind round 5, minor m3: STC tray wall top (145.0) 1.0 mm below
-        # the RPLIDAR bottom PCB (146.0 = LIDAR_BASE_Z + 5.5) - static wall
+        # Blind round 5, minor m3: STC tray wall top (142.5) 1.0 mm below
+        # the RPLIDAR bottom PCB (143.5 = LIDAR_BASE_Z + 5.5) - static wall
         # vs static PCB. Was 138.5 / 0.5 mm at the old stack height; the wall
         # was lowered 5.0 -> 4.5 mm (round 5), then the stack rose 3.0 mm
-        # (round 6): wall top 145.0, PCB 146.0, gap 1.0 mm.
+        # (round 6), then OPT-A dropped the crown 2.5 mm: wall top 142.5,
+        # PCB 143.5, gap still 1.0 mm.
         "Crown_STC_wall_to_LiDAR_PCB_Z": (p.LIDAR_BASE_Z + 5.5)
         - (p.EXO_CROWN_Z_BOT + p.EXO_CROWN_T + p.STC_TRAY_WALL_H),
         "Crown_7pin_slot_to_front_M25": (p.LIDAR_RISER_HOLES[1][0] - p.M25_HOLE_D / 2.0)
@@ -686,8 +725,8 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         "STC_cable_run_to_deck_top": p.STC_USB_RUN[4] - p.EXO_UPPER_Z_TOP,
         "STC_riser_to_RPLIDAR_bushing": (p.LIDAR_BASE_Z + p.LIDAR_LEG_H - 21.0 - 0.4) - p.STC_USB_RISER[5],
         # Blind round 4, Major 6: STC USB crown-top final leg clearances
-        # (motor-disc PCB bottom 144.9 = LIDAR_BASE_Z + LEG_H - 21.0 + 0.4;
-        # RPLIDAR bottom PCB 146.0 - see params.py LIDAR_MOTOR_CX comment
+        # (motor-disc PCB bottom 142.4 = LIDAR_BASE_Z + LEG_H - 21.0 + 0.4;
+        # RPLIDAR bottom PCB 143.5 - see params.py LIDAR_MOTOR_CX comment
         # and the 7-pin harness comment).
         "STC_crown_leg_to_motor_disc_Z": (p.LIDAR_BASE_Z + p.LIDAR_LEG_H - 21.0 + 0.4)
         - p.STC_USB_CROWN_WEST[5],
@@ -771,10 +810,10 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         # corner is only 0.39 mm from the LiDAR bottom-PCB hull in plan
         # (the old "~2.9 mm" was a wrong recomputation: it subtracted a
         # circle distance from a centre-segment distance), but the STC PCB
-        # sits 2.4 mm below the LiDAR PCB (142.0..143.6 vs 146.0..147.6),
+        # sits 2.4 mm below the LiDAR PCB (139.5..141.1 vs 143.5..145.1),
         # so the true 3D clearance is hypot(0.39, 2.4) = 2.43 mm. The
         # closest STC part that overlaps the LiDAR PCB in Z, the JST
-        # (top 147.8), is 4.62 mm clear in plan. Tray position is frozen
+        # (top 145.3), is 4.62 mm clear in plan. Tray position is frozen
         # (see params.py) - this check guards any move.
         "Crown_STC_PCB_to_LiDAR_PCB_3D": math.hypot(
             _point_to_segment(
@@ -790,6 +829,10 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
             p.STC_ADAPTER_CY - 11.75 / 2.0,
             *_stc_hull_seg,
         ),
+        # OPT-A LiDAR leg-stud to Jetson heatsink (plan+Z, spec §3 — see
+        # the computation above; default 2.20 mm floor applies).
+        "LiDAR_leg_stud_to_Jetson_heatsink_plan": _stud_plan_gap,
+        "LiDAR_leg_stud_to_Jetson_heatsink_3D": math.hypot(_stud_plan_gap, _stud_z_overlap),
     }
     MARGIN_MIN_MM = 2.20
     # Documented exceptions (not a silent lowering): Crown_STC_outer_wall_to_X_min
@@ -883,6 +926,13 @@ def verify_all_geometry() -> dict[str, b3d.Part]:
         "Fuse_zip_slot_inside_holder_X": 0.0,
         "Fuse_holder_to_wing_edge_Y": 2.0,
         "STC_adapter_to_T2U_body_Z": 1.0,
+        # OPT-A (spec §2.4): the Jetson drops 1.0 mm, so the Jetson PCB
+        # bottom is 1.6 mm over the deck-relative FFC run (was 2.6) and
+        # the T2U body bottom is 2.0 mm over the deck-relative STC cable
+        # run (was 3.0). Both are static cable-envelope clearances; the
+        # hard 0.0 mm^3 interference check is the gate.
+        "FFC_to_Jetson_PCB_bottom": 1.6,
+        "STC_cable_run_to_T2U_body_Z": 2.0,
         "Motor_wire_to_LMD_PCB": 0.5,
         "Motor_wire_to_front_pillar": 0.5,
         "Motor_wire_to_servo_top": 1.0,

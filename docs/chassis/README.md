@@ -3,7 +3,7 @@
 ## Chassis Specifications
 - **Base Plate (`NO. 1`)**: **`2.0 mm` flat stamped metal plate** with mounting holes only (flat plate, no raised steps/ribs). Calibrated against the owner's 2D CAD drawings (`124.5 mm` front datum [was `X_NO2_FRONT` — renamed in round 16 when the stock `NO. 2` plate it was calibrated from was discarded 2026-12-02; the datum value is unchanged], `72.6 mm` front nose width, `58.0 × 25.0 mm` front hole grid, `78.7 mm` mid span, `87.0 mm` `NO. 14` sector standoff span, `48.0 × 88.0 mm` rear motor bulkhead)
 - **Upper Plate (`NO. 2`) — DISCARDED 2026-12-02, history only**: Stock acrylic upper deck (`100.0 → 72.6 mm` tapered profile; replaced in AMR v3 by the custom 3D-printed `exo_lower_tub`, retaining `NO. 1` and `NO. 14` sector arms on `NO. 22` brass standoffs, held by `6×` bought `35.0 mm` M3 hex standoffs (`2×` male-female brass + `4×` female-female plastic) for `35.0 mm` effective height). The physical acrylic plate was discarded by Liam 2026-12-02 and removed from CAD; do not build or fit it.
-- **Dimensions**: `251 × 182 × 65 mm` (stock rolling chassis; `195.5 mm` overall v3 cleanup exo-cage height)
+- **Dimensions**: `251 × 182 × 65 mm` (stock rolling chassis; `193.0 mm` overall v3 cleanup exo-cage height)
 - **Weight**: `605 g`
 - **Recommended Payload**: `300 g`
 - **Turning Radius**: `350 mm`

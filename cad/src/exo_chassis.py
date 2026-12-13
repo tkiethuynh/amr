@@ -2,7 +2,7 @@
 
 All printable parts sit flat at Z = 0.0 for zero-support PETG printing on a Bambu Lab A1 mini
 (180 x 180 x 180 mm), bolt onto the stock 2.0 mm flat stamped metal base (NO. 1) without drilling steel,
-and drop overall AMR turret height from 204.0 mm to 195.5 mm (round 30: tub floor -3.0 mm on 35 mm standoffs; was 198.5 mm; blind round 6 raised the tub floor +3.0 mm for the measured motor-can clash).
+and drop overall AMR turret height from 204.0 mm to 193.0 mm (OPT-A: turret 195.5 -> 193.0, scan 189.5 -> 187.0; round 30: tub floor -3.0 mm on 35 mm standoffs; was 198.5 mm; blind round 6 raised the tub floor +3.0 mm for the measured motor-can clash).
 """
 
 from __future__ import annotations
@@ -135,6 +135,10 @@ def make_exo_lower_tub(z_offset: float = 0.0) -> b3d.Part:
             # Under-buck cooling & weight-relief windows (safe margins inside 4-sided rails)
             _subtract_slot(56.0, 8.15, 34.0, 14.0, 3.0)
             _subtract_slot(113.5, 6.0, 11.0, 20.0, 3.0)
+
+            # OPT-A extra weight-relief pockets (params.EXO_TUB_RELIEF_EXTRA).
+            for _slot in p.EXO_TUB_RELIEF_EXTRA:
+                _subtract_slot(*_slot)
 
             # Dual LM18200 / LMD18200 45-deg diagonal M3 corner slots (50..55 x 26..31 mm multi-batch fit)
             for cx, cy in (p.LMD_LEFT_CENTER, p.LMD_RIGHT_CENTER):
@@ -319,6 +323,10 @@ def make_exo_upper_deck(z_offset: float = 0.0) -> b3d.Part:
             _subtract_slot(91.0, 0.0, 10.0, 56.0, 3.0)
             _subtract_slot(119.0, 0.0, 10.0, 28.0, 3.0)
 
+            # OPT-A extra weight-relief pockets (params.EXO_UPPER_RELIEF_EXTRA).
+            for _slot in p.EXO_UPPER_RELIEF_EXTRA:
+                _subtract_slot(*_slot)
+
             # Universal forward camera bay (Pi Camera V2 today -> RealSense D435i later)
             with b3d.Locations(*p.CAM_BAY_REAR_M3, *p.CAM_BAY_FRONT_M3):
                 b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
@@ -327,7 +335,7 @@ def make_exo_upper_deck(z_offset: float = 0.0) -> b3d.Part:
             _subtract_slot(*p.CAM_FFC_SLOT)
         b3d.extrude(amount=t)
 
-        # 2. 4x Sculpted Roof Exo-Pillars (Z_local = 3.0..38.5 mm -> Z_world = 102.0..137.5 mm)
+        # 2. 4x Sculpted Roof Exo-Pillars (Z_local = 3.0..36.5 mm -> Z_world = 102.0..135.5 mm, OPT-A)
         with b3d.BuildSketch(b3d.Plane.XY.offset(t)):
             for rx, ry in p.EXO_UPPER_TO_CROWN_BOLTS:
                 with b3d.Locations((rx, ry)):
@@ -362,7 +370,7 @@ def make_exo_upper_deck(z_offset: float = 0.0) -> b3d.Part:
         # not a cone to a point - the apex lies inside the dia-3.2 bore.
         # The cone void sits entirely above the 8.0 mm insert (Z 99..107
         # world), so no modelled dimension changes and the insert fit is
-        # untouched. Pocket total depth 10.0 mm into the 35.5 mm pillar.
+        # untouched. Pocket total depth 10.0 mm into the 33.5 mm pillar (OPT-A).
         with b3d.Locations(*[(bx, by, 8.0) for bx, by in p.EXO_UPPER_TO_CROWN_BOLTS]):
             b3d.Cone(
                 bottom_radius=p.STACK_INSERT_BORE_D / 2.0,
@@ -387,7 +395,7 @@ def make_exo_lidar_crown(z_offset: float = 0.0) -> b3d.Part:
     len_x = p.EXO_CROWN_X_MAX - p.EXO_CROWN_X_MIN
     stc_cx, stc_cy = p.STC_ADAPTER_CX, p.STC_ADAPTER_CY
     with b3d.BuildPart() as bp:
-        # 1. Flat 3.0 mm solid insulating crown plate
+        # 1. Flat 2.5 mm solid insulating crown plate (OPT-A)
         with b3d.BuildSketch():
             with b3d.Locations((cx, 0.0)):
                 b3d.RectangleRounded(len_x, 2.0 * p.EXO_CROWN_HALF_Y, 4.5)
@@ -407,7 +415,7 @@ def make_exo_lidar_crown(z_offset: float = 0.0) -> b3d.Part:
             _subtract_slot(*p.LIDAR_7PIN_SLOT)
 
             # Jetson heatsink exhaust louvers directly above the heatsink (X in [40.0, 81.0],
-            # Y = +/-13.0, 8.5 mm wide -> Y in [8.75, 17.25] / [-17.25, -8.75], inside heatsink Y [-20, +20]).
+            # Y = +/-10.75, 7.5 mm wide -> Y in [7.0, 14.5] / [-14.5, -7.0], inside heatsink Y [-20, +20]).
             # Was Y = +/-45.0 mm, 20.75 mm outboard of the heatsink edge.
             for sy in (-1.0, 1.0):
                 _subtract_slot(p.EXO_CROWN_LOUVER_CX, sy * p.EXO_CROWN_LOUVER_CY, p.EXO_CROWN_LOUVER_LEN_X, p.EXO_CROWN_LOUVER_WID_Y, 2.5)
@@ -417,21 +425,25 @@ def make_exo_lidar_crown(z_offset: float = 0.0) -> b3d.Part:
                 _subtract_slot(zx, zy, 4.5, 2.2, 0.8)
 
             # Weight-relief & convection pockets (lowers top-deck CG; >= 6.0 mm from all bolts, slots, ribs & edges)
-            _subtract_slot(44.0, -38.0, 60.0, 20.0, 4.0)
+            _subtract_slot(44.0, -38.0, 68.0, 20.0, 4.0)  # OPT-A: widened 60 -> 68 (still >= 6.0 from the (86, -28) leg hole and the (4, -55.5) bolt hole; but the widening cuts the web to the (3, -35) pocket to 2.00 mm — X 8.0..10.0, the true crown minimum, see params.py)
             _subtract_slot(84.0, 42.0, 24.0, 12.0, 3.0)
             _subtract_slot(93.0, 0.0, 10.0, 40.0, 3.0)
             _subtract_slot(28.0, 0.0, 12.0, 28.0, 3.0)
             _subtract_slot(3.0, -35.0, 10.0, 22.0, 3.0)
+
+            # OPT-A extra weight-relief pockets (params.EXO_CROWN_RELIEF_EXTRA).
+            for _slot in p.EXO_CROWN_RELIEF_EXTRA:
+                _subtract_slot(*_slot)
         b3d.extrude(amount=t)
 
-        # 2. Longitudinal top stiffening ribs (Z = 3.0..5.0 mm, strictly outside A1M8-R5 & 20 mm STC cradle)
+        # 2. Longitudinal top stiffening ribs (Z = 2.5..4.5 mm, strictly outside A1M8-R5 & 20 mm STC cradle)
         with b3d.BuildSketch(b3d.Plane.XY.offset(t)):
             for sy in (-1.0, 1.0):
                 with b3d.Locations((50.0, sy * 55.5)):
                     b3d.RectangleRounded(67.0, 3.0, 1.0)
         b3d.extrude(amount=2.0)
 
-        # 3a. 4x PCB standoff rails for Slamtec STC-A0317-R01 (1.5 mm high -> Z_pcb = 138.0 mm)
+        # 3a. 4x PCB standoff rails for Slamtec STC-A0317-R01 (1.5 mm high -> Z_pcb = 139.5 mm, OPT-A; was 142.0)
         with b3d.BuildSketch(b3d.Plane.XY.offset(t)):
             for sx in (-1.0, 1.0):
                 for sy in (-1.0, 1.0):
@@ -480,8 +492,8 @@ def make_stack_fastener_refs() -> Dict[str, b3d.Shape]:
     flush with the pillar-base face); upper inserts fill the roof-pillar
     pockets (Z = 99..107, world). Bolts are not modelled as solids (no
     fastener is modelled anywhere in this repo): M3 x 45 lower (head on deck
-    top Z = 102.0, 7.0 mm engagement) and M3 x 40 upper (head on crown top
-    Z = 140.5, 6.5 mm engagement); see params.py for the full arithmetic.
+    top Z = 102.0, 7.0 mm engagement) and M3 x 35 upper (OPT-A; head on crown top
+    Z = 138.0, 4.0 mm engagement); see params.py for the full arithmetic.
     """
     refs: Dict[str, b3d.Shape] = {}
     for idx, (bx, by) in enumerate(p.EXO_LOWER_TO_UPPER_BOLTS):
@@ -694,7 +706,7 @@ def make_exo_electronics_refs(camera_mode: str = "pi_cam_v2", include_routing: b
         refs["camera_mount"] = make_realsense_d435i_mount(z_offset=l2_top)
         refs["camera"] = make_realsense_d435i(p.D435_X_BACK, l2_top)
 
-    # 4. Level-3 RPLIDAR A1M8-R5 & Slamtec STC-A0317-R01 USB adapter on flat exo_lidar_crown (Z_base = 140.5)
+    # 4. Level-3 RPLIDAR A1M8-R5 & Slamtec STC-A0317-R01 USB adapter on flat exo_lidar_crown (Z_base = 138.0)
     refs["rplidar_a1m8"] = make_rplidar_a1m8(p.LIDAR_BASE_Z)
     refs["lidar_usb_adapter"] = make_slamtec_usb_adapter(p.LIDAR_BASE_Z)
 

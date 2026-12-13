@@ -14,7 +14,7 @@ in); this procedure carries its conclusions.
 | --- | --- |
 | M2 driver | Pi Camera V2 screws (4x M2 x 10), Raspberry Pi Pico screws (4x M2 x 4) |
 | M2.5 driver | RPLIDAR leg screws (4x M2.5 x 8), Jetson Nano 2GB screws (4x M2.5 x 5) |
-| M3 driver (2.5 mm Allen key) | Stack bolts (M3 x 45 / M3 x 40 socket-head cap screws), LM18200 driver screws (8x M3 x 5, left & right), MPU9250 IMU screws (2x M3 x 5), camera-mount-to-deck bolts (4x M3 x 10), RealSense D435i rear screws (2x M3 x 5), FF standoff bottom screws (4x M3 x 8 socket-head, from below) |
+| M3 driver (2.5 mm Allen key) | Stack bolts (M3 x 45 / M3 x 35 socket-head cap screws), LM18200 driver screws (8x M3 x 5, left & right), MPU9250 IMU screws (2x M3 x 5), camera-mount-to-deck bolts (4x M3 x 10), RealSense D435i rear screws (2x M3 x 5), FF standoff bottom screws (4x M3 x 8 socket-head, from below) |
 | 2 mm Allen key | Tub anchor button-head bolts (`6× M3 × 10`, ISO 7380) |
 | 5.5 mm spanner | M3 hex nuts under NO.1 (6x: 4 rear tub through-bolts + 2 NO.23 MF standoff studs) |
 | 5.5 mm nut driver | Bought 35 mm standoffs (hex outer, 5.5 mm across-flats; hold the hex while driving the top bolts and the M3 x 8 screws from below) |
@@ -47,7 +47,7 @@ interference checks; the dia-4.0 mm pockets are cut in the printed parts.
 | Stack | Parts clamped | Bolt | Head position / tip | Thread engagement |
 | --- | --- | --- | --- | --- |
 | Lower | Tub floor 3.0 + lower pillar 40.0 + upper-deck floor 3.0 = **46.0 mm** | **M3 x 45**, qty 4 | Head on upper-deck top Z = 102.0; tip Z = 57.0 | 7.0 mm (insert Z = 56..64); tip stops 1.0 mm inside the insert above the tub bottom (`Z = 56.0`), zero protrusion below tub floor |
-| Upper | Crown floor 3.0 + roof pillar 35.5 + upper-deck floor 3.0 = **41.5 mm** | **M3 x 40**, qty 4 | Head on crown top Z = 140.5; tip Z = 100.5 | 6.5 mm (insert Z = 99..107); tip stops 1.5 mm above the insert bottom face inside the insert, no protrusion below the deck |
+| Upper | Crown floor 2.5 + roof pillar 33.5 + upper-deck floor 3.0 = **39.0 mm** | **M3 x 35**, qty 4 | Head on crown top Z = 138.0; tip Z = 103.0 | 4.0 mm (insert Z = 99..107); tip stops 4.0 mm above the insert bottom face inside the insert, no protrusion below the deck |
 
 Bolt positions: lower `(-2.0, +/-48.0)` and `(101.5, +/-45.7)`; upper
 `(4.0, +/-55.5)` and `(95.0, +/-55.5)`. Head: dia 5.5 mm, height 3.0 mm.
@@ -58,7 +58,7 @@ M3 bolt as a pusher) before the tub / deck goes on the robot.
 
 Fit-test first (`fit_test` 9-piece fast kit in `docs/FIT_TEST.md`): `fit_test_m3_insert`
 tests both pillar heat-set insert pockets (`9 × 9 mm` lower & `8 × 8 mm` roof, `Ø4.0 mm × 8.0 mm`),
-and check `M3 × 45` / `M3 × 40` bolt lengths directly with calipers.
+and check `M3 × 45` / `M3 × 35` bolt lengths directly with calipers.
 
 ## Tub anchor fasteners (`r30b` hardware-aligned 6-anchor layout, mixed on-hand stock)
 
@@ -72,9 +72,9 @@ Head + washer stand `2.15 mm` above the tub floor at all 6 anchors (head top `Z 
 
 **NO.23 stud-length gate (blind round 13, minor m4 — measure BEFORE assembly):** the `4.5 mm` male-stud length (`TUB_ANCHOR_NO23_STUD_L`, tip `Z = 16.5`) is assumed, never measured. Caliper the real stud on each of the 2 FRONT male-female brass standoffs before assembly and record it: stud length ___ mm. If it is `6 mm`, the tip reaches `Z = 15.0` — record it and check ground clearance (the FF socket-head bottoms at `16.0 mm` stay the lowest point). If it is `3 mm`, only ~`1.0 mm` of nut engagement remains — do not rely on it; use an `M3 × 8` screw from below instead (the same method as the 4 FF plastic standoffs).
 
-**`M3 × 40` / `M3 × 45` / `M3 × 10` / `M3 × 8` shopping totals (v3.1 `r30b`):**
+**`M3 × 35` / `M3 × 45` / `M3 × 10` / `M3 × 8` shopping totals (v3.1 `r30b` + OPT-A):**
 - **`M3 × 45` total = `4`** (`4` socket-head ISO 4762 lower-stack bolts — no rear through-bolts needed).
-- **`M3 × 40` total = `4`** (`4` socket-head ISO 4762 upper-stack bolts).
+- **`M3 × 35` total = `4`** (`4` socket-head ISO 4762 upper-stack bolts).
 - **`M3 × 10` total = `6`** (`6` button-head ISO 7380 tub anchor bolts passing through `0.5` washer + `3.0` tub floor into the `35.0 mm` standoff tops with `6.5 mm` engagement — do NOT use `M3 × 16`, which would bottom out in the standoff thread; do NOT substitute socket-head `M3 × 10` — the `3.0 mm` head would touch the `LM18200` PCB bottoms).
 - **`M3 × 8` total = `4`** (`4` socket-head ISO 4762 screws from below through `NO. 1` into the 4 FF plastic standoff bottoms, `6.0 mm` engagement — tighten gently, nylon threads strip easily).
 Both left and right `LM18200`s use identical `4× M3 × 3.5 mm` male-female standoffs (`M3 × 6` studs + under-floor M3 hex nuts) + `4× M3 × 5` top screws. Hold the `2×` under-`NO. 1` nuts with the `5.5 mm` spanner while tightening from above; hold each FF standoff hex with the `5.5 mm` nut driver while driving its `M3 × 8` from below. All `2` nuts + `2` studs + `4` bottom screws are modelled in the CAD (`cad/src/exo_chassis.py: make_tub_anchor_fastener_refs`) and covered by the build's interference checks.
@@ -274,15 +274,15 @@ gets trapped under a floor/deck that has to come off again.
 10. **Pre-load the crown**: RPLIDAR legs and STC-A0317-R01 adapter fitted to
     the crown. Do **not** seat the LiDAR yet — its 7-pin harness is mated at
     step 12, before seating.
-11. **Bolt the crown**: 4x **M3 x 40** through the crown floor into the
+11. **Bolt the crown**: 4x **M3 x 35** through the crown floor into the
     roof-pillar inserts.
 12. **★ LiDAR last**: with the RPLIDAR held off the crown, mate the 7-pin
     plug to its downward header **from below**, dress the cable under the
-    crown (west at Y = 26.5, Z 134.5..137.0), up through the rear crown slot
-    (6.0, 0.0), across the crown top (Z 141.0..143.5, north at `X = 37.1`) to the STC JST (check your RPLIDAR 7-pin cable is the standard `150 mm` length rather than a `100 mm` short batch), connect
+    crown (west at Y = 26.5, Z 132.5..135.0), up through the rear crown slot
+    (6.0, 0.0), across the crown top (Z 138.5..141.0, north at `X = 37.1`) to the STC JST (check your RPLIDAR 7-pin cable is the standard `150 mm` length rather than a `100 mm` short batch), connect
     it to the STC adapter, then lower the LiDAR guiding the header + plug
     through the `27.6 × 15.0 mm` 7-pin slot `(54.4, 25.0)` and seat it on its legs (4x M2.5). Finally the STC
-    USB lead to Jetson **`J9` USB 3.0** (recommended with Pico on **`J6` UART**, avoiding any unverified `≤ 6.0 mm` down-angle adapter under the T2U in `J10`), or via a Buck #1-powered hub. Seating the LiDAR first traps the harness — the plug cannot be mated once the header is inside the slot. *(Alternate if using the CAD-default `J9` Pico + `J10` lower `STC` layout:)* only use **J10 lower** if a real down-angle USB-A M/F adapter has been sourced and caliper-verified against BOTH Z limits (`housing top ≤ 111.0 mm`, `bottom ≥ 105.0 mm`; a straight plug collides with T2U above it) — run the cable west under the T2U (`Z 105..109`), then up from Z 109 through crown slot `(6.0, 0.0)` and along `STC_USB_CROWN_*` into the STC Micro-USB face (`cad/src/params.py`, `cad/src/electronics.py: make_stc_usb_adapter_cable`). In either layout, `5 V` power for the STC/LiDAR
+    USB lead to Jetson **`J9` USB 3.0** (recommended with Pico on **`J6` UART**, avoiding any unverified `≤ 6.0 mm` down-angle adapter under the T2U in `J10`), or via a Buck #1-powered hub. Seating the LiDAR first traps the harness — the plug cannot be mated once the header is inside the slot. *(Alternate if using the CAD-default `J9` Pico + `J10` lower `STC` layout:)* only use **J10 lower** if a real down-angle USB-A M/F adapter has been sourced and caliper-verified against BOTH Z limits (`housing top ≤ 110.0 mm`, `bottom ≥ 104.0 mm`; a straight plug collides with T2U above it) — run the cable west under the T2U (`Z 105..109`), then up from Z 109 through crown slot `(6.0, 0.0)` and along `STC_USB_CROWN_*` into the STC Micro-USB face (`cad/src/params.py`, `cad/src/electronics.py: make_stc_usb_adapter_cable`). In either layout, `5 V` power for the STC/LiDAR
    comes direct from Buck #1 (`VBUS` splice at the Jetson end with the Jetson-side `VBUS` conductor severed and insulated + verified zero continuity to the USB-A `VBUS` pin, or via a Buck #1-powered hub — blind round 13,
    AGY C9, see `docs/WIRING.md` §1).
    See `docs/WIRING.md`.
@@ -290,7 +290,7 @@ gets trapped under a floor/deck that has to come off again.
 ## Disassembly — common repairs
 
 Teardown depth: **none** = reachable from outside; **crown off** = remove
-4x M3 x 40 crown bolts; **deck off** = crown off + 4x M3 x 45 deck bolts;
+4x M3 x 35 crown bolts; **deck off** = crown off + 4x M3 x 45 deck bolts;
 **tub off** = deck off + tub lifted off its anchors.
 
 | Part | Remove | Teardown | Tools |

@@ -8,7 +8,7 @@ into 3 plates inside a single .3mf project file with production structural setti
   - 20% gyroid infill, no supports, PETG 250 C nozzle / 70 C bed, no brim
 
 Output:
-  cad/3mf/amr_production_a1mini_r31_35mm.3mf
+  cad/3mf/amr_production_a1mini_opt-a_35mm.3mf
     Plate 1 ("Plate 1 - Lower Tub"):         01_Lower_Tub
     Plate 2 ("Plate 2 - Upper Deck"):        02_Upper_Deck
     Plate 3 ("Plate 3 - Crown + Cam"):       03_LiDAR_Crown, 04_PiCam_V2_Mount
@@ -50,6 +50,7 @@ PROD_PROJECT_SETTINGS.update(
         "wall_loops": "3",
         "sparse_infill_density": "20%",
         "sparse_infill_pattern": "gyroid",
+        "print_settings_id": "AMR production 0.20mm PETG",
         "top_shell_layers": "4",
         "bottom_shell_layers": "4",
         "brim_type": "no_brim",
@@ -261,7 +262,7 @@ def main() -> int:
         ),
     ]
 
-    build_multiplate_3mf(THREEMF_DIR / "amr_production_a1mini_r31_35mm.3mf", plates)
+    build_multiplate_3mf(THREEMF_DIR / "amr_production_a1mini_opt-a_35mm.3mf", plates)
     print("ALL-IN-ONE MULTI-PLATE 3MF VERIFIED.")
     return 0
 

@@ -41,7 +41,7 @@ def make_camera_v2_mount(z_offset: float = 0.0) -> b3d.Part:
     base_x1 = wall_x0 + wall_t                          # 135.5 mm
     base_half_y = 28.0
     wall_half_y = p.PICAM_WALL_HALF_Y
-    wall_h = p.PICAM_PCB_Z_BOT_LOCAL + p.PICAM_PCB_H + 1.64   # 31.5 mm -> Z_world = 133.5 mm (102.0 + 31.5, < 137.5 crown)
+    wall_h = p.PICAM_PCB_Z_BOT_LOCAL + p.PICAM_PCB_H + 1.64   # 31.5 mm -> Z_world = 133.5 mm (102.0 + 31.5, < 135.5 crown)
 
     with b3d.BuildPart() as bp:
         # 1. Flat 3.0 mm base flange bolted to CAM_BAY_REAR_M3 & CAM_BAY_FRONT_M3

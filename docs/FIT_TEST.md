@@ -47,18 +47,18 @@ Nhiệt độ lấy theo profile Generic PETG của Bambu Studio (255 °C / 70 �
 có profile riêng trong Bambu Studio — nếu trên cuộn nhựa của bạn ghi nhiệt
 độ khác thì theo cuộn nhựa đó). Bàn in 70 °C dùng cho tấm PEI nhám.
 
-Ước tính nhựa: **39.0 cm³** thể tích đặc (~**43.8 g** khi in 10% gyroid + shells, ±25% — Bambu Studio sẽ hiện số gam và thời gian chính xác sau khi bấm Slice).
+Ước tính nhựa: **38.4 cm³** thể tích đặc (~**48.7 g** đặc; ~**43.6 g** khi in 10% gyroid + shells, ±25% — Bambu Studio sẽ hiện số gam và thời gian chính xác sau khi bấm Slice).
 
 ## Từng miếng test — đo cái gì, thế nào là đạt
 
 Dùng thước kẹp đo sau khi in xong. Ghi lại số đo thật và gửi lại để chỉnh
 thiết kế.
 
-### 1. Khay STC — `fit_test_stc_tray` (43.6 × 30.0 × 7.5 mm)
+### 1. Khay STC — `fit_test_stc_tray` (43.6 × 30.0 × 7.0 mm)
 
 - **Test cái gì:** mạch STC-A0317-R01 có vừa khay trên crown không.
 - **Kích thước đúng:** khay trong 40.0 × 21.2 mm, tường dày 1.8 mm, cao
-  4.5 mm, đế dày 3.0 mm, 4 thanh đỡ cao 1.5 mm, và 2 rãnh luồn dây rút
+  4.5 mm, đế dày 2.5 mm, 4 thanh đỡ cao 1.5 mm, và 2 rãnh luồn dây rút
   4.5 × 2.2 mm xuyên qua đế (đúng như trên crown thật — miếng test cũ bỏ
   sót 2 rãnh này; đế test rộng 30.0 mm để chứa vừa 2 rãnh (bản cũ 28.0 mm
   để rãnh chỉ cách mép đế 1.2 mm; 30.0 mm cho 2.2 mm).
@@ -72,11 +72,11 @@ thiết kế.
   và 0.6 mm mỗi bên. Nếu mạch không vào được hoặc lắc quá
   nhiều thì đo lại chiều dài khay và báo số đo.
 
-### 2. Khay buck — `fit_test_bucks` (74.0 × 62.0 × 6.5 mm)
+### 2. Khay buck — `fit_test_bucks` (74.0 × 62.0 × 5.5 mm)
 
 - **Test cái gì:** cả 2 mạch hạ áp (`XH-M249` và VOKTTA `LM2596S`) có lọt chuẩn vào hệ 4 vách định vị `3.5 mm` của từng mạch và luồn dây rút ngang qua eo phẳng của mạch (không đè lên đầu giắc, tụ hóa SMD hay biến trở) không.
-- **Kích thước đúng:** sàn phẳng dày `3.0 mm` đúng như sàn `exo_lower_tub`:
-  - **Buck #1 (`XH-M249`, `65.0 × 27.7 mm`):** 4 vách định vị thả thẳng cao **`3.5 mm`** (`Z = 3.0..6.5 mm`, bản sao 1:1 từ tub; lót tấm đệm silicone `2.0 mm` dưới đáy mạch) + **2 rãnh luồn dây rút ngang `4.5 × 2.2 mm`** tại `X_local = -22.5 mm` (tương ứng `X = 30.0 mm` trên tub — lùi sau cọc vít đầu ra `7.5 mm` và trước tụ lọc).
+- **Kích thước đúng:** sàn phẳng dày `2.0 mm` (nhẹ hơn sàn `3.0 mm` của `exo_lower_tub` — coupon local, chỉ 4 vách định vị là bản sao 1:1 từ tub):
+  - **Buck #1 (`XH-M249`, `65.0 × 27.7 mm`):** 4 vách định vị thả thẳng cao **`3.5 mm`** (`Z = 2.0..5.5 mm`, bản sao 1:1 từ tub; lót tấm đệm silicone `2.0 mm` dưới đáy mạch) + **2 rãnh luồn dây rút ngang `4.5 × 2.2 mm`** tại `X_local = -22.5 mm` (tương ứng `X = 30.0 mm` trên tub — lùi sau cọc vít đầu ra `7.5 mm` và trước tụ lọc).
   - **Buck #2 (VOKTTA `LM2596S`, `43.5 × 21.0 mm`):** bản sao 1:1 của **đủ 4 vách định vị cao `3.5 mm`** (cả 4 phía: tây, nam, bắc-tây/bắc-đông, và **vách đông sát mép**) xoay `-90°` trên tấm test + **1 rãnh luồn dây rút ngang `4.5 × 2.2 mm` tại `(+29.8, -5.20)` kết hợp vòng qua mép ngoài `Y = -31.0 mm`** để kiểm tra độ khít khay 4 vách và vòng dây rút (trên `exo_lower_tub` thật, dây rút ngang Buck #2 đi tại `Y = -7.2 mm` vắt qua cuộn cảm `CD127` mát gần tâm mạch qua rãnh `EXO_TUB_FRONT_SLOT` và vòng mép `X = 126.5 mm`, tránh xa IC `LM2596S` nóng, tụ hóa, biến trở `3296W` và pad hàn `IN+/IN-`).
 - **Đo:** lót tấm silicone `2.0 mm` dưới mỗi mạch, thả thẳng cả 2 mạch vào 2 bộ vách `3.5 mm`, luồn 1 dây rút ngang cho từng mạch.
 - **Đạt:** cả 2 mạch nằm khít giữa 4 vách không trượt ngang dọc, dây rút kéo mạch ép sát vào vách chặn và không chạm tụ/cuộn cảm/biến trở. Nếu lệch thì đo mạch thật và báo số đo.
@@ -89,7 +89,7 @@ thiết kế.
   khối 9.0 × 9.0 mm (trụ tầng dưới, tường 2.5 mm) VÀ khối 8.0 × 8.0 mm
   (trụ mái, tường 2.0 mm — chỗ chật nhất, miếng test cũ không test).
   Insert đồng M3: ngoài Ø4.2 mm, dài 8.0 mm. Bu lông: M3 × 45 (tầng dưới) /
-  M3 × 40 (tầng trên).
+  M3 × 35 (tầng trên).
 - **Kích thước đúng (sửa):** đế 26 × 12 mm cho viền 1.5 mm quanh khối ở
   mọi phía (bản cũ 26 × 11 mm chỉ có viền 1.0 mm theo Y nên câu "≥1.5 mm
   mọi phía" là sai — đã sửa, blind round 5 m5).

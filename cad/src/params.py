@@ -9,7 +9,7 @@ Hardware baseline (calibrated from user's NO. 1-NO. 34 kit, 2D drawings, and PCB
   - NO. 1: Stock 2.0 mm flat stamped metal lower base plate (holes only; zero steel drilling)
   - exo_lower_tub: Replaces stock acrylic NO. 2 (Z = 56..59 mm floor + 40 mm sculpted corner pillars)
   - exo_upper_deck: Compact rover compute/camera deck (Z = 99..102 mm floor + 35.5 mm roof pillars)
-  - exo_lidar_crown: Flat insulating RPLIDAR A1M8-R5 + STC-A0317-R01 bridge (Z = 137.5..140.5 mm; scan Z = 189.5 mm, top = 195.5 mm)
+  - exo_lidar_crown: Flat insulating RPLIDAR A1M8-R5 + STC-A0317-R01 bridge (Z = 135.5..138.0 mm; scan Z = 187.0 mm, top = 193.0 mm)
   - 6x bought 35.0 mm M3 hex standoffs (2x male-female brass + 4x female-female plastic, 5.5 mm A/F) under the tub (Z = 21..56 mm, round 30) — the printed exo_no23_shim_8mm spacers are deleted
   - All 6 printable PETG parts print flat at Z = 0 without supports on a Bambu Lab A1 mini (<= 180 x 180 mm)
 """
@@ -62,14 +62,19 @@ STANDOFF_HEX_R = STANDOFF_HEX_AF / math.sqrt(3.0)  # 2.71 mm circumradius
 #     rises with it, scan 185.5 / top 191.5. Round 30: tub floor -3.0 mm on
 #     35 mm standoffs, whole upper stack drops with it, scan 192.5 -> 189.5,
 #     top 198.5 -> 195.5.)
-#   Upper stack: crown floor 3.0 + roof pillar 35.5 + upper-deck floor 3.0 = 41.5 mm.
-#     Bolt M3 x 40: head on crown top Z = 140.5, tip Z = 100.5, 6.5 mm engagement
-#     in the insert (Z = 99..107); the tip stops 1.5 mm above the insert bottom
+#   Upper stack (OPT-A, amr-nano-optimized/OPTIMIZATION_SPEC.md §2.4): crown floor
+#     2.5 + roof pillar 33.5 + upper-deck floor 3.0 = 39.0 mm.
+#     Bolt M3 x 35: head on crown top Z = 138.0, tip Z = 103.0, 4.0 mm engagement
+#     in the insert (Z = 99..107); the tip stops 4.0 mm above the insert bottom
 #     face (Z = 99.0), inside the insert, with no protrusion below the deck.
+#     (Was M3 x 40 / 6.5 mm engagement at crown top 140.5; re-derived in
+#     build_all.py — the upper-bolt engagement assert guards >= 4.0 mm.)
 #   Head: dia 5.5 mm, height 3.0 mm. Head clearance on the deck top: the Jetson
 #     PCB starts at X = 18.0 (rear bolts at X = -2.0 are clear) and ends at
-#     X = 98.0 (front bolt heads reach X = 98.75, 0.75 mm clear in plan, head top
-#     Z = 105.0 is 1.0 mm below the Jetson PCB bottom Z = 106.0). 8 bolts total.
+#     X = 98.0 (front lower-bolt heads at (101.5, +/-45.7) reach X = 98.75,
+#     0.75 mm clear in plan; head top Z = 105.0 is FLUSH with the Jetson
+#     PCB-bottom plane (105.0) — the separation is plan-only, zero vertical
+#     clearance. 8 bolts total.
 #   Inserts: brass M3 heat-set, OD 4.2 mm, length 8.0 mm (Shopee M3 x 8.0 x
 #     4.2, 30 pcs - Liam's bought inserts, blind round 8; recommended printed
 #     hole dia 4.0 mm for a press fit). The modelled pocket is dia 4.0 mm and
@@ -86,7 +91,7 @@ STACK_INSERT_OD = 4.2
 STACK_INSERT_LEN = 8.0
 STACK_INSERT_BORE_D = 4.0  # counterbore dia in the printed parts (press-fit hole)
 STACK_BOLT_LOWER_L = 45.0
-STACK_BOLT_UPPER_L = 40.0
+STACK_BOLT_UPPER_L = 35.0  # OPT-A (spec §2.4)
 STACK_BOLT_HEAD_D = 5.5
 STACK_BOLT_HEAD_H = 3.0
 STACK_BOLT_TYPE = "M3 ISO 4762 socket-head cap, A2 stainless, 2.5 mm Allen key"
@@ -415,7 +420,7 @@ FUSE_ZIP_SLOTS = [(44.5, -63.0), (53.4, -63.0), (44.5, -69.0), (53.4, -69.0)]
 
 # ---------------------------------------------------------------------------
 # v3 Cleanup Exo-Cage Stack Heights (Ground = 0)
-# Total height = 195.5 mm (RPLIDAR A1M8-R5 scan plane = 189.5 mm; round 30: tub -3 mm on 35 mm standoffs)
+# Total height = 193.0 mm (RPLIDAR A1M8-R5 scan plane = 187.0 mm; OPT-A: crown -2.5 mm; round 30: tub -3 mm on 35 mm standoffs)
 # ---------------------------------------------------------------------------
 EXO_FLOOR_T = 3.0
 
@@ -440,20 +445,20 @@ EXO_REAR_SPACER_PAD_X = 6.0
 EXO_REAR_SPACER_PAD_Y = 9.0
 EXO_REAR_SPACER_PAD_H = 1.0
 
-# Level 2: exo_upper_deck (Floor Z = 99..102 mm, Pillars Z = 102..137.5 mm -> 38.5 mm print height)
+# Level 2: exo_upper_deck (Floor Z = 99..102 mm, Pillars Z = 102..135.5 mm -> 36.5 mm print height, OPT-A)
 EXO_UPPER_Z_BOT = EXO_LOWER_Z_TOP + EXO_LOWER_PILLAR_H  # 99.0 mm
 EXO_UPPER_Z_TOP = EXO_UPPER_Z_BOT + EXO_FLOOR_T         # 102.0 mm
-EXO_UPPER_PILLAR_H = 35.5                           # Clear vertical space 102..137.5 mm (Jetson top = 134.5 mm)
+EXO_UPPER_PILLAR_H = 33.5                           # OPT-A (spec §2.4): clear vertical space 102..135.5 mm (Jetson top = 133.5 mm)
 
-# Level 3: exo_lidar_crown (Solid 3.0 mm insulating bridge Z = 137.5..140.5 mm + STC cradle Z = 145.0 mm)
-EXO_CROWN_Z_BOT = EXO_UPPER_Z_TOP + EXO_UPPER_PILLAR_H  # 137.5 mm
-EXO_CROWN_T = 3.0
-EXO_CROWN_Z_TOP = EXO_CROWN_Z_BOT + EXO_CROWN_T         # 140.5 mm
+# Level 3: exo_lidar_crown (Solid 2.5 mm insulating bridge Z = 135.5..138.0 mm + STC cradle Z = 142.5 mm, OPT-A)
+EXO_CROWN_Z_BOT = EXO_UPPER_Z_TOP + EXO_UPPER_PILLAR_H  # 135.5 mm (OPT-A)
+EXO_CROWN_T = 2.5  # OPT-A (spec §2.4): 2.5 mm PETG crown; stiffness provisional — flex-test after print (spec §5.3)
+EXO_CROWN_Z_TOP = EXO_CROWN_Z_BOT + EXO_CROWN_T         # 138.0 mm
 LIDAR_BOSS_H = 0.0                                  # RPLIDAR A1M8-R5 stands directly on its 4 integral legs
-LIDAR_BASE_Z = EXO_CROWN_Z_BOT + EXO_CROWN_T + LIDAR_BOSS_H  # 140.5 mm (A1M8-R5 leg feet on flat crown top)
-LIDAR_LEG_H = 25.0                                  # 4x hex M2.5 standoffs Z = 140.5..165.5 (plat 171.0, top 195.5)
-LIDAR_SCAN_Z = LIDAR_BASE_Z + 49.0                  # 189.5 mm
-LIDAR_TOP_Z = LIDAR_BASE_Z + 55.0                   # 195.5 mm
+LIDAR_BASE_Z = EXO_CROWN_Z_BOT + EXO_CROWN_T + LIDAR_BOSS_H  # 138.0 mm (OPT-A; A1M8-R5 leg feet on flat crown top)
+LIDAR_LEG_H = 25.0                                  # 4x hex M2.5 standoffs Z = 138.0..163.0 (plat 168.5, top 193.0) — UNCHANGED by OPT-A (spec §2.3: legs already at minimum)
+LIDAR_SCAN_Z = LIDAR_BASE_Z + 49.0                  # 187.0 mm (OPT-A)
+LIDAR_TOP_Z = LIDAR_BASE_Z + 55.0                   # 193.0 mm (OPT-A)
 
 # ---------------------------------------------------------------------------
 # Level 1: exo_lower_tub Footprint, Mounting Slots & Electronics (Z_top = 59.0 mm)
@@ -695,7 +700,7 @@ M2_STUD_L = 5.0
 M2_NUT_AF = 4.0
 M2_NUT_T = 1.6
 LIDAR_LEG_TOP_SCREW_L = 8.0                    # M2.5x8: 5.5 platform + 2.5 engagement into the 25 mm leg (verify leg thread depth >= 2.5 mm)
-LIDAR_LEG_STUD_L = 5.0                         # Factory leg male M2.5 stud: 3.0 crown floor + 2.0 M2.5 nut under crown, flush. ASSUMED male-female legs (blind round 5 m4): modelled on the leg in electronics.make_rplidar_a1m8; if the real legs are female-female, use M2.5x8 screws from below the crown instead - see docs/ASSEMBLY.md. (Liam 2026-12-01: the leg screws look female-threaded, top/bottom end unconfirmed - the fit-test lidar_legs piece decides which kind the legs are.)
+LIDAR_LEG_STUD_L = 5.0                         # Factory leg male M2.5 stud: 2.5 crown floor + 2.5 below floor (0.5 past a 2.0 nut). OPT-A: stud bottoms Z = LIDAR_BASE_Z - 5.0 = 133.0, 0.5 mm BELOW the Jetson heatsink top plane (133.5) but plan-clear — guarded as plan+Z in build_all.py (OPT-A spec §3; the spec's '130.5' used the crown bottom as datum, the stud hangs from the crown top). ASSUMED male-female legs (blind round 5 m4): modelled on the leg in electronics.make_rplidar_a1m8; if the real legs are female-female, use M2.5x8 screws from below the crown instead - see docs/ASSEMBLY.md. (Liam 2026-12-01: the leg screws look female-threaded, top/bottom end unconfirmed - the fit-test lidar_legs piece decides which kind the legs are.)
 CAM_BAY_BOLT_L = 10.0                          # M3x10 + M3 hex nut under deck: 3.0 mount base + 3.0 deck floor + 2.4 nut + 1.6 protrusion
 PICAM_M2_SCREW_L = 10.0                        # M2x10 + M2 nut behind the mount wall: 1.2 PCB + 3.0 standoff + 3.0 wall + 1.6 nut + 1.2 protrusion
 
@@ -875,9 +880,9 @@ EXO_UPPER_TO_CROWN_BOLTS = [
     (95.0, 55.5),
 ]
 
-# NVIDIA Jetson Nano 2GB (P3542: 80 x 100 x 29 mm on 4 mm M2.5 standoffs -> Z = 102..134.5 mm)
+# NVIDIA Jetson Nano 2GB (P3542: 80 x 100 x 29 mm on 3 mm M2.5 standoffs -> Z = 102..133.5 mm, OPT-A)
 JETSON_X_MIN = 18.0                                 # Carrier X in [18.0, 98.0], Y in [-50.0, +50.0]
-JETSON_STANDOFF_H = 4.0
+JETSON_STANDOFF_H = 3.0  # OPT-A (spec §2.4): Jetson PCB bot 105.0, heatsink top 133.5; J2 cable clearance PROVISIONAL (spec §5.1: bench-check cable <= 2.0 mm, dressed flat)
 JETSON_SLOT_XS = [JETSON_X_MIN + 4.0, JETSON_X_MIN + 62.0]   # [22.0, 80.0]
 JETSON_SLOT_Y_MID = 43.0
 JETSON_SLOT_LEN = 9.8
@@ -899,49 +904,58 @@ EXO_UPPER_REAR_SLOT = (7.5, -8.5, 11.0, 34.0, 3.0)  # Clean cable trunk up to Je
 # Direct Plug-In TP-Link Archer T2U Plus AC600 (57.8 x 18.0 x 173.4 mm official)
 # Plugged into Jetson J10 upper USB 2.0 pointing rearward (-X) with 5 dBi antenna tilted 90 deg vertical (+Z)
 T2U_PORT_Y = 8.0                                    # J10 dual USB 2.0 centerline (J9 USB 3.0 is occupied by the Pico; D435i on J9 needs Pico on J6 UART)
-T2U_PORT_Z_OFFSET = 12.0                            # Upper J10 port center above Jetson PCB -> Z_world = 118.0 mm
+T2U_PORT_Z_OFFSET = 12.0                            # Upper J10 port center above Jetson PCB -> Z_world = 117.0 mm (OPT-A)
 T2U_PORT_GAP_X = 0.2                                # 0.2 mm B-Rep gap off J10 face (X = 18.0 mm)
 T2U_BODY_LEN_X = 34.8                               # Exposed faceted body X in [-17.0, +17.8 mm]
 T2U_BODY_WID_Y = 18.0                               # Y in [-1.0, +17.0 mm] (clear of J9 USB3 & J3 Ethernet)
-T2U_BODY_THICK_Z = 12.0                             # Z in [112.0, 124.0 mm]
+T2U_BODY_THICK_Z = 12.0                             # Z in [111.0, 123.0 mm] (OPT-A)
 T2U_HINGE_CX = JETSON_X_MIN - T2U_PORT_GAP_X - T2U_BODY_LEN_X - 5.5   # -22.5 mm (7.5 mm behind crown -10.0)
-T2U_ANT_TOTAL_H = 173.4                             # Official height from body bottom (112.0) to tip (285.4 mm)
+T2U_ANT_TOTAL_H = 173.4                             # Official height from body bottom (111.0) to tip (284.4 mm) (OPT-A)
 T2U_ANT_BASE_D = 10.0
 T2U_ANT_TIP_D = 7.6
 
 # STC USB lead: slim down-angle USB-A M/F adapter in Jetson J10 LOWER +
 # cable envelope (blind round 2, finding 4; round 13, AGY C4). A straight
-# USB-A plug in J10 lower (port centre Z ~111.0, plug top Z ~113.2)
-# collides ~1.2 mm with the T2U body (Z 112..124, X -17..17.8, Y -1..17)
+# USB-A plug in J10 lower (port centre Z ~110.0, plug top Z ~112.2)
+# collides ~1.2 mm with the T2U body (Z 111..123, X -17..17.8, Y -1..17)
 # directly above it - and a centred right-angle plug (overmold
-# Z ~107..115) collides ~3.0 mm, so NO centred plug fits: the
-# adapter housing MUST be down-offset, top Z <= 111.0 (1.0 mm below the
-# T2U body, the STC_adapter_to_T2U_body_Z margin floor) and bottom
-# Z >= 105.0 (0.5 mm above the J2 north jog, Z ..104.5). Modelled
-# housing is 7.8 (X) x 12.0 (Y) x 6.0 (Z) at Z 105..111, female socket
+# Z ~106..114) collides ~3.0 mm, so NO centred plug fits: the
+# adapter housing MUST be down-offset, top Z <= 110.0 (1.0 mm below the
+# T2U body at 111.0, the STC_adapter_to_T2U_body_Z margin floor) and bottom
+# Z >= 104.0 (resting on the J2 cable top, Z 104.0 — see J2 note below).
+# The housing drops WITH the Jetson (it plugs into J10 LOWER): modelled
+# housing is 7.8 (X) x 12.0 (Y) x 6.0 (Z) at Z 104..110, female socket
 # on the -X face; the STC cable's straight plug inserts eastward into
-# it (modelled by STC_USB_RUN, Z 105..109, 3.0 mm below the T2U body,
+# it (modelled by STC_USB_RUN, Z 105..109, 2.0 mm below the T2U body,
 # 3.0 mm above the deck top 102.0) and runs west to the deck rear slot /
-# crown cable slot, then up to the STC Micro-USB. VERIFY ON HARDWARE
-# before assembly: measure the real adapter - its housing top must be
-# <= 111.0 mm and its bottom >= 105.0 mm; a standard centred adapter
-# does NOT fit. Fallback if no slim down-angle adapter is on hand:
+# crown cable slot, then up to the STC Micro-USB. AS-FITTED HARDWARE CHECK
+# (OPT-A blind round 1, Major M1 — record before print/assembly): the
+# modelled STC adapter housing (Z 104..110) rests EXACTLY 0.0 mm on the
+# modelled J2 cable top (Z 104.0) over plan X 10..16.5, Y 2..12 — face-touch,
+# no overlap, no clearance (baseline had 0.5 mm). Measure the REAL slim
+# adapter housing height and the REAL J2 cable stack height IN PLACE, with
+# the J2 cable dressed flat on the deck as fitted, and record the as-fitted
+# gap = adapter bottom - J2 cable top: adapter housing top ___ mm, adapter
+# bottom ___ mm, J2 cable top (as fitted) ___ mm, as-fitted gap ___ mm.
+# If the gap is < 0.0 mm the J10 stack does not fit — use the J9 fallback
+# below. A standard centred adapter does NOT fit. Fallback if no slim
+# down-angle adapter is on hand:
 # move the Pico to Jetson J6 UART (already the documented D435i plan)
 # and put the STC lead on J9. The crown-top leg (blind round
 # 3, Major 6 - was "dressed by hand and NOT modelled") is NOW modelled as
 # STC_USB_CROWN_* below (electronics.make_stc_usb_adapter_cable): west
-# from the riser top at Z 141.0..143.5 (1.4 mm under the LiDAR motor-disc
+# from the riser top at Z 138.5..141.0 (1.4 mm under the LiDAR motor-disc
 # PCB, 2.5 mm under the LiDAR bottom PCB), north at X 0..3.5 (0.5 mm west
 # of the 7-pin harness rise), east jog south of the STC tray wall (0.8 mm
 # clear), rise through the tray south-wall zip-tie gap (X 9..17) to
-# Z 148.0..150.5 (0.4 mm over the LiDAR PCB top, 0.2 mm over the STC JST
+# Z 145.5..148.0 (0.4 mm over the LiDAR PCB top, 2.7 mm over the STC JST
 # top), west over the STC PCB to the tray's open west end, drop west of
 # the STC PCB (0.5 mm clear) through the open west-wall gap (Y 31.7..46.7)
 # and plug east into the Micro-USB face at X -5.55. Tuples are
 # (X0, X1, Y0, Y1, Z0, Z1).
-STC_USB_ADAPTER = (10.0, 17.8, 2.0, 14.0, EXO_UPPER_Z_TOP + 3.0, EXO_UPPER_Z_TOP + 9.0)  # Slim down-angle adapter housing at J10 lower (0.2 clear of the J10 face at X 18)
+STC_USB_ADAPTER = (10.0, 17.8, 2.0, 14.0, EXO_UPPER_Z_TOP + JETSON_STANDOFF_H - 1.0, EXO_UPPER_Z_TOP + JETSON_STANDOFF_H + 5.0)  # OPT-A: drops with the Jetson (J10 LOWER) — Z 104..110; baseline values unchanged at standoff 4.0 (105..111). Slim down-angle adapter housing at J10 lower (0.2 clear of the J10 face at X 18)
 STC_USB_RUN = (8.5, 17.8, -7.0, 6.0, EXO_UPPER_Z_TOP + 3.0, EXO_UPPER_Z_TOP + 7.0)     # Cable west under the T2U body, jogging south to the riser
-STC_USB_RISER = (8.5, 11.0, -7.0, -3.0, EXO_UPPER_Z_TOP + 7.0, EXO_CROWN_Z_BOT + 3.5)   # Up through deck rear slot (7.5, -8.5) + crown slot (6.0, 0.0).
+STC_USB_RISER = (8.5, 11.0, -7.0, -3.0, EXO_UPPER_Z_TOP + 7.0, EXO_CROWN_Z_TOP + 0.5)   # OPT-A: riser top re-anchored to the crown TOP (was crown_bot+3.5; identical at crown T 3.0). Up through deck rear slot (7.5, -8.5) + crown slot (6.0, 0.0).
                                                # Riser Y is -7..-3, SOUTH of the T2U body (Y -1..17): both
                                                # slots sit under the dongle in plan, so a riser at Y >= -1
                                                # passes straight through the dongle body (a riser at Y 0..4
@@ -950,18 +964,18 @@ STC_USB_RISER = (8.5, 11.0, -7.0, -3.0, EXO_UPPER_Z_TOP + 7.0, EXO_CROWN_Z_BOT +
                                                # narrow it to X <= 11.83 at Y -7.0) and clear of the 7-pin
                                                # harness south run (X 4..8).
 
-# STC USB final crown-top leg (blind round 3, Major 6): riser top Z 141.0 to
-# the STC Micro-USB face (X -5.55, Y 39.2, Z 143.6..146.4). 4.0 mm wide x
+# STC USB final crown-top leg (blind round 3, Major 6): riser top Z 138.5 to
+# the STC Micro-USB face (X -5.55, Y 39.2, Z 141.1..143.9). 4.0 mm wide x
 # 2.5 mm thick keepout (2.5 mm at the high loop), modelled in
 # electronics.make_stc_usb_adapter_cable; the build's zero-interference
 # check covers it. Clearances: 1.4 mm under the LiDAR motor-disc PCB
-# (144.9), 2.5 mm under the LiDAR bottom PCB (146.0), 0.5 mm west of the
+# (142.4), 2.5 mm under the LiDAR bottom PCB (143.5), 0.5 mm west of the
 # 7-pin harness rise, 0.8 mm south of the STC tray south wall, 0.4 mm over
-# the LiDAR PCB top (147.6) at the high loop, 0.5 mm west of the STC PCB.
-STC_USB_CROWN_WEST = (0.0, 11.0, -9.0, -5.0, EXO_CROWN_Z_BOT + 3.5, EXO_CROWN_Z_BOT + 6.0)      # West from the riser top, south of the motor bushing in plan
-STC_USB_CROWN_NORTH = (0.0, 3.5, -9.0, 26.0, EXO_CROWN_Z_BOT + 3.5, EXO_CROWN_Z_BOT + 6.0)     # North at X 0..3.5, stops 3.2 mm short of the STC PCB south edge
-STC_USB_CROWN_JOG = (0.0, 10.0, 22.0, 26.0, EXO_CROWN_Z_BOT + 3.5, EXO_CROWN_Z_BOT + 6.0)      # East jog south of the tray wall
-STC_USB_CROWN_RISE = (6.0, 10.0, 22.0, 26.0, EXO_CROWN_Z_BOT + 3.5, LIDAR_BASE_Z + 10.0)     # Rise through the tray south-wall zip-tie gap (X 9..17)
+# the LiDAR PCB top (145.1) at the high loop, 0.5 mm west of the STC PCB.
+STC_USB_CROWN_WEST = (0.0, 11.0, -9.0, -5.0, EXO_CROWN_Z_TOP + 0.5, EXO_CROWN_Z_TOP + 3.0)      # OPT-A: re-anchored to crown top (was crown_bot+3.5/+6.0; identical at T 3.0). West from the riser top, south of the motor bushing in plan
+STC_USB_CROWN_NORTH = (0.0, 3.5, -9.0, 26.0, EXO_CROWN_Z_TOP + 0.5, EXO_CROWN_Z_TOP + 3.0)     # OPT-A: re-anchored to crown top. North at X 0..3.5, stops 3.2 mm short of the STC PCB south edge
+STC_USB_CROWN_JOG = (0.0, 10.0, 22.0, 26.0, EXO_CROWN_Z_TOP + 0.5, EXO_CROWN_Z_TOP + 3.0)      # OPT-A: re-anchored to crown top. East jog south of the tray wall
+STC_USB_CROWN_RISE = (6.0, 10.0, 22.0, 26.0, EXO_CROWN_Z_TOP + 0.5, LIDAR_BASE_Z + 10.0)     # OPT-A: re-anchored to crown top. Rise through the tray south-wall zip-tie gap (X 9..17)
 STC_USB_CROWN_HIGH_NORTH = (6.0, 10.0, 22.0, 41.2, LIDAR_BASE_Z + 7.5, LIDAR_BASE_Z + 10.0)  # High north run over the STC PCB
 STC_USB_CROWN_HIGH_WEST = (-20.0, 10.0, 37.2, 41.2, LIDAR_BASE_Z + 7.5, LIDAR_BASE_Z + 10.0)  # High west run over the Micro-USB (14.45 mm rearward bend room past X = -10.0 crown edge)
 STC_USB_CROWN_DROP = (-20.0, -17.0, 37.2, 41.2, LIDAR_BASE_Z + 4.0, LIDAR_BASE_Z + 10.0)    # Drop rearward of crown edge (14.45 mm plug/boot envelope, 31 mm north of T2U whip)
@@ -998,14 +1012,24 @@ TRUNK_UART_BAUD = 115200
 # X 17.5 and up into J2's -X face. The south run stays NORTH of the -Y
 # roof gusset (Y -57.3..-53.7, X 8..22, Z 102..116) - the Y -56 south-strip
 # route clipped the gusset by 34.5 mm^3 in the second round-4 build.
-# On-deck runs at Z 102.5..104.5: 0.5 mm below the STC cable run (105.0) and
-# 1.5 mm below the Jetson PCB bottom (106.0). Buck output end assumed west
-# - verify on the bought XH-M249 (Major 8).
+# On-deck runs at Z 102.5..104.0 (OPT-A: top lowered 0.5 — the J2 cable is
+# <= 2.0 mm thick, dressed flat on the deck, per spec §2.4 provisional
+# bench check, spec §5.1): 1.0 mm below the STC cable run (105.0) and
+# 1.0 mm below the Jetson PCB bottom (105.0). The dropped STC adapter
+# (bottom 104.0) rests exactly on the cable top — 0.0 mm, face-touch, no
+# overlap. AS-FITTED HARDWARE CHECK (OPT-A blind round 1, Major M1 —
+# record before print/assembly): measure the REAL J2 cable stack height in
+# place (cable dressed flat on the deck as fitted) and the REAL slim adapter
+# housing height, and record the as-fitted gap = adapter bottom - J2 cable
+# top (modelled 0.0 mm over plan X 10..16.5, Y 2..12). If the cable measures
+# thicker than 2.0 mm, or the as-fitted gap is < 0.0 mm, the J10 stack does
+# not fit (use the J9 fallback in the STC note above).
+# Buck output end assumed west - verify on the bought XH-M249 (Major 8).
 J2_CABLE_BELOW = (8.5, 20.0, 1.0, 5.0, EXO_LOWER_Z_TOP + 1.0, EXO_LOWER_Z_TOP + 5.0)
-J2_CABLE_RISE = (8.5, 11.5, 1.0, 5.0, EXO_LOWER_Z_TOP + 1.0, EXO_UPPER_Z_TOP + 2.5)
-J2_CABLE_NORTH_JOG = (8.5, 11.5, 5.0, 12.0, EXO_UPPER_Z_TOP + 0.5, EXO_UPPER_Z_TOP + 2.5)
-J2_CABLE_JOG = (8.5, 16.5, 9.0, 12.0, EXO_UPPER_Z_TOP + 0.5, EXO_UPPER_Z_TOP + 2.5)
-J2_CABLE_SOUTH = (13.5, 16.5, -34.0, 12.0, EXO_UPPER_Z_TOP + 0.5, EXO_UPPER_Z_TOP + 2.5)
+J2_CABLE_RISE = (8.5, 11.5, 1.0, 5.0, EXO_LOWER_Z_TOP + 1.0, EXO_UPPER_Z_TOP + 2.0)
+J2_CABLE_NORTH_JOG = (8.5, 11.5, 5.0, 12.0, EXO_UPPER_Z_TOP + 0.5, EXO_UPPER_Z_TOP + 2.0)
+J2_CABLE_JOG = (8.5, 16.5, 9.0, 12.0, EXO_UPPER_Z_TOP + 0.5, EXO_UPPER_Z_TOP + 2.0)
+J2_CABLE_SOUTH = (13.5, 16.5, -34.0, 12.0, EXO_UPPER_Z_TOP + 0.5, EXO_UPPER_Z_TOP + 2.0)
 J2_CABLE_EAST = (13.5, 17.5, -37.0, -34.0, EXO_UPPER_Z_TOP + 0.5, EXO_UPPER_Z_TOP + 2.5)
 J2_CABLE_UP = (14.0, 17.5, -38.0, -34.0, EXO_UPPER_Z_TOP + 0.5, EXO_UPPER_Z_TOP + 8.5)
 J2_CABLE_PLUG = (17.0, 18.0, -37.5, -34.5, EXO_UPPER_Z_TOP + 6.0, EXO_UPPER_Z_TOP + 8.5)
@@ -1149,7 +1173,7 @@ CAM_FFC_SLOT = (104.5, 0.0, 4.5, 22.0, 1.5)    # Spare pass-through in the deck 
 # PiCam V2 FFC route to Jetson J5 (finding 11, demonstrated in CAD):
 # camera CSI -> down through the camera-mount arch -> west over the mount base
 # (Z 105.5..105.9, 0.5 mm above the base top 105.0) -> drop to Z 103.0..103.4 ->
-# west UNDER the Jetson carrier (PCB bottom 106.0, 2.6 mm clear) -> north at
+# west UNDER the Jetson carrier (PCB bottom 105.0, 1.6 mm clear) -> north at
 # X = 68.0 (2.0 mm clear of the (80, +/-43) standoffs) -> rise outboard of the
 # carrier +Y edge (Y 50.5..54.0) -> into J5 from its +Y board-edge face
 # (ribbon modelled to the connector face Y = 49.0; the last 5 mm inside the
@@ -1163,11 +1187,11 @@ CAM_FFC_SLOT = (104.5, 0.0, 4.5, 22.0, 1.5)    # Spare pass-through in the deck 
 FFC_RIBBON_HALF_W = 7.5                         # 15 mm wide ribbon
 FFC_RIBBON_T = 0.4
 FFC_RUN_Z_BOT = EXO_UPPER_Z_TOP + 1.0                            # Under-carrier run Z (1.0 above deck top 102.0)
-FFC_RUN_Z_TOP = EXO_UPPER_Z_TOP + 1.4                            # 2.6 mm below Jetson PCB bottom (106.0)
+FFC_RUN_Z_TOP = EXO_UPPER_Z_TOP + 1.4                            # 1.6 mm below Jetson PCB bottom (105.0)
 FFC_ARCH_Z_BOT = EXO_UPPER_Z_TOP + 3.5                           # Over-mount-base run Z (0.5 above base top 105.0)
 FFC_ARCH_Z_TOP = EXO_UPPER_Z_TOP + 3.9
 FFC_NORTH_X = 68.0                              # North-run centre X (ribbon X 60.5..75.5)
-FFC_J5_Z_BOT = EXO_UPPER_Z_TOP + 7.8                            # Insertion run Z into J5 (connector Z 107.6..112.6)
+FFC_J5_Z_BOT = EXO_UPPER_Z_TOP + 7.8                            # Insertion run Z into J5 (connector Z 106.6..111.6)
 FFC_J5_Z_TOP = EXO_UPPER_Z_TOP + 8.2
 CAM_BAY_REAR_M3 = [(112.5, -22.5), (112.5, 22.5)]   # 45.0 mm pitch (shared Pi Cam V2 & D435i brace)
 CAM_BAY_FRONT_M3 = [(131.0, -18.0), (131.0, 18.0)]  # 36.0 mm pitch (Pi Cam V2 front anchors)
@@ -1179,7 +1203,7 @@ PICAM_PCB_H = 23.86
 PICAM_PCB_T = 1.2
 PICAM_MOUNT_X_WALL = 132.5                          # upright wall X in [132.5, 135.5]
 PICAM_PCB_BACK_X = 138.5                            # +3.0 mm M2 standoffs (clears rear J2 CSI connector)
-PICAM_PCB_Z_BOT_LOCAL = 6.0                         # Z_world = 108.0..131.86 mm (< 137.5 mm crown)
+PICAM_PCB_Z_BOT_LOCAL = 6.0                         # Z_world = 108.0..131.86 mm (< 135.5 mm crown)
 # PiCam V2 M2 mounting holes (blind round 3 minor - the 3.68 mm offset is
 # REAL, not a modelling error): holes at Y +/-10.5 (21.0 apart) and Z 9.362
 # / 21.862 above the PCB bottom (12.5 apart). Per Raspberry Pi's factory
@@ -1199,7 +1223,7 @@ PICAM_GUSSET_Z_TOP = 11.2                          # 8.2 x 8.2 mm 45-deg gusset 
 # Future Camera Upgrade: Intel RealSense D435i (90 x 25 x 25 mm, +Y USB-C clear of (95, +55.5) pillar)
 D435_WIDTH_Y = 90.0
 D435_DEPTH_X = 25.0                                 # X in [118.5, 143.5]
-D435_HEIGHT_Z = 25.0                                # Z_world = 102.0..127.0 mm (< 137.5 mm crown)
+D435_HEIGHT_Z = 25.0                                # Z_world = 102.0..127.0 mm (< 135.5 mm crown)
 D435_X_BACK = 118.5                                 # Rear brace wall at X in [115.5, 118.5]
 # D435i fasteners (finding 30, blind round 4): rear anti-rotation brace
 # (3.0 mm wall) is held by 2x M3 x 5 mm screws through the brace into the
@@ -1246,7 +1270,7 @@ LIDAR_RISER_HOLES = [
     (LIDAR_CX - 42.0, -20.0),                       # (16.0, +/-20.0) rear leg pair (40.0 mm span)
     (LIDAR_CX - 42.0, 20.0),
 ]
-LIDAR_MOTOR_CX = LIDAR_CX - 45.5                    # +12.5 mm -> motor disc bottom at Z = 144.9 mm (bushing 144.1)
+LIDAR_MOTOR_CX = LIDAR_CX - 45.5                    # +12.5 mm -> motor disc bottom at Z = 142.4 mm (bushing 141.6)
 LIDAR_CABLE_SLOT = (6.0, 0.0, 12.0, 18.0, 3.0)      # Rear Micro-USB slot (X in [0..12], behind Jetson X = 18!)
 LIDAR_HDR7_CENTER = (53.8, 25.1)                    # Fit-test calibrated 7-pin 5267-7A header center (+3.0 mm X, -3.0 mm Y from r27)
 LIDAR_HDR7_SIZE = (22.6, 7.5, 6.5)                  # Physical 7-pin 5267-7A header housing (X, Y, Z)
@@ -1254,25 +1278,25 @@ LIDAR_7PIN_SLOT = (54.4, 25.0, 27.6, 15.0, 2.5)     # Fit-test calibrated pass-t
 # 7-pin LiDAR harness route (finding 12, demonstrated in CAD as
 # make_lidar_harness in electronics.py): plug mates to the downward header
 # from BELOW with the LiDAR off the crown, then the cable runs UNDER the
-# crown at Z 134.5..137.0 (0.5 below the crown floor 137.5, 4.5 mm clear of
+# crown at Z 132.5..135.0 (0.5 below the crown floor 135.5, 4.5 mm clear of
 # the Jetson heatsink in Y on the west run) west at Y = 26.5, south at X = 6.0,
-# up through the rear slot (6.0, 0.0), east on the crown top at Z 141.0..143.5
-# (2.5 below the RPLIDAR bottom PCB 146.0, 0.6 below the motor-disc bushing
-# 144.1, 0.3 east of the STC tray wall) to X = 37.1, north to Y = 39.2, then
+# up through the rear slot (6.0, 0.0), east on the crown top at Z 138.5..141.0
+# (2.5 below the RPLIDAR bottom PCB 143.5, 0.6 below the motor-disc bushing
+# 141.6, 0.3 east of the STC tray wall) to X = 37.1, north to Y = 39.2, then
 # west into the STC JST +X face. The cable does NOT return through the 7-pin
 # slot (the header takes most of the slot). 4.0 mm wide x 2.5 mm thick keepout throughout.
 HARNESS_HALF_W = 2.0                            # 4.0 mm wide cable keepout
 HARNESS_T = 2.5
 HARNESS_Z_UNDER_BOT = EXO_CROWN_Z_BOT - 3.0
-HARNESS_Z_UNDER_TOP = EXO_CROWN_Z_BOT - 0.5                     # 0.5 mm below crown floor (137.5)
-HARNESS_Z_TOP_BOT = EXO_CROWN_Z_BOT + 3.5                       # On-crown-top run Z (0.5 above crown top 140.5)
-HARNESS_Z_TOP_TOP = EXO_CROWN_Z_BOT + 6.0                       # 2.5 below RPLIDAR PCB (146.0)
+HARNESS_Z_UNDER_TOP = EXO_CROWN_Z_BOT - 0.5                     # 0.5 mm below crown floor (135.5)
+HARNESS_Z_TOP_BOT = EXO_CROWN_Z_TOP + 0.5                       # OPT-A: on-crown-top run re-anchored to the crown TOP (was crown_bot+3.5; identical at crown T 3.0). 0.5 above crown top 138.0.
+HARNESS_Z_TOP_TOP = EXO_CROWN_Z_TOP + 3.0                       # OPT-A: re-anchored to crown top. 2.5 below RPLIDAR PCB (143.5)
 HARNESS_WEST_Y = 26.5                           # Under-crown west-run centre Y
 HARNESS_NORTH_X = 37.1                          # On-crown north-run centre X (X 35.1..39.1: 0.30 mm east of STC wall 34.8, 0.40 mm west of hdr7 39.5)
 HARNESS_JST_Y = 39.2                            # Final-run centre Y (into STC JST face)
 LIDAR_PLUG_CENTER_Y = 25.4                      # +0.3 mm outboard latch offset relative to LIDAR_HDR7_CENTER
 LIDAR_PLUG_SIZE = (22.6, 8.8, 7.0)             # 7-pin mating plug housing with latch (X, Y, Z)
-LIDAR_PLUG_Z_BOT = LIDAR_BASE_Z - 8.0                        # Plug Z 132.5..139.5 (mates header from below)
+LIDAR_PLUG_Z_BOT = LIDAR_BASE_Z - 8.0                        # Plug Z 130.0..137.0 (OPT-A; mates header from below)
 
 # Slamtec STC-A0317-R01 (CP2102 RPLIDAR A1M8 USB-UART Adapter): 38.0 x 20.0 mm PCB (caliper-measured by Liam 2026-11-30 — length and width)
 # TRAY POSITION FROZEN (blind round 2, finding 23): do not move
@@ -1281,9 +1305,9 @@ LIDAR_PLUG_Z_BOT = LIDAR_BASE_Z - 8.0                        # Plug Z 132.5..139
 # (sharp corner; ~0.74 mm with the R1.5 PCB rounding) - the old "~2.9 mm"
 # was a wrong recomputation (it subtracted a circle distance from a
 # centre-segment distance). The design still passes because the STC PCB
-# sits 2.4 mm BELOW the LiDAR PCB (142.0..143.6 vs 146.0..147.6), so the
+# sits 2.4 mm BELOW the LiDAR PCB (139.5..141.1 vs 143.5..145.1), so the
 # true 3D clearance is hypot(0.39, 2.4) = 2.43 mm; the closest part that
-# overlaps the LiDAR PCB in Z, the JST (top 147.8), is 4.62 mm clear in
+# overlaps the LiDAR PCB in Z, the JST (top 145.3), is 4.62 mm clear in
 # plan. Guarded by the Crown_STC_PCB_to_LiDAR_PCB_3D and
 # Crown_STC_JST_to_LiDAR_PCB margins in build_all.py (>= 2.20 mm).
 STC_ADAPTER_CX = 13.0                               # X in [-6.0, +32.0 mm] (+X 7-pin JST -> RPLIDAR, -X Micro-USB -> Jetson J10)
@@ -1291,16 +1315,84 @@ STC_ADAPTER_CY = 39.2                               # Y in [+29.2, +49.2 mm] (ou
 STC_ADAPTER_LEN_X = 38.0  # Caliper-measured by Liam 2026-11-30 (was 36.5, photo-derived from 20.0 mm width * 1.816 aspect = 36.32). Pocket 40.0 mm -> 1.0 mm clearance per end for the PCB alone, acceptable for a PCB in a tray; pocket NOT widened further (see STC_ADAPTER_TOTAL_LEN_X).
 STC_ADAPTER_WID_Y = 20.0                            # Caliper-measured full PCB width
 STC_ADAPTER_PCB_T = 1.6
-STC_ADAPTER_STANDOFF_H = 1.5                        # 1.5 mm standoff rails -> Z_pcb = 142.0 mm
+STC_ADAPTER_STANDOFF_H = 1.5                        # 1.5 mm standoff rails -> Z_pcb = 139.5 mm (OPT-A; was 142.0)
 STC_TRAY_INNER_X = 40.0                             # 1.0 mm clearance per end for the 38.0 mm board (X in [-7.0, +33.0]); widened from 38.0 mm when the length was photo-derived. Outer wall to crown X-min is 1.20 mm - see build_all.py margin exception. That margin is set by the tray wall position, not by the PCB length, so it is unchanged by the 38.0 mm measurement.
 STC_TRAY_INNER_Y = 21.2                             # 0.60 mm clearance per side (Y in [+28.6, +49.8])
 STC_TRAY_WALL_T = 1.8                               # Outer walls X in [-8.8, +34.8], Y in [+26.8, +51.6]
-STC_TRAY_WALL_H = 4.5                               # Vertical L-corner retention walls (Z_local = 3.0..7.5 -> wall top 145.0, 1.0 mm below the LiDAR bottom PCB at 146.0; blind round 5 m3 lowered 5.0 -> 4.5. Still 1.4 mm above the STC PCB top at 143.6, so the board stays retained. The other two floor exceptions stay: outer wall 1.20 mm from the crown X-min edge and the STC corner 0.39 mm in plan from the LiDAR hull (2.43 mm in 3D) - tray position is frozen, see the stacked-risk note in build_all.py MARGIN_MIN_OVERRIDES.)
+STC_TRAY_WALL_H = 4.5                               # Vertical L-corner retention walls (Z_local = 2.5..7.0 -> wall top 142.5, 1.0 mm below the LiDAR bottom PCB at 143.5; blind round 5 m3 lowered 5.0 -> 4.5. Still 1.4 mm above the STC PCB top at 141.1, so the board stays retained. The other two floor exceptions stay: outer wall 1.20 mm from the crown X-min edge and the STC corner 0.39 mm in plan from the LiDAR hull (2.43 mm in 3D) - tray position is frozen, see the stacked-risk note in build_all.py MARGIN_MIN_OVERRIDES.)
 STC_ADAPTER_TOTAL_LEN_X = 40.1  # Caliper-measured by Liam 2026-12-01, blind round 6: PCB 38.0 + 2.1 mm connector protrusion at the +X (JST) end. Pocket stays 40.0 mm -> 0.0 mm total-length clearance; the protrusion passes through the tray's already-open east end (exo_chassis.py 45 x 15 mm subtract: open band Y 31.7..46.7, connector Y 33.3..45.1) — that open end IS the connector cutout (STC_CONNECTOR_CUTOUT_* below). Do NOT widen the pocket: +X widening pushes the STC corner into the LiDAR hull and the west outer wall would sit 0.2 mm from the crown edge. The black 40.1 x 35.4 mm RoboPeak board is NOT used — model nothing for it.
 STC_CONNECTOR_PROTRUSION_X = 2.1  # JST socket overhang past the PCB +X edge (X 32.0..34.1)
 STC_CONNECTOR_CUTOUT = (32.0, 34.1, 33.3, 45.1)  # (x0, x1, y0, y1) required opening in the tray east wall; already provided by the open east end — see STC_ADAPTER_TOTAL_LEN_X
 STC_ZIP_SLOTS = [(13.0, 27.5), (13.0, 50.9)]        # 4.5 x 2.2 mm zip-tie slots centered in 8.0 mm mid-wall gap
-EXO_CROWN_LOUVER_CX = 60.5                          # X in [40.0, 81.0]; louver slots at Y = +/-13.0 (Y in [8.75, 17.25] / [-17.25, -8.75]) directly above Jetson heatsink Y [-20.0, +20.0], X [39.5, 97.5] (round 14, R13 m1: heatsink +0.5 mm east)
+EXO_CROWN_LOUVER_CX = 60.5                          # X in [40.0, 81.0]; louver slots at Y = +/-10.75 (Y in [7.0, 14.5] / [-14.5, -7.0]) directly above Jetson heatsink Y [-20.0, +20.0], X [39.5, 97.5] (round 14, R13 m1: heatsink +0.5 mm east)
 EXO_CROWN_LOUVER_LEN_X = 41.0                       # 5.2 mm ahead of STC outer wall (+34.8)
 EXO_CROWN_LOUVER_CY = 10.75                         # Louver slot centre Y (Y in [7.0, 14.5] -> 3.00 mm solid bridge to LIDAR_7PIN_SLOT Y_min 17.5)
 EXO_CROWN_LOUVER_WID_Y = 7.5                        # Louver slot width in Y
+
+# ---------------------------------------------------------------------------
+# OPT-A weight relief (amr-nano-optimized/OPTIMIZATION_SPEC.md §2.6)
+# ---------------------------------------------------------------------------
+# Extra through-pockets in the three printed floors, cut by _subtract_slot
+# loops in exo_chassis.py. Tuples are (cx, cy, len_x, len_y, corner_r).
+# Placement rules used: >= 6.0 mm from bolt holes, slots, ribs and plate
+# edges unless noted; clear of all mounts, cooling slots and cable keepouts
+# (per-pocket notes give the binding clearance). D7/D8 sit on 1.5 mm webs
+# to the cooling/side slots (the deck already carries a 0.7 mm web at the
+# side slot / gusset) and D4 on 3.0 mm webs — blind review to confirm.
+# Crown (2.5 mm floor): the (44, -38) pocket widens 60 -> 68 in
+# exo_chassis.py; the pair below adds 2 x 28 x 13.5 mm. MERGED VOIDS
+# (OPT-A blind round 1, minor m3 — verified from the crown STEP): each
+# extra pocket OVERLAPS a pre-existing pocket and merges into one void —
+# +Y extra meets the (84, 42) pocket over X 72..88, Y 38.5..48 (148.1 mm2
+# overlap); -Y extra meets the widened (44, -38) pocket over X 60..78,
+# Y -48..-38.5 (165.6 mm2 overlap). Merged voids: +Y X 60..96, Y 36..52;
+# -Y X 10..88, Y -52..-28. TRUE minimum web (OPT-A blind round 2,
+# minor F1 — verified from the crown STEP): 2.00 mm between the
+# (3, -35) pocket (east edge X = 8.0) and the widened (44, -38) pocket
+# (west edge X = 10.0), straight-to-straight over Y -43..-32. The
+# OPT-A widening 60 -> 68 cut this web from 6.0 mm to 2.0 mm; 2.0 mm is
+# still above the 1.5 mm practical limit, so this is documentation, not
+# a structural fail — do NOT change the pocket geometry. Other webs
+# (hole radii included): 7-pin slot -> merged +Y void 6.0 mm (slot
+# north edge Y 32.5 to extra south edge Y 38.5, straight-to-straight
+# over X 63..65.7; the 3.5 mm Y-gap to the pre-existing pocket's south
+# edge Y 36.0 is NOT a web — the X ranges do not overlap there, slot
+# X <= 68.2 vs pocket X >= 72; corner-to-corner to that pocket is
+# 7.44 mm); leg-hole web 6.65 mm ((16, +/-20) holes to the widened
+# pocket edge, 8.0 - 1.35); bolt web 6.09 mm ((95, +55.5) hole to the
+# merged +Y void); edge web 8.0 mm (void Y 52 to crown edge Y 60).
+# Fold the merged floor into the crown flex test (spec §5 item 3):
+# load the crown at the merged +Y/-Y bays AND at the 2.00 mm web bay
+# (between the (3, -35) and widened (44, -38) pockets, around (9, -38)),
+# not only at the centre — no rib remains between the extra and
+# pre-existing pockets.
+EXO_CROWN_RELIEF_EXTRA = [
+    (74.0, 45.25, 28.0, 13.5, 3.0),   # +Y: merges with (84, 42) pocket; webs 6.0 to 7-pin slot, 6.09 to (95, 55.5) bolt, 8.0 to edge
+    (74.0, -45.25, 28.0, 13.5, 3.0),  # -Y mirror; merges with widened (44, -38) pocket
+]
+# Deck (3.0 mm floor).
+EXO_UPPER_RELIEF_EXTRA = [
+    (27.5, 0.0, 13.0, 12.0, 3.0),    # rear-centre: 3.0 from J2 cable plan (X <= 18), 6.0 from cooling slots
+    (-2.0, 34.0, 4.0, 20.0, 1.5),    # rear +Y: 6.0 from rear edge, 7.5 from rear pillar (r 1.5: RectangleRounded needs w/h > 2r)
+    (-2.0, -34.0, 4.0, 20.0, 1.5),   # rear -Y mirror
+    (81.0, 0.0, 4.0, 40.0, 1.5),     # front-mid: 3.0 webs to cooling slots (X <= 76) and front slot (X >= 86) (r 1.5: w/h > 2r)
+    (93.0, 40.0, 14.0, 8.0, 3.0),    # east +Y: 4.6 from Jetson slot (X <= 81.4), 8.0 from front slot (Y <= 28)
+    (93.0, -40.0, 14.0, 8.0, 3.0),   # east -Y mirror
+    (32.0, 38.0, 7.0, 7.0, 2.0),     # west +Y: 1.5 webs to cooling slot (Y <= 33) and side slot (Y >= 43)
+    (32.0, -38.0, 7.0, 7.0, 2.0),    # west -Y mirror
+    (107.5, 37.5, 5.0, 13.0, 2.0),   # nose +Y: 7.2 from rear cam M3, 6.6 from nose slant edge
+    (107.5, -37.5, 5.0, 13.0, 2.0),  # nose -Y mirror
+    (129.5, 33.0, 7.0, 14.0, 2.0),   # nose +Y front: 6.4 from front cam M3 (131, 18), 6.0 from east edge
+    (129.5, -33.0, 7.0, 14.0, 2.0),  # nose -Y front mirror
+]
+# Tub (3.0 mm floor).
+EXO_TUB_RELIEF_EXTRA = [
+    (26.5, 30.0, 9.0, 8.0, 2.0),     # encoder-south +Y: 3.2 from LMD diag slot, 2.3 plan from spinning encoder disc, above motor can; OPT-A fix: was (26.5, 28.5, 9x11) but its south edge Y=23.0 undercut the Buck #1 north cradle wall (X 17.5..26.5, Y 22.5..24.5), leaving a 5.9 mm2 ceiling at floor-top Z=3.0 (printability warning, opt-a run). Moved north: south edge Y=26.0, 1.5 mm web to the rail; rail footprint fully on solid floor, no ceiling. Volume (OPT-A blind round 1, minor m4 — reconciled): pocket shrinks 27.0 mm2 gross (95.57 -> 68.57 mm2) but only 21.0 mm2 net — 6.0 mm2 of the ORIGINAL pocket was already void, cut by the Buck #1 crosswise zip-tie slot at (30.0, 24.25) — so the tub gains 21.0 x 3.0 = 63.0 mm3, matching the build-02 -> build-03 tub delta exactly (65,065.7 -> 65,128.7). The naive -81 mm3 (27.0 x 3.0) ignored that 6.0 mm2 / 18.0 mm3 overlap; there is no missing volume.
+    (26.5, -28.5, 9.0, 11.0, 2.0),   # encoder-south -Y mirror
+    (26.5, 39.0, 9.0, 10.0, 2.0),    # mid-north +Y: 3.2 from LMD diag slot (X), 4.5 (Y)
+    (26.5, -39.0, 9.0, 10.0, 2.0),   # mid-north -Y mirror
+    (84.0, 66.5, 8.0, 7.0, 2.0),     # wing +Y: 2.0 from transverse rib (X 76..78), 2.3 from guard rail
+    (84.0, -66.5, 8.0, 7.0, 2.0),    # wing -Y mirror
+    (48.0, -16.5, 16.0, 5.0, 2.0),   # centre-south: 3.4 from LMD diag slot, 5.8 from Buck #1 south rail
+    (45.0, 66.5, 10.0, 7.0, 2.0),    # wing-inner +Y: 2.0 from west transverse rib (X 52..54) and wing rib (Y 59..61)
+]
