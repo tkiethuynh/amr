@@ -195,4 +195,44 @@ Updated hdr7_slot (58.0, 27.0, 32.0 x 16.0 mm) and stc_standoff_h (2.0 mm) from 
 - 1 solid, bbox [-10.0, -60.0, 0.0] .. [104.0, 60.0, 7.5] mm (<= 180 x 180 mm A1 mini bed)
 - Watertight closed manifold STL verified by cad/src/build_production_plates.py (20,964 tris, 31.4 cm^3 solid)
 
+===== exo_upper_deck (SolidCraft refresh 2026-12-16) =====
+-- solidcraft-cli eval + inspect.thickness + inspect.overhang.report + pure-Python STL watertightness --
+Added rounded truss through-cutouts (rear-mid twin 17x30.5 mm, rear-left 18x24 mm, r=4.0 mm), expanded central relief bays (40..81 x +-2.5..33 mm, r=4.0 mm), and 4 outer corner chamfers on the 3.0 mm horizontal plate while preserving >= 5 mm ribs, >= 6 mm keep-out collars, and all pillars/gussets/sim2real datums:
+- 1 solid (closed: true, 1 shell, 190 faces), bbox [-10.0, -60.5, 0.0] .. [139.0, 60.5, 38.5] mm (<= 180 x 180 mm A1 mini bed)
+- Volume: 40,449.7 mm^3 (40.45 cm^3, 52.18 g PETG) vs r31 baseline 48,078.1 mm^3 (48.08 cm^3, 62.02 g) — 15.87% solid-volume reduction (7.63 cm^3 saved)
+- inspect.thickness: below_min=0 (min=1.0 mm, thinnest=2.07 mm at pillar insert pocket); inspect.overhang.report: 0 overhang faces (total_area_mm2=0.0)
+- Watertight closed manifold STL verified by cad/src/build_production_plates.py (53,424 tris, 40.5 cm^3 solid)
 
+===== exo_lidar_crown (SolidCraft truss-lightening refresh 2026-12-16) =====
+-- solidcraft-cli eval + inspect.thickness + inspect.overhang.report + pure-Python STL watertightness --
+Added rounded truss through-cutouts / expanded relief bays (>= 5 mm ribs, >= 6 mm keep-out collars around all mounting holes, 7-pin slot, STC-A0317-R01 standoffs/walls, and pillar bases) and rear-south outer corner chamfer to the 3.0 mm horizontal plate (Issue #10):
+- 1 solid, closed=true, bbox [-10.0, -60.0, 0.0] .. [104.0, 60.0, 7.5] mm (<= 180 x 180 mm A1 mini bed)
+- inspect.thickness (min=1.5 mm): below_min=0 (thinnest=1.75 mm at existing STC zip/wall)
+- inspect.overhang.report (45 deg): face_count=0, total_area_mm2=0.0, complete=true, unchecked=[]
+- Volume: 31,304.63 mm^3 (31.30 cm^3) -> 26,578.60 mm^3 (26.58 cm^3), saving 4,726.03 mm^3 (4.73 cm^3, 15.10% reduction; 15.35% vs 31.4 cm^3)
+- Watertight closed manifold STL verified by cad/src/build_production_plates.py (24,018 tris, 26.6 cm^3 solid)
+
+===== exo_lower_tub (SolidCraft refresh 2026-12-16) =====
+-- solidcraft-cli eval + inspect.thickness + inspect.overhang.report + pure-Python STL watertightness --
+Added 11 rounded truss through-cutouts (R=1.2 mm corner fillets, >= 17 mm diagonal span, >= 4.5 mm ribs, >= 6 mm keep-out collars) and 3 outer corner chamfers to the 3.0 mm horizontal floor (#8; loop 11 expanded to X=[71.50, 81.00], Y=[-14.71, 0.50], diag=17.94 mm):
+- 1 solid, closed=true, bbox [-30.5, -74.5, 0.0] .. [126.5, 74.5, 43.0] mm (<= 180 x 180 mm A1 mini bed)
+- Volume: 66,885.3 mm^3 (66.89 cm^3) -> 56,380.2 mm^3 (56.38 cm^3), saved 10.51 cm^3 (15.71%)
+- inspect.overhang.report (45 deg): 0 faces, 0.0 mm^2 overhangs (support-free)
+- Watertight closed manifold STL verified by cad/src/build_production_plates.py (56.4 cm^3 solid)
+
+===== full_amr_assembly combined verification (SolidCraft refresh 2026-12-16 11:37 UTC, #11) =====
+-- solidcraft-cli component.update_links + inspect.interference + eval + build_production_plates.py --
+Refreshed /home/ubuntu/ws/3dprint/amr_v31/full_amr_assembly.sc via component.update_links (updated: exo_lower_tub; failed=[], warnings=[]) and exported step/full_amr_assembly.step -> cad/step/full_amr_assembly.step:
+- inspect.interference across active structural/printed bodies (exo_lower_tub_petg, exo_upper_deck_petg, exo_lidar_crown_petg, camera_v2_mount, NO1_stock_metal_base_2mm): count=0, interferences=[], pairs_candidate=3, pairs_intersected=3, unchecked=[]
+- SolidCraft B-rep solid volumes (closed=true for all):
+  - exo_lower_tub_petg: 56,380.24 mm^3 (56.38 cm^3)
+  - exo_upper_deck_petg: 40,449.74 mm^3 (40.45 cm^3)
+  - exo_lidar_crown_petg: 26,578.60 mm^3 (26.58 cm^3)
+  - camera_v2_mount: 6,220.09 mm^3 (6.22 cm^3, untouched)
+  - 3 large parts combined: 123.41 cm^3 vs r31 baseline 146.4 cm^3 — 15.70% reduction (22.99 cm^3 saved)
+  - 4 active parts combined: 129.63 cm^3 vs r31 baseline 152.6 cm^3 — 15.05% reduction (22.97 cm^3 saved)
+- Multi-plate A1 mini .3mf (cad/3mf/amr_production_a1mini_r31_35mm.3mf):
+  - Plate 1 (Lower Tub): 56.4 cm^3 (~71.6 g)
+  - Plate 2 (Upper Deck): 40.5 cm^3 (~51.4 g)
+  - Plate 3 (Crown + Cam): 32.8 cm^3 (~41.7 g)
+  - Total: 129.7 cm^3 (~164.7 g solid), 3 plates, 4 watertight closed manifold parts, A1 mini bed fit verified
