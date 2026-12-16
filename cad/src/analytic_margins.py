@@ -22,6 +22,7 @@ MARGIN_MIN_MM = 2.20
 
 MARGIN_MIN_OVERRIDES: dict[str, float] = {
     "Crown_STC_outer_wall_to_X_min": 1.0,
+    "Crown_STC_PCB_to_LiDAR_PCB_3D": 1.80,
     "Tub_Buck1_to_LMD_left": 0.80,
     "Tub_Buck1_to_Buck2": 1.0,
     "Tub_Buck2_to_LMD_right": 0.80,

@@ -29,6 +29,18 @@ class TestAnalyticMargins(unittest.TestCase):
         self.assertFalse(report.ok)
         self.assertTrue(any("Battery_east_to_servo" in v for v in report.violations), report.violations)
 
+    def test_stc_underside_and_lidar_7pin_slot_clearances(self):
+        # GrabCAD A1_UART-Bridge_2.stp: JST overhangs open east end and drops 1.87 mm below PCB bottom; PCB len 35.55 mm
+        self.assertGreater(real_params.STC_ADAPTER_STANDOFF_H, 1.87)
+        self.assertGreaterEqual(real_params.STC_TRAY_INNER_X, real_params.STC_ADAPTER_LEN_X + 2.0)
+        # GrabCAD rplidar_holder_12.step: 20x5 mm 7-pin header centered at (58.0, 27.1)
+        sx, sy, slen, swid, _ = real_params.LIDAR_7PIN_SLOT
+        hx, hy = real_params.LIDAR_HDR7_CENTER
+        self.assertGreaterEqual((sx + slen / 2.0) - (hx + 10.0), 4.0)
+        self.assertGreaterEqual((hx - 10.0) - (sx - slen / 2.0), 4.0)
+        self.assertGreaterEqual((sy + swid / 2.0) - (hy + 2.5), 4.0)
+        self.assertGreaterEqual((hy - 2.5) - (sy - swid / 2.0), 4.0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -189,3 +189,10 @@ Validity gate: PASS
 
 {"findings": [{"kind": "brim", "severity": "warning", "message": "Recommend a brim: small bed-contact footprint (46 mm2)", "area": null, "location": null}]}
 
+===== exo_lidar_crown (SolidCraft refresh 2026-12-16) =====
+-- solidcraft-cli eval + pure-Python STL watertightness --
+Updated hdr7_slot (58.0, 27.0, 32.0 x 16.0 mm) and stc_standoff_h (2.0 mm) from GrabCAD STEP measurements (rplidar_holder_12.step, A1_UART-Bridge_2.stp):
+- 1 solid, bbox [-10.0, -60.0, 0.0] .. [104.0, 60.0, 7.5] mm (<= 180 x 180 mm A1 mini bed)
+- Watertight closed manifold STL verified by cad/src/build_production_plates.py (20,964 tris, 31.4 cm^3 solid)
+
+

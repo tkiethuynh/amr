@@ -277,11 +277,8 @@ gets trapped under a floor/deck that has to come off again.
 11. **Bolt the crown**: 4x **M3 x 40** through the crown floor into the
     roof-pillar inserts.
 12. **★ LiDAR last**: with the RPLIDAR held off the crown, mate the 7-pin
-    plug to its downward header **from below**, dress the cable under the
-    crown (west at Y = 26.5, Z 134.5..137.0), up through the rear crown slot
-    (6.0, 0.0), across the crown top (Z 141.0..143.5, north at `X = 37.1`) to the STC JST (check your RPLIDAR 7-pin cable is the standard `150 mm` length rather than a `100 mm` short batch), connect
-    it to the STC adapter, then lower the LiDAR guiding the header + plug
-    through the `27.6 × 15.0 mm` 7-pin slot `(54.4, 25.0)` and seat it on its legs (4x M2.5). Finally the STC
+    plug to its downward header **from below**, connect the 7-pin JST to the `STC-A0317-R01` adapter (either routed directly across the crown top through the open east end of the `STC` tray `4.2–7.2 mm` away, or under the crown via `(6.0, 0.0)` if using a longer `150 mm` lead), then lower the LiDAR guiding the header + plug
+    through the `32.0 × 16.0 mm` 7-pin slot `(58.0, 27.0)` and seat it on its legs (4x M2.5). Finally the STC
     USB lead to Jetson **`J9` USB 3.0** (recommended with Pico on **`J6` UART**, avoiding any unverified `≤ 6.0 mm` down-angle adapter under the T2U in `J10`), or via a Buck #1-powered hub. Seating the LiDAR first traps the harness — the plug cannot be mated once the header is inside the slot. *(Alternate if using the CAD-default `J9` Pico + `J10` lower `STC` layout:)* only use **J10 lower** if a real down-angle USB-A M/F adapter has been sourced and caliper-verified against BOTH Z limits (`housing top ≤ 111.0 mm`, `bottom ≥ 105.0 mm`; a straight plug collides with T2U above it) — run the cable west under the T2U (`Z 105..109`), then up from Z 109 through crown slot `(6.0, 0.0)` and along `STC_USB_CROWN_*` into the STC Micro-USB face (`cad/src/params.py`, `cad/src/electronics.py: make_stc_usb_adapter_cable`). In either layout, `5 V` power for the STC/LiDAR
    comes direct from Buck #1 (`VBUS` splice at the Jetson end with the Jetson-side `VBUS` conductor severed and insulated + verified zero continuity to the USB-A `VBUS` pin, or via a Buck #1-powered hub — blind round 13,
    AGY C9, see `docs/WIRING.md` §1).
