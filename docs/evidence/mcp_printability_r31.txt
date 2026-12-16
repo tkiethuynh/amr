@@ -203,7 +203,6 @@ Added rounded truss through-cutouts (rear-mid twin 17x30.5 mm, rear-left 18x24 m
 - inspect.thickness: below_min=0 (min=1.0 mm, thinnest=2.07 mm at pillar insert pocket); inspect.overhang.report: 0 overhang faces (total_area_mm2=0.0)
 - Watertight closed manifold STL verified by cad/src/build_production_plates.py (53,424 tris, 40.5 cm^3 solid)
 
-
 ===== exo_lidar_crown (SolidCraft truss-lightening refresh 2026-12-16) =====
 -- solidcraft-cli eval + inspect.thickness + inspect.overhang.report + pure-Python STL watertightness --
 Added rounded truss through-cutouts / expanded relief bays (>= 5 mm ribs, >= 6 mm keep-out collars around all mounting holes, 7-pin slot, STC-A0317-R01 standoffs/walls, and pillar bases) and rear-south outer corner chamfer to the 3.0 mm horizontal plate (Issue #10):
@@ -212,3 +211,11 @@ Added rounded truss through-cutouts / expanded relief bays (>= 5 mm ribs, >= 6 m
 - inspect.overhang.report (45 deg): face_count=0, total_area_mm2=0.0, complete=true, unchecked=[]
 - Volume: 31,304.63 mm^3 (31.30 cm^3) -> 26,578.60 mm^3 (26.58 cm^3), saving 4,726.03 mm^3 (4.73 cm^3, 15.10% reduction; 15.35% vs 31.4 cm^3)
 - Watertight closed manifold STL verified by cad/src/build_production_plates.py (24,018 tris, 26.6 cm^3 solid)
+
+===== exo_lower_tub (SolidCraft refresh 2026-12-16) =====
+-- solidcraft-cli eval + inspect.thickness + inspect.overhang.report + pure-Python STL watertightness --
+Added 11 rounded truss through-cutouts (R=1.2 mm corner fillets, >= 15 mm span, >= 5.5 mm ribs, >= 6 mm keep-out collars) and 3 outer corner chamfers to the 3.0 mm horizontal floor (#8):
+- 1 solid, closed=true, bbox [-30.5, -74.5, 0.0] .. [126.5, 74.5, 43.0] mm (<= 180 x 180 mm A1 mini bed)
+- Volume: 66,885.3 mm^3 (66.89 cm^3) -> 56,424.0 mm^3 (56.42 cm^3), saved 10.46 cm^3 (15.64%)
+- inspect.overhang.report (45 deg): 0 faces, 0.0 mm^2 overhangs (support-free)
+- Watertight closed manifold STL verified by cad/src/build_production_plates.py (56.5 cm^3 solid)
