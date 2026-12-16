@@ -1,13 +1,13 @@
-Run: 2026-12-04 16:15 +07 — AMR round r31 (validate + analyze_printability on the 6 printable STEPs; build123d-mcp validate/analyze_printability, build_volume="180 180 180", support_angle=45, 0.4 mm nozzle)
+Run: 2026-12-16 12:41 +07 — AMR round r31 (validate + analyze_printability on the 6 printable STEPs; build123d-mcp validate/analyze_printability, build_volume="180 180 180", support_angle=45, 0.4 mm nozzle)
 Guard: STEPs newer than cad/src/*.py
 STEPs:
-  exo_lower_tub.step: 2026-12-04 09:15 UTC OK
-  exo_upper_deck.step: 2026-12-04 09:15 UTC OK
-  exo_lidar_crown.step: 2026-12-04 09:15 UTC OK
-  camera_v2_mount.step: 2026-12-04 09:15 UTC OK
-  realsense_d435i_mount.step: 2026-12-04 09:15 UTC OK
-  exo_rear_spacer_35mm.step: 2026-12-04 09:15 UTC OK
-  newest source: params.py 2026-12-04 09:12 UTC
+  exo_lower_tub.step: 2026-12-16 05:40 UTC OK
+  exo_upper_deck.step: 2026-12-16 05:40 UTC OK
+  exo_lidar_crown.step: 2026-12-16 05:40 UTC OK
+  camera_v2_mount.step: 2026-12-16 05:04 UTC OK
+  realsense_d435i_mount.step: 2026-12-16 05:40 UTC OK
+  exo_rear_spacer_35mm.step: 2026-12-16 05:40 UTC OK
+  newest source: params.py 2026-12-16 05:01 UTC
 
 ===== exo_lower_tub =====
 -- validate --
@@ -105,7 +105,7 @@ Validity gate: PASS
 {
   "passes_gate": true,
   "n_solids": 1,
-  "volume": 6287.5642,
+  "volume": 6220.0912,
   "overlap_check": "exact",
   "overlapping_pairs": 0,
   "pairwise_overlap_volume": 0.0,

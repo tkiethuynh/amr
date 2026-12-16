@@ -1194,7 +1194,7 @@ PICAM_M2_Y = 10.5
 PICAM_M2_Z_LOW = 9.362
 PICAM_M2_Z_HIGH = 21.862
 PICAM_WALL_HALF_Y = 14.2                           # Clears Ø7.0 mm front M3 washers at Y = +/-18.0 (|Y| >= 14.5) by 0.30 mm
-PICAM_GUSSET_Z_TOP = 11.2                          # 8.2 x 8.2 mm 45-deg gusset gives 7.0 mm OD M2 nut driver 0.66 mm Z clearance at z_m2_low = 15.362
+PICAM_GUSSET_Z_TOP = 9.5                           # 6.5 x 6.5 mm 45-deg gusset gives 7.0 mm OD M2 nut driver 2.36 mm Z clearance at z_m2_low = 15.362
 
 # Future Camera Upgrade: Intel RealSense D435i (90 x 25 x 25 mm, +Y USB-C clear of (95, +55.5) pillar)
 D435_WIDTH_Y = 90.0
