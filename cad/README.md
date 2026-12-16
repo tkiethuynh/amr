@@ -1,9 +1,6 @@
-# CAD — `build123d` + `build123d-mcp` Hardware Design (v3.1 Low-Profile Sculpted Exo-Cage)
+# CAD — SolidCraft Hardware Design & Host Verification (v3.1 Low-Profile Sculpted Exo-Cage)
 
-Parametric CAD source for the AMR v3.1 chassis built in **`build123d` (`v0.13.0`, OpenCASCADE B-Rep kernel)** and verified with **`build123d-mcp`** inside a `linux/arm64` Docker container ([`docker/Dockerfile`](docker/Dockerfile)). Exported `.step` and `.stl` models are served live by the local `Online3DViewer` instance at <https://cad.001060.xyz/>.
-
-> **Why `build123d-mcp` over `agentcad` on `oracle` (`linux/arm64`):**
-> `agentcad` `0.8.2` hard-pins `cadquery-ocp <7.9,>=7.8`, which has no `linux-aarch64` wheels on PyPI, whereas `build123d-mcp` (`0.3.91`) runs natively on `cadquery-ocp-novtk 8.x` + `build123d 0.13` + `vtk 9.x` + `resvg-py` with native `manylinux_2_28_aarch64` wheels.
+Primary CAD designs for the AMR v3.1 chassis live in **SolidCraft** (`/home/ubuntu/ws/3dprint/amr_v31/*.sc`, see [ADR 0003](../docs/adr/0003-solidcraft-primary-cad-workspace.md)), with exported `.step` / `.stl` models synced into `cad/step/` and `cad/stl/` and verified on the host by `scripts/amr_sync.py` and `cad/src/analytic_margins.py`.
 
 ---
 
@@ -36,10 +33,10 @@ Parametric CAD source for the AMR v3.1 chassis built in **`build123d` (`v0.13.0`
 
 What [`src/build_all.py`](src/build_all.py) actually checks (run it to reproduce):
 - **B-Rep interference**: pairwise checks (tolerance `1e-3 mm³`) across BOTH camera modes (`pi_cam_v2`, `realsense_d435i`) and `steer_deg ∈ {0.0, +25.2°, -25.2°}`, including anchors vs all stock hardware, stock hardware vs electronics, electronics vs shells, electronics vs electronics (including 6 localized zip-tie keepouts, `E-TEN1021` switch body/lugs/M12 nuts, camera-mount M3 fasteners, and Hall PCB / spinning `Ø20.2 mm` ferrite disc / hub volumes), pulled-flush under-tub checks (`dc5521_charge_jack`, `fuse_holder_10a`, `xt30_discharge` — `0.00 mm³` overlap), and top-level children of the full assemblies (with the documented allowlist of stock-kit mates + 8 heat-set insert press-fits in `build_all.py`; no electronics pair is allowlisted).
-- **Wall margins**: analytic margins — documented tripwires with per-entry thresholds (see `MARGIN_MIN_OVERRIDES` in `build_all.py`), guarding `+Y` `E-TEN1021` spacings (`2.40 mm` outer-edge ligament around `Ø12.2 mm` bore, `2.92 mm` nut-to-wrench-bay, `1.00 mm` nut-to-LMD PCB Z, `0.60 mm` under-wing body to outer edge), `-Y` wing spacings (`1.22 mm` fuse to rear right-LMD nut, `2.50 mm` fuse holder to wing edge), motor-wire clearances around the spinning `Ø20.2 mm` ferrite disc (`0.85 mm` Z motor wire, `1.00 mm` `12 V` north run under motor wire), `55.0 mm` confirmed battery clearances (`19.13 mm` to motor cans, `19.30 mm` to `PA2.0-6P` encoder plugs, `0.50 mm` to servo), buck clearances (`0.80 mm` Buck #1 to `LM18200`-left, `1.10 mm` Buck #1 to `MPU9250`, `1.15 mm` Buck #1 crosswise slots to PCB, `5.75 mm` Buck #1 slot to encoder slot, `2.45 mm` Buck #1 slot to `LM18200`-left, `1.50 mm` Buck #1 west rail to encoder slot, `0.50 mm` Buck #2 west rail to front slot & NE rail to front washer, `12.70 mm` Buck #2 to `LM18200`-right, `0.50 mm` Buck #2 to motor wires, `2.50 mm` Buck #2 to east outline incl. flush `2.00 mm` east cradle wall, `2.70 mm` `PWR_BUCK2_JOG` over `100 µF` cap), motor-can clearance (`5.90 mm`), Jetson-nut/stud-to-heatsink clearance (`2.50 mm`), `Pi Cam V2` M2 nut-driver-to-gusset clearance (`2.36 mm`), and crown margins (`5.80 mm` `7-pin` slot to STC wall, `3.00 mm` to louver, `1.90 mm` XY around plug, `0.39 mm` plan / `2.43 mm` 3D STC corner).
+- **Wall margins**: analytic margins — documented tripwires with per-entry thresholds (see `MARGIN_MIN_OVERRIDES` in `cad/src/analytic_margins.py`), guarding `+Y` `E-TEN1021` spacings (`2.40 mm` outer-edge ligament around `Ø12.2 mm` bore, `2.92 mm` nut-to-wrench-bay, `1.00 mm` nut-to-LMD PCB Z, `0.60 mm` under-wing body to outer edge), `-Y` wing spacings (`1.22 mm` fuse to rear right-LMD nut, `2.50 mm` fuse holder to wing edge), motor-wire clearances around the spinning `Ø20.2 mm` ferrite disc (`0.85 mm` Z motor wire, `1.00 mm` `12 V` north run under motor wire), `55.0 mm` confirmed battery clearances (`19.13 mm` to motor cans, `19.30 mm` to `PA2.0-6P` encoder plugs, `0.50 mm` to servo), buck clearances (`0.80 mm` Buck #1 to `LM18200`-left, `1.10 mm` Buck #1 to `MPU9250`, `1.15 mm` Buck #1 crosswise slots to PCB, `5.75 mm` Buck #1 slot to encoder slot, `2.45 mm` Buck #1 slot to `LM18200`-left, `1.50 mm` Buck #1 west rail to encoder slot, `0.50 mm` Buck #2 west rail to front slot & NE rail to front washer, `12.70 mm` Buck #2 to `LM18200`-right, `0.50 mm` Buck #2 to motor wires, `2.50 mm` Buck #2 to east outline incl. flush `2.00 mm` east cradle wall, `2.70 mm` `PWR_BUCK2_JOG` over `100 µF` cap), motor-can clearance (`5.90 mm`), Jetson-nut/stud-to-heatsink clearance (`2.50 mm`), `Pi Cam V2` M2 nut-driver-to-gusset clearance (`2.36 mm`), and crown margins (`5.80 mm` `7-pin` slot to STC wall, `3.00 mm` to louver, `1.90 mm` XY around plug, `0.39 mm` plan / `2.43 mm` 3D STC corner).
 - **Thin pillar margins**: upper-deck roof pillars (`8.0 × 8.0 mm` at `(4.0/95.0, ±55.5)`) sit `1.0 mm` from the deck edge (bolt-hole wall `2.4 mm`); lower-tub front pillars are similarly close to the flared outline. As-designed; moving them needs a pillar-layout redesign.
-- **`Validity gate`**: `part.is_valid` on all 7 exported parts + flat-Z / `180 mm` bed fit on all 6 printable parts; watertight/manifold & FDM printability are verified by `build123d-mcp` via `cad/tests/rerun_printability.py`.
-- The per-part printability findings below are from **`build123d-mcp` round r31** (`python3 cad/tests/rerun_printability.py --round r31 --no-sandbox`, `validate` + `analyze_printability`, `build_volume="180 180 180"`, `support_angle=45`, `0.4 mm` nozzle) against the current `cad/step/*.step` files — all 6 printable STEPs PASS `validate` (1 solid, watertight/manifold, BRep valid; [`docs/evidence/mcp_printability_r31.txt`](../docs/evidence/mcp_printability_r31.txt) + [`.json`](../docs/evidence/mcp_printability_r31.json)):
+- **Historical `r31` printability evidence**:
+  - The per-part printability findings below are from **`r31` baseline verification** (`build_volume="180 180 180"`, `support_angle=45`, `0.4 mm` nozzle) against `cad/step/*.step` — all 6 printable STEPs passed `validate` (1 solid, watertight/manifold, BRep valid; [`docs/evidence/mcp_printability_r31.txt`](../docs/evidence/mcp_printability_r31.txt) + [`.json`](../docs/evidence/mcp_printability_r31.json)):
   - `exo_lower_tub.step` (`157.0 × 149.0 × 43.0 mm`, `66,885.3 mm³`, `84.9 g` solid): **`0 findings`** — support-free (`45°` chamfer-ring insert pockets; true `3.5 mm` 4-sided Buck #1 & Buck #2 locator rails with flush `2.0 mm` east nose wall & under-buck cooling windows; `+Y` `Ø12.2 mm` `E-TEN1021` bore & boxed `22 mm` wrench bay).
   - `exo_upper_deck.step` (`149.0 × 121.0 × 38.5 mm`, `48,078.1 mm³`, `61.1 g` solid): **`0 findings`** — support-free (`45°` chamfer-ring insert pockets + side/east/camera weight-relief pockets).
   - `exo_lidar_crown.step` (`114.0 × 120.0 × 7.5 mm`, `31,544.6 mm³`, `40.1 g` solid): **`0 findings`** — support-free flat print (5 weight-relief/convection pockets).
@@ -64,7 +61,7 @@ Print from the single multi-plate 3MF `cad/3mf/amr_production_a1mini_r31_35mm.3m
 
 ### Stack fasteners (A-C2, assembly audit 2026-11-30)
 
-Both exo-cage stacks are clamped by M3 socket-head cap screws (ISO 4762, A2 stainless, 2.5 mm Allen key) into brass M3 heat-set inserts (OD 4.2 mm, length 8.0 mm) pressed into the pillar bases from below. Inserts are modelled (`cad/src/exo_chassis.py: make_stack_fastener_refs`) and covered by the interference checks; the dia-4.0 mm pockets are cut in the printed parts (0.1 mm radial press-fit interference by design, allowlist category (e) in `build_all.py`).
+Both exo-cage stacks are clamped by M3 socket-head cap screws (ISO 4762, A2 stainless, 2.5 mm Allen key) into brass M3 heat-set inserts (OD 4.2 mm, length 8.0 mm) pressed into the pillar bases from below; the dia-4.0 mm pockets are cut in the printed parts (`0.1 mm` radial press-fit interference by design).
 
 | Size | Length | Head | Qty | Location |
 | --- | --- | --- | --- | --- |
@@ -98,28 +95,21 @@ Full assembly/disassembly procedure: `docs/ASSEMBLY.md`.
 ---
 
 ## Directory Layout
-- [`docker/Dockerfile`](docker/Dockerfile) — `linux/arm64` image (`amr-build123d-mcp:latest`) with pinned `build123d 0.13.0`, `build123d-mcp 0.3.91`, `cadquery-ocp-novtk 8.0.1.1.0`, `vtk 9.7.2`, `resvg-py 0.5.0`, `networkx 3.7`, `lxml 6.2.1` (trimesh 3MF re-import, round 14 m7), and `Xvfb`.
-- [`src/params.py`](src/params.py) — Single source of truth for dimensions, calibrated kit holes, and exo-cage Z stack.
-- [`src/stock_chassis.py`](src/stock_chassis.py) — Calibrated stock `2.0 mm` metal base (`NO. 1`), spoked `65 mm` wheels, `NO. 14`/`NO. 15`/`NO. 16` Ackermann steering, `MG996R`, `RS365` motors, and `E-TEN1021` `15 A` toggle switch (discarded acrylic `NO. 2` and `KCD11` removed).
-- [`src/electronics.py`](src/electronics.py) — Calibrated `55.6 × 35.4 mm` 7-fin `LM18200`, `Pico`, `MPU9250`, `Bucks` (`XH-M249` + VOKTTA `LM2596S`), `Jetson Nano 2GB`, `RPLIDAR A1M8`, `RPi Camera V2`, `Intel RealSense D435i`, `TP-Link Archer T2U Plus`, and trunk/power cables.
-- [`src/exo_chassis.py`](src/exo_chassis.py) — Sculpted PETG `exo_lower_tub`, `exo_upper_deck`, `exo_lidar_crown`, `exo_rear_spacer_35mm`, and full v3.1 assemblies.
-- [`src/camera_mounts.py`](src/camera_mounts.py) — Support-free PETG camera brackets (`camera_v2_mount`, `realsense_d435i_mount`).
-- [`src/build_all.py`](src/build_all.py) — Automated B-Rep validation, interference & margin checks, STEP/STL export, and VTK rendering.
-- `step/` — Exact B-Rep `.step` models (`exo_lower_tub.step`, `exo_upper_deck.step`, `exo_lidar_crown.step`, `exo_rear_spacer_35mm.step`, `camera_v2_mount.step`, `realsense_d435i_mount.step`, `stock_metal_base_no1.step`, `stock_kit_assembly.step`, `full_amr_assembly.step`, `full_amr_realsense_assembly.step`). Git note (blind round 13, AGY L16): the `~9–10 MB` text assembly STEPs are committed directly (`.git` is already ~48 MB) — consider Git LFS (or release artifacts) for assembly STEPs in future; do NOT move STEPs or rewrite history in this round.
-- `stl/` — Binary `.stl` meshes ready for Bambu Studio (`exo_lower_tub.stl`, `exo_upper_deck.stl`, `exo_lidar_crown.stl`, `exo_rear_spacer_35mm.stl`, `camera_v2_mount.stl`, `realsense_d435i_mount.stl`, `stock_metal_base_no1.stl`).
-- `renders/` — Headless VTK previews (all **8 PNG views** regenerated in round 27: [`exo_lower_tub_layout.png`](renders/exo_lower_tub_layout.png), [`full_amr_iso.png`](renders/full_amr_iso.png), [`full_amr_realsense_iso.png`](renders/full_amr_realsense_iso.png), [`full_amr_rear_iso.png`](renders/full_amr_rear_iso.png), [`full_amr_side.png`](renders/full_amr_side.png), [`full_amr_top.png`](renders/full_amr_top.png), [`printable_parts_sheet.png`](renders/printable_parts_sheet.png), [`stock_kit_iso.png`](renders/stock_kit_iso.png)). PNG renders are **off by default** (`AMR_RENDER` flag — see the build section below).
+- [`src/params.py`](src/params.py) — Single source of truth for `sim2real` datums, calibrated kit holes, and exo-cage Z stack.
+- [`src/analytic_margins.py`](src/analytic_margins.py) — Pure-Python clearance and overhang tripwires (host-runnable, zero CAD kernel deps).
+- [`src/build_production_plates.py`](src/build_production_plates.py) — Multi-plate Bambu Studio `.3mf` packer (`trimesh`) for `3mf/amr_production_a1mini_r31_35mm.3mf`.
+- `step/` — Exact B-Rep `.step` models exported from SolidCraft (`/home/ubuntu/ws/3dprint/amr_v31/`).
+- `stl/` — Binary `.stl` meshes ready for Bambu Studio and synced byte-identically to `../urdf/meshes/`.
+- `renders/` — Static PNG previews (`8` views).
 
 ---
 
-## Build, Verify & Export (Container-First)
+## Host Verification & Plate Packing
 
 ```bash
-docker run --rm -u 1001:1001 -e HOME=/tmp \
-  -v /home/ubuntu/ws:/home/ubuntu/ws \
-  -w /home/ubuntu/ws/amr \
-  --entrypoint python3 \
-  amr-build123d-mcp:latest \
-  -u cad/src/build_all.py
+bash scripts/check_amr_sync.sh
+python3 -m unittest discover -s cad/tests -p "test_*.py" -v
+python3 cad/src/analytic_margins.py
 ```
 
-PNG renders are **off by default** (`ALL CHECKS & EXPORTS SUCCEEDED (renders skipped).`). To regenerate all 8 PNG renders, add `-e AMR_RENDER=1` (`ALL CHECKS, EXPORTS & RENDERS SUCCEEDED.`): `_flatten_colored_shapes()` skips OCCT copy on identity transforms and explicitly cleans up VTK render windows/caches per view, keeping total runtime (all checks + exports + all 8 PNGs) at **~4m17s** with zero host OOM.
+All host checks run in `<0.2s` with zero Docker or OCCT dependencies.
