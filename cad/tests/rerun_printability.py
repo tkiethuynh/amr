@@ -50,8 +50,8 @@ PARTS = [
 def build_cmd(no_sandbox):
     cmd = ["docker", "run", "--rm", "-i",
            "-u", "1001:1001", "-e", "HOME=/tmp",
-           "-v", "/home/ubuntu/ws:/home/ubuntu/ws",
-           "-w", "/home/ubuntu/ws/amr",
+           "-v", f"{REPO}:{REPO}",
+           "-w", str(REPO),
            "amr-build123d-mcp:latest",
            "--exec-timeout", "600"]
     if no_sandbox:

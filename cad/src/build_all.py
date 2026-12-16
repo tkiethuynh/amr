@@ -1488,12 +1488,20 @@ def render_views(
 
 
 def main() -> int:
+    check_only = "--check-only" in sys.argv[1:] or os.environ.get("AMR_CHECK_ONLY", "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+    )
     parts = verify_all_geometry()
     stock_asm = make_stock_kit_assembly(steer_deg=0.0)
     full_asm_picam = make_full_amr_assembly(steer_deg=0.0, camera_mode="pi_cam_v2")
     full_asm_d435 = make_full_amr_assembly(steer_deg=0.0, camera_mode="realsense_d435i")
     verify_assemblies(stock_asm, full_asm_picam, full_asm_d435)
     verify_pulled_flush_underfloor()
+    if check_only:
+        print("\nALL CHECKS SUCCEEDED (--check-only; STEP/STL exports and renders skipped).")
+        return 0
     # Export & render clean assemblies without chunky wire/zip-tie keepout boxes
     show_routing = os.environ.get("AMR_SHOW_ROUTING", "").strip().lower() in ("1", "true", "yes")
     if not show_routing:
