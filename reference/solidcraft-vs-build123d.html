@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Reference: SolidCraft vs. build123d &amp; Migration</title>
+  <link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+  <h1>SolidCraft vs. <code>build123d</code> — Quick Reference</h1>
+  <p class="subtitle">Compressed decision guide for migrating AMR CAD to SolidCraft.</p>
+
+  <h2>1. When to Use Each Tool</h2>
+  <table>
+    <thead>
+      <tr><th>Scenario</th><th>Use</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>New standalone 3D-printed parts, brackets, enclosures</td>
+        <td><strong>SolidCraft</strong> (<code>.sc</code>)</td>
+        <td>Native parametric timeline, built-in <code>inspect.thickness</code>, RTX 3070 renders, and instant <code>solidcraft.001060.xyz</code> links.</td>
+      </tr>
+      <tr>
+        <td>Quick tweak to an existing exported part</td>
+        <td><strong>SolidCraft</strong> (<code>file.insert_step</code> + cut/join)</td>
+        <td>Fastest path (like our <code>camera_v2_mount.sc</code> gusset trim) without rewriting the whole part from scratch.</td>
+      </tr>
+      <tr>
+        <td>Full-robot CI checks (4,371 B-Rep interference pairs, Python unit assertions)</td>
+        <td><strong><code>build123d</code></strong> (until migrated)</td>
+        <td>Existing <code>cad/src/build_all.py</code> encodes <code>r31</code> hardware clearances and <code>3mf</code> plate packing in Python.</td>
+      </tr>
+      <tr>
+        <td>Gazebo / Nav2 kinematics &amp; sensors</td>
+        <td><strong><code>urdf/amr_base.urdf.xacro</code></strong></td>
+        <td>Owns <code>sim2real</code> datums (wheelbase, track, wheel radius, IMU/camera/LiDAR frames). Never let CAD drift from it.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2. Two Migration Paths from <code>build123d</code> → SolidCraft</h2>
+  <table>
+    <thead>
+      <tr><th>Path</th><th>How</th><th>Trade-off</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>A. Patch-on-STEP</strong> (what we did for <code>camera_v2_mount</code>)</td>
+        <td>Copy <code>.step</code> to <code>/home/ubuntu/ws/3dprint/&lt;proj&gt;/</code> → <code>file.insert_step</code> → sketch/extrude edits → <code>file.save_as</code> <code>.sc</code>.</td>
+        <td>Very fast; base geometry is a frozen <code>Import</code> feature, only new features are parametric.</td>
+      </tr>
+      <tr>
+        <td><strong>B. Native Parametric Rebuild</strong> (full migration)</td>
+        <td>Define parameters (<code>wall_x0</code>, <code>gusset_z_top</code>) → build with primitives + sketches → verify with <code>measure</code> &amp; <code>inspect.*</code> → save <code>.sc</code>.</td>
+        <td>100% editable timeline &amp; parameters in SolidCraft; retire the Python file once verified.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. Mandatory SolidCraft Check Loop</h2>
+  <ol>
+    <li><code>measure {}</code> — verify exact bounding box, volume, and mass against <code>sim2real</code> datums.</li>
+    <li><code>inspect.thickness {"min": 1.5}</code> — catch thin walls before slicing for the Bambu Lab A1 mini.</li>
+    <li><code>inspect.interference {}</code> — required whenever a design has 2+ bodies.</li>
+    <li><code>solidcraft-render render &lt;part&gt;.sc --out &lt;part&gt;_render.png --overwrite</code> — visual check.</li>
+  </ol>
+
+  <footer>
+    <p>Back to <a href="../lessons/0001-solidcraft-vs-build123d-and-migration.html">Lesson 0001</a> · See also <a href="../MISSION.md">MISSION.md</a></p>
+  </footer>
+</body>
+</html>

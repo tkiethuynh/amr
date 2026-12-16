@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 0001: SolidCraft vs. build123d &amp; Migrating Cleanly</title>
+  <link rel="stylesheet" href="../assets/lesson.css">
+  <script defer src="../assets/quiz.js"></script>
+</head>
+<body>
+  <h1>Lesson 0001: Why Both Tools Existed — and How to Migrate to SolidCraft</h1>
+  <p class="subtitle">Tied to <a href="../MISSION.md">Mission: Migrate Fully to SolidCraft &amp; Master CAD Tool Selection</a></p>
+
+  <div class="callout">
+    <strong>Core idea:</strong> You do not need two CAD systems long-term. We used <code>build123d</code> and SolidCraft together on <code>r31</code> only because the AMR repo already lived in <code>build123d</code>, while SolidCraft gave you interactive inspection, RTX 3070 renders, and <code>solidcraft.001060.xyz</code> sharing.
+  </div>
+
+  <h2>1. What Each Tool Actually Does</h2>
+  <ul>
+    <li><strong><code>build123d</code></strong> (<code>cad/src/*.py</code>): Code-first OpenCASCADE CAD. Great for scripted multi-assembly checks (<code>build_all.py</code> runs 4,371 interference checks), but slow to iterate visually and has no web viewer.</li>
+    <li><strong>SolidCraft</strong> (<code>/home/ubuntu/ws/3dprint/amr_v31/*.sc</code>): Feature-timeline parametric CAD with built-in thickness/interference checks, RTX 3070 rendering, and browser-based 3D sharing.</li>
+    <li><strong><code>urdf/amr_base.urdf.xacro</code></strong>: Not a CAD modeler — it is your <code>sim2real</code> contract (wheelbase <code>0.1370 m</code>, wheel radius <code>0.0325 m</code>, IMU/camera/LiDAR frames).</li>
+  </ul>
+
+  <h2>2. How Migration Works (Two Real Paths)</h2>
+  <p>When moving a part from <code>build123d</code> to SolidCraft, you have two choices:</p>
+  <ol>
+    <li><strong>Patch-on-STEP</strong>: Import the <code>.step</code> file with <code>file.insert_step</code> and add SolidCraft features on top. That is how we trimmed <code>camera_v2_mount.sc</code> from <code>6287.56 mm³</code> to <code>6220.09 mm³</code> in one batch without altering the <code>Pi Cam V2</code> optical pose.</li>
+    <li><strong>Native Parametric Rebuild</strong>: Rebuild the part from SolidCraft parameters, primitives, and sketches so every dimension stays editable in the timeline — then retire the Python file for that part.</li>
+  </ol>
+
+  <h2>3. Quick Retrieval Check</h2>
+
+  <div class="quiz-q" data-answer="1" data-explain="New standalone printable parts belong natively in SolidCraft under /home/ubuntu/ws/3dprint/.">
+    <strong>Q1.</strong> You want to design a brand-new standalone bracket for a sensor and share a live 3D link. Which tool should you use?
+    <div class="quiz-opts">
+      <button class="quiz-opt">Use build123d Python scripts inside Docker only</button>
+      <button class="quiz-opt">Use SolidCraft natively under the 3dprint workspace</button>
+      <button class="quiz-opt">Edit the URDF xacro file directly first</button>
+    </div>
+    <div class="quiz-fb"></div>
+  </div>
+
+  <div class="quiz-q" data-answer="0" data-explain="Patch-on-STEP freezes the imported base solid; only new cuts/joins are parametric.">
+    <strong>Q2.</strong> What is the main limitation of Patch-on-STEP (<code>file.insert_step</code> + cut) compared to a native SolidCraft rebuild?
+    <div class="quiz-opts">
+      <button class="quiz-opt">Original dimensions are frozen inside the imported base</button>
+      <button class="quiz-opt">Imported STEP files cannot be exported to STL</button>
+      <button class="quiz-opt">SolidCraft cannot run thickness analysis on imported solids</button>
+    </div>
+    <div class="quiz-fb"></div>
+  </div>
+
+  <div class="quiz-q" data-answer="2" data-explain="Preserving sensor poses, kinematics, and URDF datums keeps sim and real hardware matched.">
+    <strong>Q3.</strong> What makes a CAD revision safe for <code>sim2real</code> on an already-printed robot like <code>r31</code>?
+    <div class="quiz-opts">
+      <button class="quiz-opt">Changing wheel track width without updating URDF files</button>
+      <button class="quiz-opt">Moving the LiDAR scan plane higher for clearance</button>
+      <button class="quiz-opt">Preserving sensor poses, kinematics, and URDF datum values</button>
+    </div>
+    <div class="quiz-fb"></div>
+  </div>
+
+  <h2>4. Hands-On Win (1 Minute)</h2>
+  <p>Open <a href="https://solidcraft.001060.xyz/?open=/workspace/amr_v31/camera_v2_mount.sc" target="_blank" rel="noopener">camera_v2_mount.sc in SolidCraft</a> and inspect the feature timeline: notice the imported <code>camera_v2_mount_petg</code> base followed by <code>gusset_trim_sketch</code> and <code>gusset_clearance_trim</code>.</p>
+
+  <footer>
+    <p><strong>Reference:</strong> <a href="../reference/solidcraft-vs-build123d.html">SolidCraft vs. build123d Quick Reference</a> · <strong>Primary Sources:</strong> <a href="../RESOURCES.md">RESOURCES.md</a> · <a href="../docs/adr/0003-solidcraft-primary-cad-workspace.md">ADR 0003</a></p>
+    <p><em>Questions?</em> Ask me anytime — for example: "Walk me through rebuilding <code>camera_v2_mount</code> natively in SolidCraft from parameters" or "When should I retire <code>build_all.py</code>?"</p>
+  </footer>
+</body>
+</html>
