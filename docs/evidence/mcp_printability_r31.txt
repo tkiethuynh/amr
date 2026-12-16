@@ -195,4 +195,12 @@ Updated hdr7_slot (58.0, 27.0, 32.0 x 16.0 mm) and stc_standoff_h (2.0 mm) from 
 - 1 solid, bbox [-10.0, -60.0, 0.0] .. [104.0, 60.0, 7.5] mm (<= 180 x 180 mm A1 mini bed)
 - Watertight closed manifold STL verified by cad/src/build_production_plates.py (20,964 tris, 31.4 cm^3 solid)
 
+===== exo_upper_deck (SolidCraft refresh 2026-12-16) =====
+-- solidcraft-cli eval + inspect.thickness + inspect.overhang.report + pure-Python STL watertightness --
+Added rounded truss through-cutouts (rear-mid twin 17x30.5 mm, rear-left 18x24 mm, r=4.0 mm), expanded central relief bays (40..81 x +-2.5..33 mm, r=4.0 mm), and 4 outer corner chamfers on the 3.0 mm horizontal plate while preserving >= 5 mm ribs, >= 6 mm keep-out collars, and all pillars/gussets/sim2real datums:
+- 1 solid (closed: true, 1 shell, 190 faces), bbox [-10.0, -60.5, 0.0] .. [139.0, 60.5, 38.5] mm (<= 180 x 180 mm A1 mini bed)
+- Volume: 40,449.7 mm^3 (40.45 cm^3, 52.18 g PETG) vs r31 baseline 48,078.1 mm^3 (48.08 cm^3, 62.02 g) — 15.87% solid-volume reduction (7.63 cm^3 saved)
+- inspect.thickness: below_min=0 (min=1.0 mm, thinnest=2.07 mm at pillar insert pocket); inspect.overhang.report: 0 overhang faces (total_area_mm2=0.0)
+- Watertight closed manifold STL verified by cad/src/build_production_plates.py (53,424 tris, 40.5 cm^3 solid)
+
 
