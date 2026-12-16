@@ -206,21 +206,23 @@ def main() -> int:
     assert_dist("pi2 PCB east edge vs CAM_FFC_SLOT", 102.25 - 94.5, 1.0)
 
     # --- Exports --------------------------------------------------------------
-    b3d.export_step(deck, str(STEP_DIR / "exo_upper_deck_pi2.step"))
-    b3d.export_stl(deck, str(STL_DIR / "exo_upper_deck_pi2.stl"))
-    b3d.export_step(pi2, str(STEP_DIR / "raspberry_pi2_compute.step"))
-    assembly = b3d.Compound(
-        label="amr_pi2_variant_deck_assembly",
-        children=[deck, pi2, wifi, plug, cam_mount, crown],
-    )
-    b3d.export_step(assembly, str(STEP_DIR / "amr_pi2_variant_assembly.step"))
+    check_only = "--check-only" in sys.argv[1:]
+    if not check_only:
+        b3d.export_step(deck, str(STEP_DIR / "exo_upper_deck_pi2.step"))
+        b3d.export_stl(deck, str(STL_DIR / "exo_upper_deck_pi2.stl"))
+        b3d.export_step(pi2, str(STEP_DIR / "raspberry_pi2_compute.step"))
+        assembly = b3d.Compound(
+            label="amr_pi2_variant_deck_assembly",
+            children=[deck, pi2, wifi, plug, cam_mount, crown],
+        )
+        b3d.export_step(assembly, str(STEP_DIR / "amr_pi2_variant_assembly.step"))
 
     print("\n".join(CHECKS))
     print(f"\n{len(CHECKS) - len(FAILURES)}/{len(CHECKS)} checks passed")
     if FAILURES:
         print("FAILURES:", FAILURES)
         return 1
-    print("ALL CHECKS, EXPORTS SUCCEEDED")
+    print("ALL CHECKS SUCCEEDED (--check-only; exports skipped)." if check_only else "ALL CHECKS, EXPORTS SUCCEEDED")
     return 0
 
 

@@ -44,6 +44,7 @@ PART_MANIFEST: tuple[PartSpec, ...] = (
 SOLIDCRAFT_ASSEMBLY_EXPORTS: tuple[str, ...] = ("full_amr_assembly",)
 
 ADR_LINK_RE = re.compile(r"docs/adr/[0-9]{4}-[a-z0-9-]+\.md")
+TEST_README_SCRIPT_RE = re.compile(r"^##\s+`([a-zA-Z0-9_]+\.py)`", re.MULTILINE)
 ADR_SCAN_FILES = ("README.md", "RESOURCES.md")
 ADR_SCAN_DIRS = ("docs", "lessons", "reference")
 
@@ -159,6 +160,19 @@ def verify_adr_links(repo_root: Path) -> list[str]:
     for adr_rel in sorted(referenced):
         if not (repo_root / adr_rel).is_file():
             errors.append(f"broken ADR reference: {adr_rel}")
+    return errors
+
+
+def verify_test_readme_refs(repo_root: Path) -> list[str]:
+    """Verify script headings in cad/tests/README.md resolve to existing files."""
+    readme = repo_root / "cad" / "tests" / "README.md"
+    if not readme.is_file():
+        return []
+    text = readme.read_text(encoding="utf-8", errors="ignore")
+    errors: list[str] = []
+    for name in TEST_README_SCRIPT_RE.findall(text):
+        if not (repo_root / "cad" / "tests" / name).is_file():
+            errors.append(f"cad/tests/README.md references missing script: cad/tests/{name}")
     return errors
 
 
@@ -317,6 +331,7 @@ def run_all_checks(
     errors: list[str] = []
     errors.extend(verify_urdf_stl_parity(repo_root))
     errors.extend(verify_adr_links(repo_root))
+    errors.extend(verify_test_readme_refs(repo_root))
     errors.extend(verify_solidcraft_step_sync(repo_root, sc_step_dir=sc_step_dir))
     errors.extend(verify_printability_freshness(repo_root))
     errors.extend(verify_sim2real_datums(repo_root))
