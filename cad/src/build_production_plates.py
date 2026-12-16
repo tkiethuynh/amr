@@ -1,37 +1,38 @@
+#!/usr/bin/env python3
 """Generate ONE multi-plate Bambu Studio .3mf project file for the Bambu Lab A1 mini (180x180x180 mm).
 
-Packs all 4 production PETG parts (Pi Cam V2 build — zero test kit, zero obsolete spacers,
-round 30: the 6x printed NO. 23 shims are deleted, replaced by bought 35 mm standoffs;
-round 31: IMU remodelled GY-521 -> GY-9250, tub holes moved, no other part changes)
-into 3 plates inside a single .3mf project file with production structural settings baked in:
-  - 0.20 mm layer height, Arachne walls, 3 wall loops, 4 top / 4 bottom shells
-  - 20% gyroid infill, no supports, PETG 250 C nozzle / 70 C bed, no brim
-
-Output:
-  cad/3mf/amr_production_a1mini_r31_35mm.3mf
-    Plate 1 ("Plate 1 - Lower Tub"):         01_Lower_Tub
-    Plate 2 ("Plate 2 - Upper Deck"):        02_Upper_Deck
-    Plate 3 ("Plate 3 - Crown + Cam"):       03_LiDAR_Crown, 04_PiCam_V2_Mount
+Pure-Python implementation (zero third-party dependencies): parses binary STLs,
+verifies watertightness, A1 mini bed margins, and pairwise XY gaps, writes the
+multi-plate .3mf archive, and round-trip verifies the XML/ZIP structure.
 """
-
 from __future__ import annotations
 
-import io
 import json
 import math
+import struct
+import sys
+import xml.etree.ElementTree as ET
 import zipfile
+from dataclasses import dataclass, field
 from pathlib import Path
 
-import trimesh
+REPO_ROOT = Path(__file__).resolve().parents[2]
+for _p in (str(REPO_ROOT), str(REPO_ROOT / "scripts")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
-CAD_DIR = Path(__file__).resolve().parent.parent
+import amr_sync  # noqa: E402
+
+CAD_DIR = REPO_ROOT / "cad"
 STL_DIR = CAD_DIR / "stl"
 THREEMF_DIR = CAD_DIR / "3mf"
+DEFAULT_OUT_PATH = THREEMF_DIR / "amr_production_a1mini_r31_35mm.3mf"
 
 BED_SIZE = 180.0
 BED_MARGIN = 6.0
 # Bambu Studio plate spacing on canvas (1.2x bed width = 216 mm for A1 mini)
 PLATE_STRIDE_X = 216.0
+PETG_DENSITY_G_CM3 = 1.27
 
 _MODEL_HEAD = (
     '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -42,48 +43,7 @@ _MODEL_HEAD = (
     "  <resources>\n"
 )
 
-
-def _mesh_xml(obj_id: int, vertices, triangles) -> str:
-    v = "".join(f'<vertex x="{x:.4f}" y="{y:.4f}" z="{z:.4f}"/>' for x, y, z in vertices)
-    t = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in triangles)
-    return (
-        f'<object id="{obj_id}" type="model"><mesh><vertices>{v}</vertices>'
-        f"<triangles>{t}</triangles></mesh></object>"
-    )
-
-
-def _content_types(extra: str = "") -> str:
-    return (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n'
-        '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n'
-        '  <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>\n'
-        '  <Default Extension="config" ContentType="application/xml"/>\n'
-        '  <Default Extension="json" ContentType="application/json"/>\n'
-        '  <Default Extension="xml" ContentType="application/xml"/>\n'
-        "</Types>\n" + extra
-    )
-
-
-def _rels() -> str:
-    return (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n'
-        '  <Relationship Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel" Target="/3D/3dmodel.model" Id="rel-1"/>\n'
-        "</Relationships>\n"
-    )
-
-
-def _slice_info_xml() -> str:
-    return (
-        '<?xml version="1.0" encoding="UTF-8"?>\n<config>\n  <header>\n'
-        '    <header_item key="X-BBL-Client-Type" value="slicer"/>\n'
-        '    <header_item key="X-BBL-Client-Version" value="02.09.01.70"/>\n'
-        "  </header>\n</config>\n"
-    )
-
-
-# Production structural PETG settings (cad/README.md: 3 walls, 20% gyroid, 4 top/4 bottom)
+# Production structural PETG settings (3 walls, 20% gyroid, 4 top/4 bottom)
 PROD_PROJECT_SETTINGS: dict = {
     "printer_model": "Bambu Lab A1 mini",
     "printer_variant": "0.4",
@@ -177,42 +137,206 @@ PROD_PROJECT_SETTINGS: dict = {
     "printable_height": "180",
 }
 
+PlateItem = tuple[str, str, float, float, float]
+PlateSpec = tuple[str, list[PlateItem]]
+
+
+@dataclass
+class TriangleMesh:
+    """Pure-Python indexed triangle mesh with watertightness and volume helpers."""
+
+    vertices: list[tuple[float, float, float]]
+    triangles: list[tuple[int, int, int]]
+
+    @property
+    def bounds(self) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
+        xs = [v[0] for v in self.vertices]
+        ys = [v[1] for v in self.vertices]
+        zs = [v[2] for v in self.vertices]
+        return (min(xs), min(ys), min(zs)), (max(xs), max(ys), max(zs))
+
+    @property
+    def is_watertight(self) -> bool:
+        if not self.triangles:
+            return False
+        edges: dict[tuple[int, int], int] = {}
+        for a, b, c in self.triangles:
+            for u, v in ((a, b), (b, c), (c, a)):
+                if u == v:
+                    return False
+                edges[(u, v)] = edges.get((u, v), 0) + 1
+        return all(count == 1 and edges.get((v, u), 0) == 1 for (u, v), count in edges.items())
+
+    @property
+    def volume(self) -> float:
+        verts = self.vertices
+        total = 0.0
+        for i0, i1, i2 in self.triangles:
+            x0, y0, z0 = verts[i0]
+            x1, y1, z1 = verts[i1]
+            x2, y2, z2 = verts[i2]
+            cx = y1 * z2 - z1 * y2
+            cy = z1 * x2 - x1 * z2
+            cz = x1 * y2 - y1 * x2
+            total += x0 * cx + y0 * cy + z0 * cz
+        return abs(total) / 6.0
+
+    def rotate_z(self, deg: float) -> None:
+        if abs(deg) <= 1e-6:
+            return
+        rad = math.radians(deg)
+        c, s = math.cos(rad), math.sin(rad)
+        self.vertices = [(x * c - y * s, x * s + y * c, z) for x, y, z in self.vertices]
+
+    def translate(self, dx: float, dy: float, dz: float) -> None:
+        self.vertices = [(x + dx, y + dy, z + dz) for x, y, z in self.vertices]
+
+
+@dataclass
+class PackReport:
+    out_path: Path
+    n_plates: int
+    n_objects: int
+    total_volume_cm3: float
+    triangle_counts: dict[str, int] = field(default_factory=dict)
+
+
+def _load_binary_stl(path: Path) -> TriangleMesh:
+    data = path.read_bytes()
+    if len(data) < 84:
+        raise ValueError(f"STL too small (<84 bytes): {path}")
+    n_tris = struct.unpack_from("<I", data, 80)[0]
+    expected_len = 84 + n_tris * 50
+    if len(data) != expected_len:
+        raise ValueError(f"Only binary STL is supported ({path}: len={len(data)}, expected={expected_len})")
+
+    vert_map: dict[tuple[float, float, float], int] = {}
+    vertices: list[tuple[float, float, float]] = []
+    triangles: list[tuple[int, int, int]] = []
+    unpack = struct.Struct("<12fH").unpack_from
+
+    for offset in range(84, expected_len, 50):
+        vals = unpack(data, offset)
+        tri: list[int] = []
+        for base in (3, 6, 9):
+            key = (round(vals[base], 5), round(vals[base + 1], 5), round(vals[base + 2], 5))
+            idx = vert_map.get(key)
+            if idx is None:
+                idx = len(vertices)
+                vert_map[key] = idx
+                vertices.append((float(vals[base]), float(vals[base + 1]), float(vals[base + 2])))
+            tri.append(idx)
+        triangles.append((tri[0], tri[1], tri[2]))
+    return TriangleMesh(vertices=vertices, triangles=triangles)
+
+
+def _mesh_xml(obj_id: int, mesh: TriangleMesh) -> str:
+    v = "".join(f'<vertex x="{x:.4f}" y="{y:.4f}" z="{z:.4f}"/>' for x, y, z in mesh.vertices)
+    t = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in mesh.triangles)
+    return (
+        f'<object id="{obj_id}" type="model"><mesh><vertices>{v}</vertices>'
+        f"<triangles>{t}</triangles></mesh></object>"
+    )
+
+
+def _content_types() -> str:
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n'
+        '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n'
+        '  <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>\n'
+        '  <Default Extension="config" ContentType="application/xml"/>\n'
+        '  <Default Extension="json" ContentType="application/json"/>\n'
+        '  <Default Extension="xml" ContentType="application/xml"/>\n'
+        "</Types>\n"
+    )
+
+
+def _rels() -> str:
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n'
+        '  <Relationship Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel" Target="/3D/3dmodel.model" Id="rel-1"/>\n'
+        "</Relationships>\n"
+    )
+
+
+def _slice_info_xml() -> str:
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n<config>\n  <header>\n'
+        '    <header_item key="X-BBL-Client-Type" value="slicer"/>\n'
+        '    <header_item key="X-BBL-Client-Version" value="02.09.01.70"/>\n'
+        "  </header>\n</config>\n"
+    )
+
 
 def _load_and_place_stl(
-    stl_name: str,
+    stl_path: Path,
     target_cx: float,
     target_cy: float,
     rot_z_deg: float = 0.0,
-) -> tuple[trimesh.Trimesh, tuple[list, list]]:
-    mesh = trimesh.load(str(STL_DIR / stl_name), force="mesh")
+) -> TriangleMesh:
+    mesh = _load_binary_stl(stl_path)
     if not mesh.is_watertight:
-        raise AssertionError(f"STL not watertight: {stl_name}")
-    if abs(rot_z_deg) > 1e-6:
-        mat = trimesh.transformations.rotation_matrix(math.radians(rot_z_deg), [0, 0, 1])
-        mesh.apply_transform(mat)
+        raise AssertionError(f"STL not watertight: {stl_path.name}")
+    mesh.rotate_z(rot_z_deg)
     bmin, bmax = mesh.bounds
     cx = (bmin[0] + bmax[0]) / 2.0
     cy = (bmin[1] + bmax[1]) / 2.0
-    z0 = bmin[2]
-    mesh.apply_translation([target_cx - cx, target_cy - cy, -z0])
-    verts = [(float(v[0]), float(v[1]), float(v[2])) for v in mesh.vertices]
-    tris = [(int(f[0]), int(f[1]), int(f[2])) for f in mesh.faces]
-    return mesh, (verts, tris)
+    mesh.translate(target_cx - cx, target_cy - cy, -bmin[2])
+    return mesh
 
 
-def build_multiplate_3mf(
-    out_path: Path,
-    plates: list[tuple[str, list[tuple[str, str, float, float, float]]]],
+def default_production_plates() -> list[PlateSpec]:
+    """Build the 3-plate A1 mini layout from amr_sync's active_production manifest."""
+    active = {p.name: f"{p.name}.stl" for p in amr_sync.PART_MANIFEST if p.role == "active_production"}
+    return [
+        ("Plate 1 - Lower Tub", [("01_Lower_Tub", active["exo_lower_tub"], 90.0, 90.0, 0.0)]),
+        ("Plate 2 - Upper Deck", [("02_Upper_Deck", active["exo_upper_deck"], 90.0, 90.0, 0.0)]),
+        (
+            "Plate 3 - Crown + Cam",
+            [
+                ("03_LiDAR_Crown", active["exo_lidar_crown"], 90.0, 110.0, 0.0),
+                ("04_PiCam_V2_Mount", active["camera_v2_mount"], 48.0, 26.0, 90.0),
+            ],
+        ),
+    ]
+
+
+def _verify_3mf_roundtrip(out_path: Path, expected_objects: list[tuple[int, str, int]], n_plates: int) -> None:
+    with zipfile.ZipFile(out_path, "r") as z:
+        model_root = ET.fromstring(z.read("3D/3dmodel.model"))
+        cfg_root = ET.fromstring(z.read("Metadata/model_settings.config"))
+    objs = {
+        int(elem.attrib["id"]): len(elem.findall(".//{*}triangle"))
+        for elem in model_root.findall(".//{*}object")
+    }
+    plates = cfg_root.findall("./plate")
+    if len(plates) != n_plates:
+        raise AssertionError(f"3MF round-trip plate count {len(plates)} != {n_plates}")
+    for oid, obj_name, expected_tris in expected_objects:
+        if objs.get(oid) != expected_tris:
+            raise AssertionError(
+                f"3MF round-trip mismatch for {obj_name} (id={oid}): {objs.get(oid)} != {expected_tris}"
+            )
+
+
+def pack_production_plates(
+    out_path: Path = DEFAULT_OUT_PATH,
+    plates: list[PlateSpec] | None = None,
+    stl_dir: Path = STL_DIR,
     brim_prefixes: tuple[str, ...] = (),
-) -> None:
-    all_objects: list[tuple[int, int, str, tuple[list, list], trimesh.Trimesh]] = []
+) -> PackReport:
+    """Validate STLs, pack plates, write .3mf, and round-trip verify."""
+    plate_list = plates if plates is not None else default_production_plates()
+    all_objects: list[tuple[int, int, str, TriangleMesh]] = []
     next_id = 1
 
-    for plate_idx, (plate_name, specs) in enumerate(plates, start=1):
-        plate_meshes: dict[str, trimesh.Trimesh] = {}
+    for plate_idx, (plate_name, specs) in enumerate(plate_list, start=1):
+        plate_meshes: dict[str, TriangleMesh] = {}
         for obj_name, stl_name, cx, cy, rot_z in specs:
-            m, vt = _load_and_place_stl(stl_name, cx, cy, rot_z)
-            bmin, bmax = m.bounds
+            mesh = _load_and_place_stl(stl_dir / stl_name, cx, cy, rot_z)
+            bmin, bmax = mesh.bounds
             pad = 4.0 if any(obj_name.startswith(p) for p in brim_prefixes) else 0.0
             if (
                 bmin[0] - pad < BED_MARGIN
@@ -227,11 +351,10 @@ def build_multiplate_3mf(
                 )
             if abs(bmin[2]) > 1e-4:
                 raise AssertionError(f"{obj_name} bottom Z = {bmin[2]:.4f} != 0.0")
-            plate_meshes[obj_name] = m
-            all_objects.append((next_id, plate_idx, obj_name, vt, m))
+            plate_meshes[obj_name] = mesh
+            all_objects.append((next_id, plate_idx, obj_name, mesh))
             next_id += 1
 
-        # Pairwise 2D XY clearance check within each plate (including 4 mm brim footprint)
         names = list(plate_meshes)
         for i in range(len(names)):
             for j in range(i + 1, len(names)):
@@ -239,12 +362,9 @@ def build_multiplate_3mf(
                 ma, mb = plate_meshes[na], plate_meshes[nb]
                 pa = 4.0 if any(na.startswith(p) for p in brim_prefixes) else 0.0
                 pb = 4.0 if any(nb.startswith(p) for p in brim_prefixes) else 0.0
-                ax0, ay0 = ma.bounds[0][0] - pa, ma.bounds[0][1] - pa
-                ax1, ay1 = ma.bounds[1][0] + pa, ma.bounds[1][1] + pa
-                bx0, by0 = mb.bounds[0][0] - pb, mb.bounds[0][1] - pb
-                bx1, by1 = mb.bounds[1][0] + pb, mb.bounds[1][1] + pb
-                dx = max(0.0, max(ax0 - bx1, bx0 - ax1))
-                dy = max(0.0, max(ay0 - by1, by0 - ay1))
+                ab0, ab1 = ma.bounds, mb.bounds
+                dx = max(0.0, max((ab0[0][0] - pa) - (ab1[1][0] + pb), (ab1[0][0] - pb) - (ab0[1][0] + pa)))
+                dy = max(0.0, max((ab0[0][1] - pa) - (ab1[1][1] + pb), (ab1[0][1] - pb) - (ab0[1][1] + pa)))
                 gap = math.hypot(dx, dy)
                 if gap < 2.0:
                     raise AssertionError(
@@ -254,14 +374,12 @@ def build_multiplate_3mf(
         vol_cm3 = sum(m.volume for m in plate_meshes.values()) / 1000.0
         print(
             f"  [OK] Plate {plate_idx}: {plate_name:<34} parts={len(names):2d}  "
-            f"solid={vol_cm3:5.1f} cm^3 (~{vol_cm3 * 1.27:5.1f} g solid)"
+            f"solid={vol_cm3:5.1f} cm^3 (~{vol_cm3 * PETG_DENSITY_G_CM3:5.1f} g solid)"
         )
 
-    # 3D/3dmodel.model — Bambu Studio arranges plates in a 2-column grid:
-    # Plate 1: (0, 0), Plate 2: (+216, 0), Plate 3: (0, -216), Plate 4: (+216, -216)
-    objs_xml = "".join(_mesh_xml(oid, *vt) for oid, _, _, vt, _ in all_objects)
+    objs_xml = "".join(_mesh_xml(oid, mesh) for oid, _, _, mesh in all_objects)
     items_xml = ""
-    for oid, pidx, _, _, _ in all_objects:
+    for oid, pidx, _, _ in all_objects:
         col = (pidx - 1) % 2
         row = (pidx - 1) // 2
         dx = col * PLATE_STRIDE_X
@@ -280,9 +398,8 @@ def build_multiplate_3mf(
         + "  </build>\n</model>\n"
     )
 
-    # Metadata/model_settings.config — object names, per-object brims, and multi-plate assignments
     cfg_objs = ""
-    for oid, _, obj_name, _, _ in all_objects:
+    for oid, _, obj_name, _ in all_objects:
         needs_brim = any(obj_name.startswith(p) for p in brim_prefixes)
         brim_meta = (
             '      <metadata key="brim_type" value="outer_only"/>\n'
@@ -304,9 +421,9 @@ def build_multiplate_3mf(
 
     cfg_plates = ""
     identify_counter = 100
-    for pidx, (plate_name, _) in enumerate(plates, start=1):
+    for pidx, (plate_name, _) in enumerate(plate_list, start=1):
         inst_xml = ""
-        for oid, obj_pidx, _, _, _ in all_objects:
+        for oid, obj_pidx, _, _ in all_objects:
             if obj_pidx != pidx:
                 continue
             identify_counter += 1
@@ -334,9 +451,9 @@ def build_multiplate_3mf(
         + cfg_plates
         + "</config>\n"
     )
+    filament_seq = {f"plate_{i}": {"sequence": []} for i in range(1, len(plate_list) + 1)}
 
-    filament_seq = {f"plate_{i}": {"sequence": []} for i in range(1, len(plates) + 1)}
-
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("[Content_Types].xml", _content_types())
         z.writestr("_rels/.rels", _rels())
@@ -349,39 +466,30 @@ def build_multiplate_3mf(
         z.writestr("Metadata/slice_info.config", _slice_info_xml())
         z.writestr("Metadata/filament_sequence.json", json.dumps(filament_seq))
 
-    scene = trimesh.load(io.BytesIO(out_path.read_bytes()), file_type="3mf")
-    n_geoms = len(scene.geometry) if isinstance(scene, trimesh.Scene) else 1
-    total_vol = sum(m.volume for _, _, _, _, m in all_objects) / 1000.0
+    _verify_3mf_roundtrip(
+        out_path,
+        [(oid, obj_name, len(mesh.triangles)) for oid, _, obj_name, mesh in all_objects],
+        len(plate_list),
+    )
+
+    total_vol = sum(m.volume for _, _, _, m in all_objects) / 1000.0
     print(
-        f"\n  [OK] {out_path.name} — {len(plates)} plates, {len(all_objects)} parts "
-        f"(3MF geoms={n_geoms}), total={total_vol:.1f} cm^3 (~{total_vol * 1.27:.1f} g solid), "
+        f"\n  [OK] {out_path.name} — {len(plate_list)} plates, {len(all_objects)} parts "
+        f"(3MF geoms={len(all_objects)}), total={total_vol:.1f} cm^3 (~{total_vol * PETG_DENSITY_G_CM3:.1f} g solid), "
         f"size={out_path.stat().st_size // 1024} KB"
+    )
+    return PackReport(
+        out_path=out_path,
+        n_plates=len(plate_list),
+        n_objects=len(all_objects),
+        total_volume_cm3=total_vol,
+        triangle_counts={obj_name: len(mesh.triangles) for _, _, obj_name, mesh in all_objects},
     )
 
 
 def main() -> int:
-    THREEMF_DIR.mkdir(parents=True, exist_ok=True)
     print("=== Building single multi-plate Bambu Studio 3MF (A1 mini 180x180 mm) ===")
-
-    plates = [
-        (
-            "Plate 1 - Lower Tub",
-            [("01_Lower_Tub", "exo_lower_tub.stl", 90.0, 90.0, 0.0)],
-        ),
-        (
-            "Plate 2 - Upper Deck",
-            [("02_Upper_Deck", "exo_upper_deck.stl", 90.0, 90.0, 0.0)],
-        ),
-        (
-            "Plate 3 - Crown + Cam",
-            [
-                ("03_LiDAR_Crown", "exo_lidar_crown.stl", 90.0, 110.0, 0.0),
-                ("04_PiCam_V2_Mount", "camera_v2_mount.stl", 48.0, 26.0, 90.0),
-            ],
-        ),
-    ]
-
-    build_multiplate_3mf(THREEMF_DIR / "amr_production_a1mini_r31_35mm.3mf", plates)
+    pack_production_plates()
     print("ALL-IN-ONE MULTI-PLATE 3MF VERIFIED.")
     return 0
 

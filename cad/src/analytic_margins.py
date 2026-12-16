@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 import sys
+from dataclasses import dataclass, field
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -42,7 +43,6 @@ MARGIN_MIN_OVERRIDES: dict[str, float] = {
     "FFC_to_mount_base_top": 0.5,
     "Harness_to_crown_bottom": 0.5,
     "Harness_to_motor_bushing": 0.5,
-    "Rear_spacer_to_bracket_foot_edge_X": 0.0,
     "Deck_rear_slot_clear_of_T2U_Y": 2.2,
     "Deck_rear_slot_to_T2U_body_Z": 5.0,
     "Fuse_zip_slot_inside_holder_X": 0.0,
@@ -57,7 +57,6 @@ MARGIN_MIN_OVERRIDES: dict[str, float] = {
     "Buck1_slot_outside_PCB_Y": 1.00,
     "Tub_Buck1_west_rail_to_encoder_slot_Y": 1.20,
     "Tub_Buck2_west_rail_to_front_slot_X": 0.50,
-    "Tub_Buck2_NE_rail_to_front_washer_X": 0.50,
     "Crown_7pin_slot_around_plug_XY": 1.50,
     "Picam_M2_nut_driver_to_gusset_Z": 0.50,
     "Crown_STC_wall_to_LiDAR_PCB_Z": 0.5,
@@ -70,8 +69,6 @@ MARGIN_MIN_OVERRIDES: dict[str, float] = {
     "Trunk_servo_under_to_motor_wire_Z": 0.0,
     "Jetson_nut_to_LMD_heatsink_Z": 0.5,
     "Jetson_stud_to_LMD_heatsink_Z": 0.5,
-    "Rear_spacer_pad_to_bracket_foot_edge_Y": 1.0,
-    "Rear_spacer_pad_to_bracket_wall_Y": 0.5,
     "Tub_wing_rib_to_LMD_PCB": 0.30,
     "Tub_LMD_right_slide_to_wing_rib_Y": 0.30,
     "Tub_IMU_to_LMD_PCB": 0.30,
@@ -340,20 +337,32 @@ def compute_margins(p=default_params) -> dict[str, float]:
     }
 
 
-def check_all_margins(p=default_params) -> list[tuple[str, float, float]]:
-    """Validate all margins against MARGIN_MIN_OVERRIDES / MARGIN_MIN_MM."""
+@dataclass
+class MarginReport:
+    results: list[tuple[str, float, float]] = field(default_factory=list)
+    violations: list[str] = field(default_factory=list)
+    overhangs: tuple[float, float, float] = (0.0, 0.0, 0.0)
+
+    @property
+    def ok(self) -> bool:
+        return len(self.violations) == 0
+
+
+def evaluate_margins(p=default_params) -> MarginReport:
+    """Evaluate all analytic margins and Finding 27 overhangs, collecting all violations."""
     margins = compute_margins(p)
-    checked: list[tuple[str, float, float]] = []
+    orphaned = sorted(set(MARGIN_MIN_OVERRIDES) - set(margins))
+    violations: list[str] = []
+    if orphaned:
+        violations.append(f"Orphaned MARGIN_MIN_OVERRIDES keys: {orphaned}")
+
+    results: list[tuple[str, float, float]] = []
     for name, actual in margins.items():
         req = MARGIN_MIN_OVERRIDES.get(name, MARGIN_MIN_MM)
+        results.append((name, actual, req))
         if actual + 1e-6 < req:
-            raise AssertionError(f"Clearance violation [{name}]: {actual:.3f} mm < required {req:.3f} mm")
-        checked.append((name, actual, req))
-    return checked
+            violations.append(f"Clearance violation [{name}]: {actual:.3f} mm < required {req:.3f} mm")
 
-
-def check_finding27_overhangs(p=default_params) -> tuple[float, float, float]:
-    """Regression-guard the documented Finding 27 tub overhangs."""
     rear_overhang = -18.0 - p.EXO_LOWER_X_MIN
     pico_beyond_no1 = -18.0 - min(x for x, _ in p.PICO_MOUNT_HOLES)
     wing_overhang = p.EXO_LOWER_WING_HALF_Y - 55.0
@@ -362,18 +371,42 @@ def check_finding27_overhangs(p=default_params) -> tuple[float, float, float]:
         or abs(pico_beyond_no1 - 3.2) > 1e-6
         or abs(wing_overhang - 19.5) > 1e-6
     ):
-        raise AssertionError(
+        violations.append(
             f"Finding 27 overhang changed: rear={rear_overhang:.2f} (exp 12.5), "
             f"Pico beyond NO.1={pico_beyond_no1:.2f} (exp 3.2), "
             f"wing={wing_overhang:.2f} (exp 19.5)"
         )
-    return rear_overhang, pico_beyond_no1, wing_overhang
+    return MarginReport(
+        results=results,
+        violations=violations,
+        overhangs=(rear_overhang, pico_beyond_no1, wing_overhang),
+    )
+
+
+def check_all_margins(p=default_params) -> list[tuple[str, float, float]]:
+    """Validate all margins against MARGIN_MIN_OVERRIDES / MARGIN_MIN_MM."""
+    report = evaluate_margins(p)
+    if not report.ok:
+        raise AssertionError("\n".join(report.violations))
+    return report.results
+
+
+def check_finding27_overhangs(p=default_params) -> tuple[float, float, float]:
+    """Regression-guard the documented Finding 27 tub overhangs."""
+    report = evaluate_margins(p)
+    if not report.ok:
+        raise AssertionError("\n".join(report.violations))
+    return report.overhangs
 
 
 def main() -> int:
-    checked = check_all_margins()
-    rear, pico, wing = check_finding27_overhangs()
-    print(f"OK: {len(checked)} analytic margins passed; Finding 27 overhangs=({rear:.1f}, {pico:.1f}, {wing:.1f}) mm")
+    report = evaluate_margins()
+    if not report.ok:
+        for msg in report.violations:
+            print(f"ERROR: {msg}", file=sys.stderr)
+        return 1
+    rear, pico, wing = report.overhangs
+    print(f"OK: {len(report.results)} analytic margins passed; Finding 27 overhangs=({rear:.1f}, {pico:.1f}, {wing:.1f}) mm")
     return 0
 
 

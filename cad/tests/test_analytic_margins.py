@@ -17,16 +17,17 @@ from cad.src import params as real_params  # noqa: E402
 
 class TestAnalyticMargins(unittest.TestCase):
     def test_all_current_margins_pass(self):
-        checked = am.check_all_margins(real_params)
-        self.assertGreater(len(checked), 70)
-        am.check_finding27_overhangs(real_params)
+        report = am.evaluate_margins(real_params)
+        self.assertTrue(report.ok, report.violations)
+        self.assertGreater(len(report.results), 70)
+        self.assertLessEqual(set(am.MARGIN_MIN_OVERRIDES), set(am.compute_margins(real_params)))
 
     def test_detects_battery_squeeze_violation(self):
         fake = types.SimpleNamespace(**vars(real_params))
         fake.BAT_CX = real_params.BAT_CX + 1.0  # push battery east into servo
-        with self.assertRaises(AssertionError) as ctx:
-            am.check_all_margins(fake)
-        self.assertIn("Battery_east_to_servo", str(ctx.exception))
+        report = am.evaluate_margins(fake)
+        self.assertFalse(report.ok)
+        self.assertTrue(any("Battery_east_to_servo" in v for v in report.violations), report.violations)
 
 
 if __name__ == "__main__":
