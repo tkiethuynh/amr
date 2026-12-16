@@ -90,22 +90,44 @@ class TestBuildProductionPlates(unittest.TestCase):
             )
         self.assertIn("XY gap", str(ctx.exception))
 
+    def _assert_volume_reduction_pct(self, label: str, baseline_cm3: float, current_cm3: float) -> None:
+        reduction_pct = (baseline_cm3 - current_cm3) / baseline_cm3 * 100.0
+        self.assertGreaterEqual(
+            reduction_pct,
+            15.0,
+            f"{label} reduction {reduction_pct:.3f}% is below 15.0% target",
+        )
+        self.assertLessEqual(
+            reduction_pct,
+            25.0,
+            f"{label} reduction {reduction_pct:.3f}% exceeds 25.0% limit",
+        )
+
+    def test_lower_tub_stl_is_watertight_lightened_and_preserves_envelope(self):
+        mesh = bpp._load_binary_stl(bpp.STL_DIR / "exo_lower_tub.stl")
+        self.assertTrue(mesh.is_watertight, "exo_lower_tub.stl is not watertight")
+        vol_cm3 = mesh.volume / 1000.0
+        self._assert_volume_reduction_pct("exo_lower_tub", 66.885, vol_cm3)
+
+        bmin, bmax = mesh.bounds
+        for got, exp, label in [
+            (bmin[0], -30.5, "X_min"),
+            (bmax[0], 126.5, "X_max"),
+            (bmin[1], -74.5, "Y_min"),
+            (bmax[1], 74.5, "Y_max"),
+            (bmin[2], 0.0, "Z_min"),
+            (bmax[2], 43.0, "Z_max"),
+        ]:
+            self.assertAlmostEqual(got, exp, delta=0.05, msg=f"{label} drifted: {got} != {exp}")
+
     def test_production_plates_achieve_15_to_25_pct_volume_reduction_over_r31_baseline(self):
-        r31_total_baseline_cm3 = 152.6
-        r31_large_baseline_cm3 = 146.4
         report = bpp.pack_production_plates(out_path=self.out_3mf)
         self.assertEqual(report.n_plates, 3)
         self.assertEqual(report.n_objects, 4)
 
         cam_vol_cm3 = bpp._load_binary_stl(bpp.STL_DIR / "camera_v2_mount.stl").volume / 1000.0
-        large_vol_cm3 = report.total_volume_cm3 - cam_vol_cm3
-        large_reduction_pct = (r31_large_baseline_cm3 - large_vol_cm3) / r31_large_baseline_cm3 * 100.0
-        self.assertGreaterEqual(large_reduction_pct, 15.0)
-        self.assertLessEqual(large_reduction_pct, 25.0)
-
-        total_reduction_pct = (r31_total_baseline_cm3 - report.total_volume_cm3) / r31_total_baseline_cm3 * 100.0
-        self.assertGreaterEqual(round(total_reduction_pct, 1), 15.0)
-        self.assertLessEqual(total_reduction_pct, 25.0)
+        self._assert_volume_reduction_pct("large 3-part", 146.4, report.total_volume_cm3 - cam_vol_cm3)
+        self._assert_volume_reduction_pct("total 4-part", 152.6, report.total_volume_cm3)
 
 
 if __name__ == "__main__":
