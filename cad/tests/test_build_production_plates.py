@@ -90,6 +90,23 @@ class TestBuildProductionPlates(unittest.TestCase):
             )
         self.assertIn("XY gap", str(ctx.exception))
 
+    def test_production_plates_achieve_15_to_25_pct_volume_reduction_over_r31_baseline(self):
+        r31_total_baseline_cm3 = 152.6
+        r31_large_baseline_cm3 = 146.4
+        report = bpp.pack_production_plates(out_path=self.out_3mf)
+        self.assertEqual(report.n_plates, 3)
+        self.assertEqual(report.n_objects, 4)
+
+        cam_vol_cm3 = bpp._load_binary_stl(bpp.STL_DIR / "camera_v2_mount.stl").volume / 1000.0
+        large_vol_cm3 = report.total_volume_cm3 - cam_vol_cm3
+        large_reduction_pct = (r31_large_baseline_cm3 - large_vol_cm3) / r31_large_baseline_cm3 * 100.0
+        self.assertGreaterEqual(large_reduction_pct, 15.0)
+        self.assertLessEqual(large_reduction_pct, 25.0)
+
+        total_reduction_pct = (r31_total_baseline_cm3 - report.total_volume_cm3) / r31_total_baseline_cm3 * 100.0
+        self.assertGreaterEqual(round(total_reduction_pct, 1), 15.0)
+        self.assertLessEqual(total_reduction_pct, 25.0)
+
 
 if __name__ == "__main__":
     unittest.main()

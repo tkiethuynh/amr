@@ -219,3 +219,20 @@ Added 11 rounded truss through-cutouts (R=1.2 mm corner fillets, >= 15 mm span, 
 - Volume: 66,885.3 mm^3 (66.89 cm^3) -> 56,424.0 mm^3 (56.42 cm^3), saved 10.46 cm^3 (15.64%)
 - inspect.overhang.report (45 deg): 0 faces, 0.0 mm^2 overhangs (support-free)
 - Watertight closed manifold STL verified by cad/src/build_production_plates.py (56.5 cm^3 solid)
+
+===== full_amr_assembly combined verification (SolidCraft refresh 2026-12-16 11:30 UTC, #11) =====
+-- solidcraft-cli component.update_links + inspect.interference + eval + build_production_plates.py --
+Refreshed /home/ubuntu/ws/3dprint/amr_v31/full_amr_assembly.sc via component.update_links (updated: exo_lower_tub, exo_upper_deck, exo_lidar_crown; failed=[], warnings=[]) and exported step/full_amr_assembly.step -> cad/step/full_amr_assembly.step:
+- inspect.interference across active structural/printed bodies (exo_lower_tub_petg, exo_upper_deck_petg, exo_lidar_crown_petg, camera_v2_mount, NO1_stock_metal_base_2mm): count=0, interferences=[], pairs_candidate=3, pairs_intersected=3, unchecked=[]
+- SolidCraft B-rep solid volumes (closed=true for all):
+  - exo_lower_tub_petg: 56,424.04 mm^3 (56.42 cm^3)
+  - exo_upper_deck_petg: 40,449.74 mm^3 (40.45 cm^3)
+  - exo_lidar_crown_petg: 26,578.60 mm^3 (26.58 cm^3)
+  - camera_v2_mount: 6,220.09 mm^3 (6.22 cm^3, untouched)
+  - 3 large parts combined: 123.45 cm^3 vs r31 baseline 146.4 cm^3 — 15.68% reduction (22.95 cm^3 saved)
+  - 4 active parts combined: 129.67 cm^3 vs r31 baseline 152.6 cm^3 — 15.02% reduction (22.93 cm^3 saved)
+- Multi-plate A1 mini .3mf (cad/3mf/amr_production_a1mini_r31_35mm.3mf):
+  - Plate 1 (Lower Tub): 56.5 cm^3 (~71.7 g)
+  - Plate 2 (Upper Deck): 40.5 cm^3 (~51.4 g)
+  - Plate 3 (Crown + Cam): 32.8 cm^3 (~41.7 g)
+  - Total: 129.7 cm^3 (~164.7 g solid), 3 plates, 4 watertight closed manifold parts, A1 mini bed fit verified
