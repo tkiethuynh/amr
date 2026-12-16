@@ -4,3 +4,17 @@
 - **`sim2real` contract**: [urdf/amr_base.urdf.xacro](urdf/amr_base.urdf.xacro) owns sensor poses and kinematics (see [ADR 0002](docs/adr/0002-preserve-sim2real-datums-on-printed-r31.md)); keep `urdf/meshes/*.stl` byte-identical to matching `cad/stl/*.stl` files.
 - **Legacy `build123d` verification**: Run `cad/src/build_all.py` inside `amr-build123d-mcp:latest` Docker ([cad/README.md](cad/README.md)); run `python3 cad/tests/rerun_printability.py --round r31 --no-sandbox` **on the host** (it invokes Docker itself).
 - **Pre-commit guardrail**: Run `bash scripts/check_amr_sync.sh` before committing CAD or doc changes.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub (`tkiethuynh/amr`) via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Standard canonical labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context (`GLOSSARY.md` + `docs/adr/` at repo root). See `docs/agents/domain.md`.
