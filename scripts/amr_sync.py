@@ -281,17 +281,20 @@ def verify_test_readme_refs(repo_root: Path) -> list[str]:
 def verify_solidcraft_step_sync(
     repo_root: Path, sc_step_dir: Path | None = DEFAULT_SC_STEP_DIR
 ) -> list[str]:
-    """Verify native SolidCraft STEP exports exist and match repo cad/step/ when present."""
-    if sc_step_dir is None or not sc_step_dir.is_dir():
-        return []
+    """Fail-closed check for repo STEPs, and SolidCraft STEP parity when sc_step_dir exists."""
+    sc_available = sc_step_dir is not None and sc_step_dir.is_dir()
     errors: list[str] = []
     for part in solidcraft_sync_parts():
-        sc_step = sc_step_dir / f"{part}.step"
         repo_step = repo_root / "cad" / "step" / f"{part}.step"
         if not repo_step.is_file():
             errors.append(f"Missing repo STEP for SolidCraft part: cad/step/{part}.step")
             continue
-        if sc_step.is_file():
+        if sc_available:
+            assert sc_step_dir is not None
+            sc_step = sc_step_dir / f"{part}.step"
+            if not sc_step.is_file():
+                errors.append(f"Missing SolidCraft STEP export: {sc_step}")
+                continue
             h_sc = md5_file(sc_step)
             h_repo = md5_file(repo_step)
             if h_sc != h_repo:
