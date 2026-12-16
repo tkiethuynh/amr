@@ -213,7 +213,7 @@ def verify_printability_freshness(
         if step_file.is_file() and step_file.stat().st_mtime > ev_mtime:
             errors.append(
                 f"cad/step/{part}.step is newer than {ev_path.relative_to(repo_root)}; "
-                f"run python3 cad/tests/rerun_printability.py --round r31 --no-sandbox"
+                f"refresh printability evidence from SolidCraft"
             )
     return errors
 
