@@ -1,10 +1,10 @@
-Run: 2026-12-16 12:41 +07 — AMR round r31 (validate + analyze_printability on the 6 printable STEPs; build123d-mcp validate/analyze_printability, build_volume="180 180 180", support_angle=45, 0.4 mm nozzle)
+Run: 2026-12-16 13:17 +07 — AMR round r31 (validate + analyze_printability on the 6 printable STEPs; build123d-mcp validate/analyze_printability, build_volume="180 180 180", support_angle=45, 0.4 mm nozzle)
 Guard: STEPs newer than cad/src/*.py
 STEPs:
-  exo_lower_tub.step: 2026-12-16 05:40 UTC OK
-  exo_upper_deck.step: 2026-12-16 05:40 UTC OK
-  exo_lidar_crown.step: 2026-12-16 05:40 UTC OK
-  camera_v2_mount.step: 2026-12-16 05:04 UTC OK
+  exo_lower_tub.step: 2026-12-16 06:17 UTC OK
+  exo_upper_deck.step: 2026-12-16 06:17 UTC OK
+  exo_lidar_crown.step: 2026-12-16 06:17 UTC OK
+  camera_v2_mount.step: 2026-12-16 06:05 UTC OK
   realsense_d435i_mount.step: 2026-12-16 05:40 UTC OK
   exo_rear_spacer_35mm.step: 2026-12-16 05:40 UTC OK
   newest source: params.py 2026-12-16 05:01 UTC
@@ -15,7 +15,7 @@ Validity gate: PASS
 {
   "passes_gate": true,
   "n_solids": 1,
-  "volume": 66885.2646,
+  "volume": 66885.2635,
   "overlap_check": "exact",
   "overlapping_pairs": 0,
   "pairwise_overlap_volume": 0.0,
@@ -35,9 +35,9 @@ Validity gate: PASS
   "reasons": []
 }
 -- analyze_printability --
-0 findings — part looks printable
+1 finding(s): 1 warning
 
-{"findings": []}
+{"findings": [{"kind": "min_feature", "severity": "warning", "message": "Smallest vertical feature 0.5 mm caps the layer height (use <= 0.5 mm)", "area": null, "location": null}]}
 
 ===== exo_upper_deck =====
 -- validate --
@@ -45,7 +45,7 @@ Validity gate: PASS
 {
   "passes_gate": true,
   "n_solids": 1,
-  "volume": 48078.0615,
+  "volume": 48078.0605,
   "overlap_check": "exact",
   "overlapping_pairs": 0,
   "pairwise_overlap_volume": 0.0,
@@ -127,7 +127,7 @@ Validity gate: PASS
 -- analyze_printability --
 1 finding(s): 1 info
 
-{"findings": [{"kind": "bridge", "severity": "info", "message": "Flat 12.0 mm2 ceiling, 3.0 mm span - bridges, no support needed", "area": 12.0, "location": [134.0, -4.85722573273506e-17, 12.5]}]}
+{"findings": [{"kind": "bridge", "severity": "info", "message": "Flat 12.0 mm2 ceiling, 3.0 mm span - bridges, no support needed", "area": 11.999999999999996, "location": [134.0, -4.614364446098307e-16, 12.499999999999998]}]}
 
 ===== realsense_d435i_mount =====
 -- validate --
