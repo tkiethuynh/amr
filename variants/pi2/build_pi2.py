@@ -29,6 +29,7 @@ for _p in (str(REPO_ROOT), str(VARIANT_DIR)):
 import build123d as b3d
 
 from cad.src import params as p
+from cad.src.brep_verify import overlap_volume
 from cad.src.camera_mounts import make_camera_v2_mount
 from cad.src.exo_chassis import make_exo_lidar_crown, make_exo_upper_deck
 
@@ -38,7 +39,6 @@ from pi2_compute import (
     make_pi2_wifi_dongle_nano,
     make_raspberry_pi2,
 )
-from pi2_deck import make_exo_upper_deck_pi2
 
 STEP_DIR = VARIANT_DIR / "step"
 STL_DIR = VARIANT_DIR / "stl"
@@ -58,47 +58,6 @@ def assert_dist(name: str, value: float, minimum: float) -> None:
     check(name, value >= minimum, f"= {value:.2f} mm (min {minimum:.2f})")
 
 
-def overlap_volume(a: b3d.Shape, b: b3d.Shape, tol: float = 1e-4) -> float:
-    """Overlap volume, per-solid AABB filtering (same method as
-    build_all._overlap_volume). Solid & Solid returns None — not an empty
-    shape — when a pair whose AABBs overlap does not actually intersect
-    (e.g. face-touching parts), so a whole-shape intersect would raise
-    instead of returning zero."""
-    bba, bbb = a.bounding_box(), b.bounding_box()
-    if (
-        bba.max.X <= bbb.min.X + tol
-        or bbb.max.X <= bba.min.X + tol
-        or bba.max.Y <= bbb.min.Y + tol
-        or bbb.max.Y <= bba.min.Y + tol
-        or bba.max.Z <= bbb.min.Z + tol
-        or bbb.max.Z <= bba.min.Z + tol
-    ):
-        return 0.0
-    parts: list[b3d.Solid] = []
-    for sa in a.solids():
-        bbsa = sa.bounding_box()
-        for sb in b.solids():
-            bbsb = sb.bounding_box()
-            if (
-                bbsa.max.X <= bbsb.min.X + tol
-                or bbsb.max.X <= bbsa.min.X + tol
-                or bbsa.max.Y <= bbsb.min.Y + tol
-                or bbsb.max.Y <= bbsa.min.Y + tol
-                or bbsa.max.Z <= bbsb.min.Z + tol
-                or bbsb.max.Z <= bbsa.min.Z + tol
-            ):
-                continue
-            inter = sa & sb
-            if inter is not None:
-                parts.extend(inter.solids())
-    if not parts:
-        return 0.0
-    if len(parts) == 1:
-        return float(parts[0].volume)
-    fused = parts[0].fuse(*parts[1:])
-    return float(sum(s.volume for s in fused.solids()))
-
-
 def rect_plan_dist(
     px: float, py: float, x0: float, x1: float, y0: float, y1: float
 ) -> float:
@@ -114,7 +73,12 @@ def main() -> int:
     deck_top = p.EXO_UPPER_Z_BOT + p.EXO_FLOOR_T  # 99.0 + 3.0 = 102.0
 
     # --- Build variant parts -------------------------------------------------
-    deck = make_exo_upper_deck_pi2(z_offset=p.EXO_UPPER_Z_BOT)
+    deck = make_exo_upper_deck(
+        z_offset=p.EXO_UPPER_Z_BOT,
+        mount_holes=pp.PI2_MOUNT_HOLES,
+        mount_hole_d=pp.PI2_HOLE_D,
+        label="exo_upper_deck_pi2_petg",
+    )
     pi2 = make_raspberry_pi2(z_deck_top=deck_top)
     wifi = make_pi2_wifi_dongle_nano()
     plug = make_pi2_power_plug()
@@ -146,18 +110,6 @@ def main() -> int:
     check("deck volume > 0", deck_vol > 0, f"= {deck_vol / 1000:.2f} cm3")
     print(f"deck mass PETG: {deck_vol / 1000 * PETG_DENSITY_G_CM3:.1f} g")
 
-    # Base-deck cross-check (blind review R1 m3): the Pi 2 deck must differ
-    # from the Jetson deck ONLY by slots -> holes. Removed area: Jetson
-    # 4x SlotOverall(9.8, 2.8) = 4x25.76 mm2; Pi 2 4x dia-2.7 holes =
-    # 4x5.73 mm2; difference 80.1 mm2 x 3.0 mm floor = 0.24 cm3.
-    base_deck = make_exo_upper_deck(z_offset=0.0)
-    vol_diff_cm3 = (deck_vol - float(base_deck.volume)) / 1000.0
-    check(
-        "pi2 deck volume = jetson deck + 0.24 cm3 (holes only)",
-        0.20 <= vol_diff_cm3 <= 0.28,
-        f"= {vol_diff_cm3:+.3f} cm3",
-    )
-
     pbb = pi2.bounding_box()
     check(
         "pi2 bbox X 9.5..94.5 Y -28..+28 Z 97..123.1",
@@ -187,25 +139,29 @@ def main() -> int:
         check(f"interference {name}", v <= 1e-3, f"= {v:.4f} mm3")
 
     # --- Analytic margins ----------------------------------------------------
-    # Pi2 holes vs deck slots (hole edge to slot edge, plan).
+    # Pi2 holes vs deck slots (hole edge to slot edge, plan), derived from params.py.
+    def _slot_x_bounds(slot: tuple[float, float, float, float, float]) -> tuple[float, float]:
+        return slot[0] - slot[2] / 2.0, slot[0] + slot[2] / 2.0
+
+    relief_x0, relief_x1 = _slot_x_bounds(p.EXO_UPPER_RELIEF_SLOTS[2])
+    rear_x0, rear_x1 = _slot_x_bounds(p.EXO_UPPER_REAR_SLOT)
+    cool_x0, cool_x1 = _slot_x_bounds(p.EXO_UPPER_COOLING_SLOTS[0])
+
     for hx, hy in pp.PI2_MOUNT_HOLES:
         r = pp.PI2_HOLE_D / 2.0
-        # Relief slot (91, 0, 10, 56): X 86..96, Y -28..+28.
         assert_dist(
-            f"hole ({hx:g},{hy:g}) vs relief slot X86",
-            86.0 - (hx + r) if hx < 86.0 else (hx - r) - 96.0,
+            f"hole ({hx:g},{hy:g}) vs relief slot X{relief_x0:g}",
+            relief_x0 - (hx + r) if hx < relief_x0 else (hx - r) - relief_x1,
             1.0,
         )
-        # Rear trunk slot (7.5, -8.5, 11, 34): X 2..13.
         assert_dist(
-            f"hole ({hx:g},{hy:g}) vs rear slot X13",
-            (hx - r) - 13.0 if hx > 13.0 else 2.0 - (hx + r),
+            f"hole ({hx:g},{hy:g}) vs rear slot X{rear_x1:g}",
+            (hx - r) - rear_x1 if hx > rear_x1 else rear_x0 - (hx + r),
             1.0,
         )
-        # Cooling slots (58, +/-20, 36, 26): X 40..76.
         assert_dist(
-            f"hole ({hx:g},{hy:g}) vs cooling slot X40..76",
-            min(abs((hx - r) - 76.0), abs(40.0 - (hx + r))),
+            f"hole ({hx:g},{hy:g}) vs cooling slot X{cool_x0:g}..{cool_x1:g}",
+            min(abs((hx - r) - cool_x1), abs(cool_x0 - (hx + r))),
             1.0,
         )
     # Pi2 holes vs lower-to-upper bolts and crown bolts (centre distance

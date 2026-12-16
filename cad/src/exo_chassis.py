@@ -291,8 +291,13 @@ def make_exo_lower_tub(z_offset: float = 0.0) -> b3d.Part:
     return _color_part(part, "exo_lower_tub_petg", (0.76, 0.80, 0.84))
 
 
-def make_exo_upper_deck(z_offset: float = 0.0) -> b3d.Part:
-    """Level 2 compact exo-deck (149.0 x 121.0 x 38.5 mm): Jetson Nano 2GB, camera nose & Pico top access."""
+def make_exo_upper_deck(
+    z_offset: float = 0.0,
+    mount_holes: tuple[tuple[float, float], ...] | list[tuple[float, float]] | None = None,
+    mount_hole_d: float = p.M25_HOLE_D,
+    label: str = "exo_upper_deck_petg",
+) -> b3d.Part:
+    """Level 2 compact exo-deck (149.0 x 121.0 x 38.5 mm): compute board, camera nose & Pico top access."""
     t = p.EXO_FLOOR_T
     h_pillar = p.EXO_UPPER_PILLAR_H
     with b3d.BuildPart() as bp:
@@ -305,19 +310,21 @@ def make_exo_upper_deck(z_offset: float = 0.0) -> b3d.Part:
             with b3d.Locations(*p.EXO_LOWER_TO_UPPER_BOLTS):
                 b3d.Circle(radius=p.M3_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
 
-            # Jetson Nano 2GB (P3542) M2.5 Y-adjustment slots
-            j_slots = [(jx, sy * p.JETSON_SLOT_Y_MID) for jx in p.JETSON_SLOT_XS for sy in (-1.0, 1.0)]
-            with b3d.Locations(*j_slots):
-                b3d.SlotOverall(width=p.JETSON_SLOT_LEN, height=p.JETSON_SLOT_W, rotation=90.0, mode=b3d.Mode.SUBTRACT)
+            # Compute-board M2.5 mounts (default: Jetson Nano 2GB Y-slots; variants may pass fixed holes)
+            if mount_holes is None:
+                j_slots = [(jx, sy * p.JETSON_SLOT_Y_MID) for jx in p.JETSON_SLOT_XS for sy in (-1.0, 1.0)]
+                with b3d.Locations(*j_slots):
+                    b3d.SlotOverall(width=p.JETSON_SLOT_LEN, height=p.JETSON_SLOT_W, rotation=90.0, mode=b3d.Mode.SUBTRACT)
+            else:
+                with b3d.Locations(*mount_holes):
+                    b3d.Circle(radius=mount_hole_d / 2.0, mode=b3d.Mode.SUBTRACT)
 
             # Dual underside cooling vents, rear cable trunk slot & weight-relief windows
             for slot in p.EXO_UPPER_COOLING_SLOTS:
                 _subtract_slot(*slot)
             _subtract_slot(*p.EXO_UPPER_REAR_SLOT)
-            for sy in (-1.0, 1.0):
-                _subtract_slot(51.0, sy * 48.0, 38.0, 10.0, 3.0)
-            _subtract_slot(91.0, 0.0, 10.0, 56.0, 3.0)
-            _subtract_slot(119.0, 0.0, 10.0, 28.0, 3.0)
+            for slot in p.EXO_UPPER_RELIEF_SLOTS:
+                _subtract_slot(*slot)
 
             # Universal forward camera bay (Pi Camera V2 today -> RealSense D435i later)
             with b3d.Locations(*p.CAM_BAY_REAR_M3, *p.CAM_BAY_FRONT_M3):
@@ -377,7 +384,7 @@ def make_exo_upper_deck(z_offset: float = 0.0) -> b3d.Part:
     part = bp.part
     if z_offset != 0.0:
         part = b3d.Pos(0.0, 0.0, z_offset) * part
-    return _color_part(part, "exo_upper_deck_petg", (0.06, 0.68, 0.66))
+    return _color_part(part, label, (0.06, 0.68, 0.66))
 
 
 def make_exo_lidar_crown(z_offset: float = 0.0) -> b3d.Part:

@@ -887,6 +887,12 @@ EXO_UPPER_COOLING_SLOTS = [
     (58.0, 20.0, 36.0, 26.0, 4.0),
 ]
 EXO_UPPER_REAR_SLOT = (7.5, -8.5, 11.0, 34.0, 3.0)  # Clean cable trunk up to Jetson/Pico.
+EXO_UPPER_RELIEF_SLOTS = [
+    (51.0, -48.0, 38.0, 10.0, 3.0),
+    (51.0, 48.0, 38.0, 10.0, 3.0),
+    (91.0, 0.0, 10.0, 56.0, 3.0),
+    (119.0, 0.0, 10.0, 28.0, 3.0),
+]
 # Finding 29: the T2U dongle body (Y -1.0..+17.0, Z 108..120) sits directly
 # above this slot, so with the slot centred at Y = 0 the +Y half was covered
 # and cables had only the 10 mm gap (Z 98..108) over effectively the -Y half.

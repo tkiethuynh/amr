@@ -18,6 +18,7 @@ import math
 import build123d as b3d
 
 from cad.src import params as p
+from cad.src.electronics import _underfloor_stud_nut
 from cad.src.stock_chassis import _color_part
 
 from params_pi2 import PI2_CENTER, PI2_MOUNT_HOLES, PI2_STANDOFF_H
@@ -48,24 +49,20 @@ def make_raspberry_pi2(z_deck_top: float = 102.0) -> b3d.Compound:
         parts.append(_color_part(st, "pi2_standoff", (0.82, 0.68, 0.26)))
 
     # 4x M2.5 hex nuts under the deck (5.0 mm A/F, 2.0 mm thick, Z 97..99)
-    # + 4x M2.5 male studs (dia 2.5, L 5.0, Z 97..102) — same scheme as
-    # make_jetson_nano_2gb, same clearances to the tub contents below.
+    # + 4x M2.5 male studs (dia 2.5, L 5.0, Z 97..102) via shared primitive.
     for hx, hy in PI2_MOUNT_HOLES:
-        with b3d.BuildPart() as bp_nut:
-            with b3d.BuildSketch(
-                b3d.Plane.XY.offset(z_deck_top - p.EXO_FLOOR_T - pp.PI2_NUT_T)
-            ):
-                with b3d.Locations((hx, hy)):
-                    b3d.RegularPolygon(
-                        radius=pp.PI2_NUT_AF / math.sqrt(3.0), side_count=6
-                    )
-                    b3d.Circle(radius=p.M25_HOLE_D / 2.0, mode=b3d.Mode.SUBTRACT)
-            b3d.extrude(amount=pp.PI2_NUT_T)
-        parts.append(_color_part(bp_nut.part, "pi2_m25_nut", (0.82, 0.68, 0.26)))
-        stud = b3d.Pos(hx, hy, z_deck_top - pp.PI2_STUD_L / 2.0) * b3d.Cylinder(
-            radius=2.5 / 2.0, height=pp.PI2_STUD_L
+        parts.extend(
+            _underfloor_stud_nut(
+                hx,
+                hy,
+                z_deck_top,
+                stud_d=2.5,
+                stud_len=pp.PI2_STUD_L,
+                nut_af=pp.PI2_NUT_AF,
+                nut_t=pp.PI2_NUT_T,
+                label="pi2_m25",
+            )
         )
-        parts.append(_color_part(stud, "pi2_m25_stud", (0.82, 0.68, 0.26)))
 
     # 85 x 56 x 1.6 mm PCB, centre (52, 0).
     cx, cy = PI2_CENTER

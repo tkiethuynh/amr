@@ -34,7 +34,8 @@ sys.path.insert(0, str(REPO))
 
 import build123d as b3d
 
-from cad.src import build_all as ba
+from cad.src import build_all as ba  # noqa: E402
+from cad.src.brep_verify import aabb_overlap, overlap_volume  # noqa: E402
 
 
 def overlap_old(a: b3d.Shape, b: b3d.Shape, tol: float = 1e-4) -> float:
@@ -54,19 +55,6 @@ def overlap_old(a: b3d.Shape, b: b3d.Shape, tol: float = 1e-4) -> float:
     if inter is None:  # cannot happen for in-memory Compounds; guard anyway
         return 0.0
     return float(sum(s.volume for s in inter.solids()))
-
-
-def aabb_overlap(a: b3d.Shape, b: b3d.Shape, tol: float = 1e-4) -> bool:
-    bba = a.bounding_box()
-    bbb = b.bounding_box()
-    return not (
-        bba.max.X <= bbb.min.X + tol
-        or bbb.max.X <= bba.min.X + tol
-        or bba.max.Y <= bbb.min.Y + tol
-        or bbb.max.Y <= bba.min.Y + tol
-        or bba.max.Z <= bbb.min.Z + tol
-        or bbb.max.Z <= bba.min.Z + tol
-    )
 
 
 def main() -> int:
@@ -99,7 +87,7 @@ def main() -> int:
         t0 = time.time()
         new_vols: dict[tuple[int, int], float] = {}
         for i, j, a, b in pairs:
-            v = ba._overlap_volume(a, b)
+            v = overlap_volume(a, b)
             if v > 1e-3:
                 new_vols[(i, j)] = v
         t_new = time.time() - t0
