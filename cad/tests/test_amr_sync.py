@@ -89,6 +89,22 @@ class TestAmrSyncFixtures(unittest.TestCase):
         errs = amr_sync.verify_solidcraft_params(self.root, sc_dir=sc_dir)
         self.assertTrue(any("lidar_cx" in e for e in errs), errs)
 
+    def test_detects_printability_step_md5_drift(self):
+        step_dir = self.root / "cad" / "step"
+        ev_dir = self.root / "docs" / "evidence"
+        step_dir.mkdir(parents=True)
+        ev_dir.mkdir(parents=True)
+        (step_dir / "exo_lidar_crown.step").write_bytes(b"modified-step-content")
+        ev_json = ev_dir / "mcp_printability_r31.json"
+        ev_json.write_text(
+            json.dumps({"step_md5": {"exo_lidar_crown": "00000000000000000000000000000000"}}),
+            encoding="utf-8",
+        )
+        errs = amr_sync.verify_printability_freshness(
+            self.root, evidence_json=ev_json, parts=["exo_lidar_crown"]
+        )
+        self.assertTrue(any("MD5" in e and "exo_lidar_crown" in e for e in errs), errs)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -27,7 +27,15 @@
  "run": {
   "round": "blind round r31",
   "run_at": "2026-12-16 13:17 +07",
-  "guard": "steps-newer-than-source",
-  "note": "build123d-mcp validate + analyze_printability on the 6 printable STEPs; see cad/tests/rerun_printability.py"
+  "guard": "step-md5-and-mtime-fallback",
+  "note": "Historical pre-lightening r31 build123d-mcp validate + analyze_printability results; step_md5 pins the current post-PR #12 STEP exports deterministically across git clones."
+ },
+ "step_md5": {
+  "exo_lower_tub": "c0117992e8e0edfcea92ff91ad89e2dc",
+  "exo_upper_deck": "ed5945f80f7099d50022251968644148",
+  "exo_lidar_crown": "8045d2aee60d57b58d1fd6bc0a78e02b",
+  "camera_v2_mount": "cb093de9a73f1ffd00fb781f55ab1fd0",
+  "realsense_d435i_mount": "2c03ec581ef30786561cda6586770edb",
+  "exo_rear_spacer_35mm": "aeac699b962690054b6726cf92784afa"
  }
 }

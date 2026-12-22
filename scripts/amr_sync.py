@@ -360,15 +360,45 @@ def verify_solidcraft_params(
 def verify_printability_freshness(
     repo_root: Path,
     evidence_txt: Path | None = None,
+    evidence_json: Path | None = None,
     parts: Iterable[str] | None = None,
 ) -> list[str]:
-    """Verify printable STEPs are not newer than the r31 printability evidence."""
+    """Verify printable STEPs match recorded MD5s in evidence JSON (falling back to mtime)."""
+    check_parts = list(parts) if parts is not None else printable_parts(include_legacy=True)
+    ev_json = evidence_json or (repo_root / "docs" / "evidence" / "mcp_printability_r31.json")
+    errors: list[str] = []
+
+    if ev_json.is_file():
+        try:
+            data = json.loads(ev_json.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            return [f"Invalid printability evidence JSON {ev_json}: {exc}"]
+        recorded_md5 = data.get("step_md5")
+        if isinstance(recorded_md5, dict):
+            ev_rel = ev_json.relative_to(repo_root) if ev_json.is_relative_to(repo_root) else ev_json
+            for part in check_parts:
+                step_file = repo_root / "cad" / "step" / f"{part}.step"
+                if not step_file.is_file():
+                    continue
+                expected = recorded_md5.get(part)
+                if not expected:
+                    errors.append(
+                        f"cad/step/{part}.step missing from step_md5 in {ev_rel}; "
+                        f"refresh printability evidence from SolidCraft"
+                    )
+                    continue
+                actual = md5_file(step_file)
+                if actual != expected:
+                    errors.append(
+                        f"cad/step/{part}.step MD5 ({actual}) differs from {ev_rel} ({expected}); "
+                        f"refresh printability evidence from SolidCraft"
+                    )
+            return errors
+
     ev_path = evidence_txt or (repo_root / "docs" / "evidence" / "mcp_printability_r31.txt")
     if not ev_path.is_file():
         return []
     ev_mtime = ev_path.stat().st_mtime
-    check_parts = list(parts) if parts is not None else printable_parts(include_legacy=True)
-    errors: list[str] = []
     for part in check_parts:
         step_file = repo_root / "cad" / "step" / f"{part}.step"
         if step_file.is_file() and step_file.stat().st_mtime > ev_mtime:
