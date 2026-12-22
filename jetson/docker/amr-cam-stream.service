@@ -1,0 +1,14 @@
+[Unit]
+Description=AMR IMX219 Hardware MJPEG TCP Stream (nvarguscamerasrc -> nvjpegenc)
+After=nvargus-daemon.service
+Wants=nvargus-daemon.service
+
+[Service]
+Type=simple
+Environment="AMR_CAM_FLIP=2"
+ExecStart=/bin/bash -c 'exec /usr/bin/gst-launch-1.0 -q nvarguscamerasrc ! "video/x-raw(memory:NVMM),width=1280,height=720,framerate=30/1,format=NV12" ! nvvidconv flip-method=${AMR_CAM_FLIP} ! "video/x-raw(memory:NVMM),width=640,height=480,format=I420" ! nvjpegenc quality=80 ! multipartmux boundary=amrframe ! tcpserversink host=127.0.0.1 port=5800 sync=false'
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

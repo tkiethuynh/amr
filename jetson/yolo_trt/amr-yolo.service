@@ -1,0 +1,18 @@
+[Unit]
+Description=AMR Standalone yolo26n-320 TensorRT Detector
+After=amr-cam-stream.service
+Wants=amr-cam-stream.service
+
+[Service]
+Type=simple
+User=tkiethuynh
+Environment="AMR_YOLO_ENGINE=/home/tkiethuynh/amr/models/yolo26n-320-fp16.engine"
+Environment="AMR_YOLO_FPS=5"
+Environment="AMR_YOLO_CONF=0.35"
+Environment="AMR_YOLO_IOU=0.45"
+ExecStart=/home/tkiethuynh/amr/jetson/yolo_trt/amr_yolo_trt
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

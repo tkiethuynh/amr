@@ -1,0 +1,19 @@
+services:
+  amr-ros2:
+    container_name: amr-ros2
+    image: amr-ros2:humble
+    build:
+      context: ../..
+      dockerfile: jetson/docker/Dockerfile
+    network_mode: host
+    restart: unless-stopped
+    security_opt:
+      - seccomp:unconfined
+    cap_add:
+      - SYS_NICE
+    devices:
+      - /dev/ttyUSB0:/dev/ttyUSB0
+    environment:
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - ROS_DOMAIN_ID=0
+    command: ["ros2", "launch", "amr_bringup", "slam_bench.launch.py"]
