@@ -1,0 +1,16 @@
+scan_to_scan_filter_chain:
+  ros__parameters:
+    # Mask the ~6.4 deg rear TP-Link Archer T2U Plus Wi-Fi whip shadow around +/-pi.
+    # Two separate filters avoid LaserScanAngularBoundsFilterInPlace wrap-around errors.
+    filter1:
+      name: rear_whip_pos
+      type: laser_filters/LaserScanAngularBoundsFilterInPlace
+      params:
+        lower_angle: 3.02
+        upper_angle: 3.15
+    filter2:
+      name: rear_whip_neg
+      type: laser_filters/LaserScanAngularBoundsFilterInPlace
+      params:
+        lower_angle: -3.15
+        upper_angle: -3.02

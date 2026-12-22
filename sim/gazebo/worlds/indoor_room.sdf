@@ -1,0 +1,164 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <world name="amr_indoor_room">
+    <physics name="default_physics" type="ignored">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 6 0 0 0</pose>
+      <diffuse>0.85 0.85 0.85 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.3 -0.2 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>10 10</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>10 10</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.78 0.79 0.81 1</ambient>
+            <diffuse>0.78 0.79 0.81 1</diffuse>
+            <specular>0.05 0.05 0.05 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Outer walls matching sim/mujoco/scene_indoor_room.xml: X,Y in [-2.0, 2.0], H=1.0, T=0.1 -->
+    <model name="room_walls">
+      <static>true</static>
+      <link name="walls">
+        <collision name="wall_north_col">
+          <pose>0.0 2.05 0.5 0 0 0</pose>
+          <geometry><box><size>4.2 0.1 1.0</size></box></geometry>
+        </collision>
+        <visual name="wall_north_vis">
+          <pose>0.0 2.05 0.5 0 0 0</pose>
+          <geometry><box><size>4.2 0.1 1.0</size></box></geometry>
+          <material><ambient>0.88 0.87 0.83 1</ambient><diffuse>0.88 0.87 0.83 1</diffuse></material>
+        </visual>
+
+        <collision name="wall_south_col">
+          <pose>0.0 -2.05 0.5 0 0 0</pose>
+          <geometry><box><size>4.2 0.1 1.0</size></box></geometry>
+        </collision>
+        <visual name="wall_south_vis">
+          <pose>0.0 -2.05 0.5 0 0 0</pose>
+          <geometry><box><size>4.2 0.1 1.0</size></box></geometry>
+          <material><ambient>0.88 0.87 0.83 1</ambient><diffuse>0.88 0.87 0.83 1</diffuse></material>
+        </visual>
+
+        <collision name="wall_east_col">
+          <pose>2.05 0.0 0.5 0 0 0</pose>
+          <geometry><box><size>0.1 4.0 1.0</size></box></geometry>
+        </collision>
+        <visual name="wall_east_vis">
+          <pose>2.05 0.0 0.5 0 0 0</pose>
+          <geometry><box><size>0.1 4.0 1.0</size></box></geometry>
+          <material><ambient>0.88 0.87 0.83 1</ambient><diffuse>0.88 0.87 0.83 1</diffuse></material>
+        </visual>
+
+        <collision name="wall_west_col">
+          <pose>-2.05 0.0 0.5 0 0 0</pose>
+          <geometry><box><size>0.1 4.0 1.0</size></box></geometry>
+        </collision>
+        <visual name="wall_west_vis">
+          <pose>-2.05 0.0 0.5 0 0 0</pose>
+          <geometry><box><size>0.1 4.0 1.0</size></box></geometry>
+          <material><ambient>0.88 0.87 0.83 1</ambient><diffuse>0.88 0.87 0.83 1</diffuse></material>
+        </visual>
+
+        <!-- Partition wall at X = 0.8 m with 0.9 m doorway centered at Y = 0.0 -->
+        <collision name="partition_north_col">
+          <pose>0.8 1.225 0.5 0 0 0</pose>
+          <geometry><box><size>0.1 1.55 1.0</size></box></geometry>
+        </collision>
+        <visual name="partition_north_vis">
+          <pose>0.8 1.225 0.5 0 0 0</pose>
+          <geometry><box><size>0.1 1.55 1.0</size></box></geometry>
+          <material><ambient>0.88 0.87 0.83 1</ambient><diffuse>0.88 0.87 0.83 1</diffuse></material>
+        </visual>
+
+        <collision name="partition_south_col">
+          <pose>0.8 -1.225 0.5 0 0 0</pose>
+          <geometry><box><size>0.1 1.55 1.0</size></box></geometry>
+        </collision>
+        <visual name="partition_south_vis">
+          <pose>0.8 -1.225 0.5 0 0 0</pose>
+          <geometry><box><size>0.1 1.55 1.0</size></box></geometry>
+          <material><ambient>0.88 0.87 0.83 1</ambient><diffuse>0.88 0.87 0.83 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Box obstacles matching sim/mujoco/scene_indoor_room.xml exactly -->
+    <model name="obstacle_1">
+      <static>true</static>
+      <pose>-0.8 1.0 0.175 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.40 0.40 0.35</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>0.40 0.40 0.35</size></box></geometry>
+          <material><ambient>0.64 0.45 0.27 1</ambient><diffuse>0.64 0.45 0.27 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="obstacle_2">
+      <static>true</static>
+      <pose>-0.5 -1.1 0.15 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.35 0.50 0.30</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>0.35 0.50 0.30</size></box></geometry>
+          <material><ambient>0.35 0.42 0.50 1</ambient><diffuse>0.35 0.42 0.50 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="obstacle_3">
+      <static>true</static>
+      <pose>1.45 0.75 0.20 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.35 0.35 0.40</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>0.35 0.35 0.40</size></box></geometry>
+          <material><ambient>0.64 0.45 0.27 1</ambient><diffuse>0.64 0.45 0.27 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>
