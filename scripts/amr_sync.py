@@ -70,7 +70,7 @@ THREEMF_OBJECT_MAP: dict[str, str] = {
 
 ADR_LINK_RE = re.compile(r"docs/adr/[0-9]{4}-[a-z0-9-]+\.md")
 TEST_README_SCRIPT_RE = re.compile(r"^##\s+`([a-zA-Z0-9_]+\.py)`", re.MULTILINE)
-ADR_SCAN_FILES = ("README.md", "RESOURCES.md")
+ADR_SCAN_FILES = ("README.md", "learning/RESOURCES.md")
 ADR_SCAN_DIRS = ("docs", "lessons", "reference")
 
 

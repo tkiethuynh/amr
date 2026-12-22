@@ -23,9 +23,10 @@ Ackermann-steering Autonomous Mobile Robot built with an NVIDIA Jetson Nano 2GB,
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md) — Mechanical configuration (v3.1 Cleanup Sculpted Exo-Cage atop stock `2.0 mm` flat metal base `NO. 1`), compute/MCU split, ROS strategy, and hardware gotchas
 - [WIRING.md](docs/WIRING.md) — Power distribution, Raspberry Pi Pico + MPU9250 pinout, `QSK3786` 5-pin header wiring, and MIPI-CSI2 camera notes
 
-## CAD & URDF (`cad/`, `urdf/`)
+## CAD, URDF & Simulation (`cad/`, `urdf/`, `sim/`)
 - [cad/src/params.py](cad/src/params.py), [cad/src/analytic_margins.py](cad/src/analytic_margins.py), [cad/src/build_production_plates.py](cad/src/build_production_plates.py), & [cad/README.md](cad/README.md) — SolidCraft-first CAD workflow (active `.sc` designs in `/home/ubuntu/ws/3dprint/amr_v31/`, see [ADR 0003](docs/adr/0003-solidcraft-primary-cad-workspace.md)) with host-side `sim2real`/margin checks and Bambu Lab A1 mini (`180 × 180 mm`) `.3mf` plate packing (`exo_lower_tub`, `exo_upper_deck`, `exo_lidar_crown`, `camera_v2_mount`)
 - [urdf/amr_base.urdf.xacro](urdf/amr_base.urdf.xacro), [urdf/amr_base.urdf](urdf/amr_base.urdf), & [urdf/config/amr_controllers.yaml](urdf/config/amr_controllers.yaml) — ROS 2 `amr_description` Ackermann URDF/Xacro package (`0.137 m` wheelbase, `0.116 m` kingpin track, `±0.44 rad` steering, v3.1 Exo-Cage STL meshes, `camera_mode:=pi_cam_v2|realsense_d435i`, Gazebo & `ros2_control` ready; see [urdf/README.md](urdf/README.md))
+- [sim/README.md](sim/README.md) — Reproducible simulation stack: **MuJoCo** (`sim/mujoco/`, fast Ackermann physics checks) and **Gazebo Harmonic / ROS 2 Jazzy** (`sim/gazebo/`, `amr_gazebo` with EKF, `slam_toolbox`, Nav2 `SmacPlannerHybrid` + `RegulatedPurePursuitController`), packaged in Docker (`sim/docker/`) for `msi-ubuntu` (RTX 3070)
 
 ## Official Documentation (`docs/`)
 
