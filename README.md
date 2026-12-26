@@ -1,5 +1,9 @@
 # AMR (Autonomous Mobile Robot)
 
+<p align="center">
+  <img src="cad/renders/full_amr_iso.png" alt="AMR v3 Cleanup Sculpted Exo-Cage Isometric Render" width="760" />
+</p>
+
 > **URDF v3 cleanup synchronized:** `urdf/` (`amr_description`) matches the v3 Cleanup Sculpted Exo-Cage CAD (`0.00 mm` frame drift across `laser_frame`, `camera_link`, and `imu_link`), includes the 6 v3 STL meshes, and supports `camera_mode:=pi_cam_v2|realsense_d435i`. See [`urdf/README.md`](urdf/README.md).
 
 Ackermann-steering Autonomous Mobile Robot built with an NVIDIA Jetson Nano 2GB, SLAMTEC RPLIDAR A1M8-R5, dual rear drive motors with Hall encoders, and dual TI `LMD18200` (`LM18200`) H-bridge motor drivers inside a **v3 Cleanup Sculpted Open Exo-Cage (`195.5 mm` total height)**.
@@ -19,9 +23,27 @@ Ackermann-steering Autonomous Mobile Robot built with an NVIDIA Jetson Nano 2GB,
 | **Steering** | Front Ackermann `MG996R` Servo (`NO. 11`) | `4.5–6V`, `500–800mA`, `10 kg/cm`, horizontal on `NO. 13` L-brackets on flat `2 mm` metal base (`NO. 1`), upward horn (`NO. 12`), `NO. 14` sector arms on `NO. 22` standoffs |
 | **Battery & Switch** | 3S 18650 Li-ion Pack (`12V 2.6Ah`, Internal BMS (unverified)) + `E-TEN1021` `15 A` Toggle Switch | `55 × 68–70 × 22 mm` (`55.0 mm` width confirmed, wires out `-Y` / right; `10.2–12.6V`, internal BMS (unverified), `10 cm` leads — swap male discharge to `XT30`) flat on `NO. 1`; **`E-TEN1021` / `KN3C-101` (`15 A`, SPST 2-pin screw-terminal, `Ø12.2 mm` M12 bushing)** on `+Y` wing at `(65.0, +66.0)` + `10 A` inline MINI fuse (`(50.2, -59.5)`) + `DC5521` external charge jack (`(64.5, -74.0)`) + `XT30` (`(75.5, -54.0)`) on `exo_lower_tub` `-Y` wing |
 
+## Visual Overview
+
+| Rear Isometric | RealSense D435i Variant |
+| :---: | :---: |
+| <img src="cad/renders/full_amr_rear_iso.png" alt="AMR Rear Isometric" width="420" /> | <img src="cad/renders/full_amr_realsense_iso.png" alt="AMR with RealSense D435i" width="420" /> |
+| **Side Profile** | **Top View** |
+| <img src="cad/renders/full_amr_side.png" alt="AMR Side View" width="420" /> | <img src="cad/renders/full_amr_top.png" alt="AMR Top View" width="420" /> |
+
+### Printable Parts & Lower Tub Layout
+
+![Printable Exo-Cage Parts Sheet](cad/renders/printable_parts_sheet.png)
+
+<p align="center">
+  <img src="cad/renders/exo_lower_tub_layout.png" alt="Lower Tub Component Layout" width="680" />
+</p>
+
 ## System Design & Wiring
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md) — Mechanical configuration (v3.1 Cleanup Sculpted Exo-Cage atop stock `2.0 mm` flat metal base `NO. 1`), compute/MCU split, ROS strategy, and hardware gotchas
 - [WIRING.md](docs/WIRING.md) — Power distribution, Raspberry Pi Pico + MPU9250 pinout, `QSK3786` 5-pin header wiring, and MIPI-CSI2 camera notes
+
+![AMR Wiring Schematic](docs/wiring_schematic.png)
 
 ## CAD, URDF & Simulation (`cad/`, `urdf/`, `sim/`)
 - [cad/src/params.py](cad/src/params.py), [cad/src/analytic_margins.py](cad/src/analytic_margins.py), [cad/src/build_production_plates.py](cad/src/build_production_plates.py), & [cad/README.md](cad/README.md) — SolidCraft-first CAD workflow (active `.sc` designs in `/home/ubuntu/ws/3dprint/amr_v31/`, see [ADR 0003](docs/adr/0003-solidcraft-primary-cad-workspace.md)) with host-side `sim2real`/margin checks and Bambu Lab A1 mini (`180 × 180 mm`) `.3mf` plate packing (`exo_lower_tub`, `exo_upper_deck`, `exo_lidar_crown`, `camera_v2_mount`)
